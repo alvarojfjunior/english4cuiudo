@@ -29,6 +29,7 @@ import { StreakModal } from './components/StreakModal';
 import { VoiceCallView } from './components/VoiceCallView';
 import {
   auth,
+  completeRedirectSignIn,
   createCard,
   createConversation,
   createLesson,
@@ -36,6 +37,7 @@ import {
   deleteAllUserData,
   deleteCard,
   deleteLesson,
+  getGoogleSignInErrorMessage,
   getUserProfile,
   listCards,
   listConversations,
@@ -112,6 +114,7 @@ function playRewardSound(toast: XpRewardToast | null) {
 
 function AppContent() {
   const [authReady, setAuthReady] = useState(false);
+  const [redirectError, setRedirectError] = useState<string | null>(null);
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
   const [dataLoading, setDataLoading] = useState(false);
   const [fatalError, setFatalError] = useState<Error | null>(null);
@@ -236,6 +239,13 @@ function AppContent() {
     } finally {
       setDataLoading(false);
     }
+  }, []);
+
+  // Conclui o login quando volta do fluxo redirect (fallback de popup bloqueado)
+  useEffect(() => {
+    void completeRedirectSignIn().catch((err) => {
+      setRedirectError(getGoogleSignInErrorMessage(err));
+    });
   }, []);
 
   useEffect(() => {
@@ -646,7 +656,7 @@ function AppContent() {
   }
 
   if (!firebaseUser || !profile) {
-    return <LoginScreen />;
+    return <LoginScreen initialError={redirectError} />;
   }
 
   if (!profile.onboardingCompleted) {

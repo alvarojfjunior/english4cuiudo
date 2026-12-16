@@ -1,11 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Award, BookOpen, Flame, Layers, Mic, Swords, Trophy } from 'lucide-react';
-import { signInWithGoogle } from '../lib/firebase';
+import { getGoogleSignInErrorMessage, signInWithGoogle } from '../lib/firebase';
 import { CUIUDO_MEDIA } from '../lib/gamification';
 
 interface LoginScreenProps {
   isDark?: boolean;
   onToggleTheme?: () => void;
+  initialError?: string | null;
 }
 
 const HIGHLIGHTS = [
@@ -17,9 +18,13 @@ const HIGHLIGHTS = [
   { icon: Mic, text: 'Conversação por voz em tempo real com Professor Cuiudo' },
 ];
 
-export function LoginScreen(_props: LoginScreenProps) {
+export function LoginScreen({ initialError }: LoginScreenProps) {
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(initialError ?? null);
+
+  useEffect(() => {
+    if (initialError) setError(initialError);
+  }, [initialError]);
 
   async function handleLogin() {
     setLoading(true);
@@ -27,12 +32,8 @@ export function LoginScreen(_props: LoginScreenProps) {
     try {
       await signInWithGoogle();
     } catch (err) {
-      const msg = err instanceof Error ? err.message : '';
-      if (msg.includes('popup-closed-by-user')) {
-        setError('Login cancelado. Clique novamente quando estiver pronto.');
-      } else {
-        setError('Não foi possível entrar com o Google. Verifique se pop-ups estão permitidos.');
-      }
+      console.error('Erro no login com Google:', err);
+      setError(getGoogleSignInErrorMessage(err));
     } finally {
       setLoading(false);
     }

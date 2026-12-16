@@ -1,8 +1,10 @@
 import { initializeApp } from 'firebase/app';
 import {
   getAuth,
+  getRedirectResult,
   GoogleAuthProvider,
   signInWithPopup,
+  signInWithRedirect,
   signOut as firebaseSignOut,
 } from 'firebase/auth';
 import {
@@ -21,7 +23,7 @@ import {
   updateDoc,
   writeBatch,
 } from 'firebase/firestore';
-import firebaseConfig from '../../firebase-applet-config.json';
+import appletFirebaseConfig from '../../firebase-applet-config.json';
 import type {
   CefrLevel,
   ConversationSession,
@@ -35,9 +37,37 @@ import {
   getUserTimezone,
 } from './gamification';
 
+// Projeto Firebase ativo: as variáveis VITE_FIREBASE_* do .env têm
+// prioridade (é assim que se troca de conta/projeto — ver .env.example).
+// O firebase-applet-config.json do AI Studio fica só como fallback legado
+// enquanto o novo projeto não é configurado no .env.
+const env = import.meta.env;
+const firebaseConfig = {
+  apiKey: env.VITE_FIREBASE_API_KEY || appletFirebaseConfig.apiKey,
+  authDomain:
+    env.VITE_FIREBASE_AUTH_DOMAIN || appletFirebaseConfig.authDomain,
+  projectId:
+    env.VITE_FIREBASE_PROJECT_ID || appletFirebaseConfig.projectId,
+  appId: env.VITE_FIREBASE_APP_ID || appletFirebaseConfig.appId,
+  storageBucket:
+    env.VITE_FIREBASE_STORAGE_BUCKET || appletFirebaseConfig.storageBucket,
+  messagingSenderId:
+    env.VITE_FIREBASE_MESSAGING_SENDER_ID ||
+    appletFirebaseConfig.messagingSenderId,
+  measurementId:
+    env.VITE_FIREBASE_MEASUREMENT_ID || appletFirebaseConfig.measurementId,
+};
+const firestoreDatabaseId =
+  env.VITE_FIREBASE_FIRESTORE_DATABASE_ID ||
+  appletFirebaseConfig.firestoreDatabaseId;
+
 const app = initializeApp(firebaseConfig);
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+export const db =
+  firestoreDatabaseId && firestoreDatabaseId !== '(default)'
+    ? getFirestore(app, firestoreDatabaseId)
+    : getFirestore(app);
 export const auth = getAuth(app);
+export const FIREBASE_PROJECT_ID = firebaseConfig.projectId;
 
 const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
@@ -113,8 +143,121 @@ export function createDocId(prefix: string): string {
   return `${prefix}_${rand}`.slice(0, 64);
 }
 
+export function getAuthErrorCode(err: unknown): string {
+  if (err && typeof err === 'object' && 'code' in err) {
+    const code = (err as { code?: unknown }).code;
+    if (typeof code === 'string' && code.startsWith('auth/')) return code;
+  }
+  const msg = err instanceof Error ? err.message : '';
+  const match = msg.match(/auth\/[a-z-]+/);
+  return match ? match[0] : '';
+}
+
+export function getGoogleSignInErrorMessage(err: unknown): string {
+  const code = getAuthErrorCode(err);
+  const hostname =
+    typeof window !== 'undefined' ? window.location.hostname : '';
+  switch (code) {
+    case 'auth/popup-closed-by-user':
+    case 'auth/cancelled-popup-request':
+      return 'Login cancelado. Clique novamente quando estiver pronto.';
+    case 'auth/popup-blocked':
+      return 'O navegador bloqueou o pop-up de login. Permita pop-ups para este site e tente novamente.';
+    case 'auth/unauthorized-domain':
+      return (
+        `O domínio "${hostname}" não está autorizado no Firebase para este projeto. ` +
+        `Adicione "${hostname}" em Firebase Console → Authentication → Settings → Authorized domains ` +
+        `(projeto ${FIREBASE_PROJECT_ID}) e acesse o app por esse domínio.`
+      );
+    case 'auth/operation-not-allowed':
+      return 'O login com Google está desativado neste projeto Firebase. Habilite-o em Firebase Console → Authentication → Sign-in method → Google.';
+    case 'auth/internal-error':
+      return 'Não foi possível concluir o login com o Google (auth/internal-error). Em desenvolvimento local, verifique se o domínio atual está autorizado no Firebase (Authentication → Settings → Authorized domains).';
+    default:
+      return code
+        ? `Não foi possível entrar com o Google (${code}). Verifique a configuração do Firebase Authentication e tente novamente.`
+        : 'Não foi possível entrar com o Google. Verifique se pop-ups estão permitidos.';
+  }
+}
+
+// O SDK valida a origem no fluxo redirect, mas no popup a validação acontece
+// no handler (authDomain) e volta como erro genérico. Consultar a lista
+// pública de domínios autorizados antes de abrir o popup torna o erro
+// auth/unauthorized-domain determinístico e acionável.
+let authorizedDomainsCache: string[] | null = null;
+
+async function fetchAuthorizedDomains(): Promise<string[] | null> {
+  if (authorizedDomainsCache) return authorizedDomainsCache;
+  try {
+    const params = new URLSearchParams({
+      key: firebaseConfig.apiKey,
+      projectId: firebaseConfig.projectId,
+    });
+    const res = await fetch(
+      `https://www.googleapis.com/identitytoolkit/v3/relyingparty/getProjectConfig?${params}`
+    );
+    if (!res.ok) return null;
+    const data = (await res.json()) as { authorizedDomains?: unknown };
+    if (!Array.isArray(data.authorizedDomains)) return null;
+    authorizedDomainsCache = data.authorizedDomains.filter(
+      (d): d is string => typeof d === 'string'
+    );
+    return authorizedDomainsCache;
+  } catch {
+    return null;
+  }
+}
+
+async function assertCurrentDomainAuthorized() {
+  if (typeof window === 'undefined') return;
+  const hostname = window.location.hostname.toLowerCase();
+  if (!hostname) return;
+  const domains = await fetchAuthorizedDomains();
+  // Fail-open: se não deu para consultar a configuração, deixa o SDK tentar
+  // e reportar o erro real do fluxo popup/redirect.
+  if (!domains) return;
+  const authorized = domains.some((domain) => {
+    const expected = domain.toLowerCase();
+    return (
+      expected === hostname ||
+      (expected.startsWith('*.') && hostname.endsWith(expected.slice(1)))
+    );
+  });
+  if (!authorized) {
+    const err = new Error(
+      `Firebase: Error (auth/unauthorized-domain). Domain "${hostname}" is not authorized for OAuth operations for project "${FIREBASE_PROJECT_ID}".`
+    ) as Error & { code: string };
+    err.code = 'auth/unauthorized-domain';
+    throw err;
+  }
+}
+
 export async function signInWithGoogle() {
-  return signInWithPopup(auth, googleProvider);
+  await assertCurrentDomainAuthorized();
+  try {
+    return await signInWithPopup(auth, googleProvider);
+  } catch (err) {
+    const code = getAuthErrorCode(err);
+    // Popup bloqueado (Brave Shields, Safari, iframe): o redirect não
+    // depende de popup. Em domínio não autorizado, signInWithRedirect
+    // lança auth/unauthorized-domain antes de navegar.
+    if (
+      code === 'auth/popup-blocked' ||
+      code === 'auth/cancelled-popup-request'
+    ) {
+      return signInWithRedirect(auth, googleProvider);
+    }
+    throw err;
+  }
+}
+
+export async function completeRedirectSignIn() {
+  try {
+    return await getRedirectResult(auth);
+  } catch (err) {
+    console.error('Erro ao concluir login com Google via redirect:', err);
+    throw err;
+  }
 }
 
 export async function signOutUser() {
