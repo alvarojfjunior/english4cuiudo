@@ -39,19 +39,16 @@ project via the `VITE_FIREBASE_*` variables in `.env` (see `.env.example`);
 4. **Authentication → Settings → Authorized domains:** confirm `localhost`
    is listed (projects you own include it by default; add `127.0.0.1` only
    if you really open the app via that host) **and every production host**
-   the app is served from — currently `english-for-cuiudo.vercel.app`.
+   the app is served from — currently `english4cuiudo.lexify.tech`
+   (the old `english-for-cuiudo.vercel.app` is legacy; see Deploy below).
    Without this, sign-in fails with `auth/unauthorized-domain` — no code
    can bypass Firebase's check. You can list/add domains from the CLI
    (uses your `firebase login`; see `scripts/firebase-authorized-domain.mjs`):
 
    ```bash
    npm run firebase:domain                                  # list current domains
-   npm run firebase:domain -- --add english-for-cuiudo.vercel.app
+   npm run firebase:domain -- --add english4cuiudo.lexify.tech
    ```
-
-   Note: Vercel *preview* deployments get a fresh hostname per deploy, so
-   they are not covered by the production entry — test sign-in on the
-   production domain (or `localhost`).
 5. **Firestore Database:** create the database (production mode is fine —
    the shipped `firestore.rules` becomes the security boundary, step 6).
 6. Deploy the security rules from this repo to the new project:
@@ -69,3 +66,40 @@ migrate automatically.
 
 Note: `APP_URL` in `.env` plays no part in Google sign-in; only
 `GEMINI_API_KEY` is needed by the server.
+
+## Deploy (produção)
+
+**Produção não é mais na Vercel.** Desde 16/12/2026 o app roda em
+**https://english4cuiudo.lexify.tech**, numa VPS Oracle própria
+(`live-server`, conta `fariasmariliammo`, 137.131.129.22), sem Docker:
+Node 24 + Caddy (HTTPS automático) via systemd. O `vercel.json` e as
+funções em `api/` são legado da época da Vercel — não usar pra deploy.
+A infra (DNS, Caddyfile, units) é versionada no repo privado
+`lexifytech/vps`, em `hosts/english4cuiudo/`.
+
+Como funciona: um único processo Node (`server.local.ts` empacotado)
+serve o `dist/` do Vite, as rotas `/api/*` e o WebSocket `/api/live`
+(Gemini Live) na porta 3000; o Caddy faz o proxy HTTPS. O build é
+**local** — a VPS tem 1 GB de RAM e não aguenta o Vite.
+
+Deploy de uma versão nova (detalhes e cuidados em [`AGENTS.md`](AGENTS.md)):
+
+```bash
+# .env local só com VITE_FIREBASE_* (config do Web App; vai embutida no build)
+npm install
+npm run build
+npx esbuild server.local.ts --bundle --platform=node --format=cjs \
+  --target=node22 --outfile=server.cjs \
+  --external:vite --external:bufferutil --external:utf-8-validate
+rsync -az -e ssh dist server.cjs vps-tvmr:/tmp/e4c-upload/
+ssh vps-tvmr 'sudo rm -rf /opt/english4cuiudo/dist /opt/english4cuiudo/server.cjs \
+  && sudo cp -r /tmp/e4c-upload/dist /opt/english4cuiudo/dist \
+  && sudo cp /tmp/e4c-upload/server.cjs /opt/english4cuiudo/server.cjs \
+  && sudo chown -R e4c:e4c /opt/english4cuiudo \
+  && sudo systemctl restart english4cuiudo'
+curl https://english4cuiudo.lexify.tech/api/health   # {"ok":true,"hasKey":true}
+```
+
+Segredos: a `GEMINI_API_KEY` fica **só** no `/opt/english4cuiudo/.env`
+da VPS (600, dono `e4c`) — nunca commitar. Logs:
+`ssh vps-tvmr 'sudo journalctl -u english4cuiudo -f'`.

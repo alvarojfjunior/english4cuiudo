@@ -11,7 +11,7 @@
  *   node scripts/firebase-authorized-domain.mjs --project <id> --add <dominio>
  *
  * Ex.:
- *   npm run firebase:domain -- --add english-for-cuiudo.vercel.app
+ *   npm run firebase:domain -- --add english4cuiudo.lexify.tech
  *
  * Sem o domínio na lista, o login com Google em produção falha com
  * `auth/unauthorized-domain` (nenhum código contorna essa checagem
@@ -88,7 +88,7 @@ function normalizeDomain(raw) {
     .replace(/^https?:\/\//, '')
     .replace(/\/.*$/, '');
   if (!/^[a-z0-9*-]+(\.[a-z0-9*-]+)+$/.test(domain) || domain.includes('..')) {
-    throw new Error(`Domínio inválido: "${raw}". Use só o host, ex.: english-for-cuiudo.vercel.app`);
+    throw new Error(`Domínio inválido: "${raw}". Use só o host, ex.: english4cuiudo.lexify.tech`);
   }
   return domain;
 }
@@ -118,7 +118,7 @@ console.log(`Projeto ${projectId} — domínios autorizados atuais:`);
 for (const d of current) console.log(`  - ${d}`);
 
 if (addIndex >= 0) {
-  if (!domainToAdd) throw new Error('Uso: --add <dominio> (ex.: --add english-for-cuiudo.vercel.app)');
+  if (!domainToAdd) throw new Error('Uso: --add <dominio> (ex.: --add english4cuiudo.lexify.tech)');
   const domain = normalizeDomain(domainToAdd);
   if (current.includes(domain)) {
     console.log(`\n"${domain}" já está autorizado. Nada a fazer.`);
