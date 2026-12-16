@@ -13,7 +13,7 @@ import {
   recommend,
   summarizeConversation,
   synthesizeSpeech,
-} from "./api/_lib/gemini";
+} from "./api/_lib/gemini.js";
 
 const PORT = Number(process.env.PORT) || 3000;
 const isProd = process.env.NODE_ENV === "production";

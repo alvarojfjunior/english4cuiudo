@@ -1,4 +1,4 @@
-import { ApiError } from "./gemini";
+import { ApiError } from "./gemini.js";
 
 type Handler = (body: Record<string, any>) => Promise<unknown>;
 

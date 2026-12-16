@@ -1,4 +1,4 @@
-import { generateReading } from "../_lib/gemini";
-import { postHandler } from "../_lib/respond";
+import { generateReading } from "../_lib/gemini.js";
+import { postHandler } from "../_lib/respond.js";
 
 export const POST = postHandler(generateReading);
