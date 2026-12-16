@@ -38,8 +38,20 @@ project via the `VITE_FIREBASE_*` variables in `.env` (see `.env.example`);
 3. **Authentication → Sign-in method:** enable the **Google** provider.
 4. **Authentication → Settings → Authorized domains:** confirm `localhost`
    is listed (projects you own include it by default; add `127.0.0.1` only
-   if you really open the app via that host). Without this, sign-in fails
-   with `auth/unauthorized-domain` — no code can bypass Firebase's check.
+   if you really open the app via that host) **and every production host**
+   the app is served from — currently `english-for-cuiudo.vercel.app`.
+   Without this, sign-in fails with `auth/unauthorized-domain` — no code
+   can bypass Firebase's check. You can list/add domains from the CLI
+   (uses your `firebase login`; see `scripts/firebase-authorized-domain.mjs`):
+
+   ```bash
+   npm run firebase:domain                                  # list current domains
+   npm run firebase:domain -- --add english-for-cuiudo.vercel.app
+   ```
+
+   Note: Vercel *preview* deployments get a fresh hostname per deploy, so
+   they are not covered by the production entry — test sign-in on the
+   production domain (or `localhost`).
 5. **Firestore Database:** create the database (production mode is fine —
    the shipped `firestore.rules` becomes the security boundary, step 6).
 6. Deploy the security rules from this repo to the new project:

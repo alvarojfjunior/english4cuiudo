@@ -167,7 +167,8 @@ export function getGoogleSignInErrorMessage(err: unknown): string {
       return (
         `O domínio "${hostname}" não está autorizado no Firebase para este projeto. ` +
         `Adicione "${hostname}" em Firebase Console → Authentication → Settings → Authorized domains ` +
-        `(projeto ${FIREBASE_PROJECT_ID}) e acesse o app por esse domínio.`
+        `(projeto ${FIREBASE_PROJECT_ID}: https://console.firebase.google.com/project/${FIREBASE_PROJECT_ID}/authentication/settings) ` +
+        `e acesse o app por esse domínio.`
       );
     case 'auth/operation-not-allowed':
       return 'O login com Google está desativado neste projeto Firebase. Habilite-o em Firebase Console → Authentication → Sign-in method → Google.';
