@@ -1,0 +1,96 @@
+/**
+ * Security test specification verifying the "Dirty Dozen" adversarial payloads
+ * against DRAFT_firestore.rules / firestore.rules.
+ */
+export const dirtyDozenPayloads = [
+  {
+    name: '1. Unauthenticated read on /users/userA',
+    auth: null,
+    operation: 'get',
+    path: 'users/userA',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '2. Cross-user get by userB on /users/userA/xpEvents/ev1',
+    auth: { uid: 'userB', email_verified: true },
+    operation: 'get',
+    path: 'users/userA/xpEvents/ev1',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '3. Unverified email user attempting to create /leaderboard/userA',
+    auth: { uid: 'userA', email_verified: false },
+    operation: 'create',
+    path: 'leaderboard/userA',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '4. Identity spoofing: userB creating /groups/g1/members/userA',
+    auth: { uid: 'userB', email_verified: true },
+    operation: 'create',
+    path: 'groups/g1/members/userA',
+    payload: { uid: 'userA', groupId: 'g1', nickname: 'Fake' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '5. Shadow field PII injection: email on /leaderboard/userA',
+    auth: { uid: 'userA', email_verified: true },
+    operation: 'create',
+    path: 'leaderboard/userA',
+    payload: { uid: 'userA', nickname: 'A', email: 'leak@test.com' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '6. XP farming: /users/userA/xpEvents/ev1 with amount=99999',
+    auth: { uid: 'userA', email_verified: true },
+    operation: 'create',
+    path: 'users/userA/xpEvents/ev1',
+    payload: { id: 'ev1', userId: 'userA', source: 'reading', amount: 99999 },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '7. Oversized ID poisoning (>128 chars)',
+    auth: { uid: 'userA', email_verified: true },
+    operation: 'create',
+    path: `groups/${'a'.repeat(140)}`,
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '8. Non-member reading /groups/g1/events/e1',
+    auth: { uid: 'outsider', email_verified: true },
+    operation: 'get',
+    path: 'groups/g1/events/e1',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '9. Updating immutable XpEvent after creation',
+    auth: { uid: 'userA', email_verified: true },
+    operation: 'update',
+    path: 'users/userA/xpEvents/ev1',
+    payload: { amount: 250 },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '10. Terminal state tampering on completed GroupDuel',
+    auth: { uid: 'userA', email_verified: true },
+    operation: 'update',
+    path: 'groups/g1/duels/d1',
+    payload: { status: 'active', winnerId: 'userA' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '11. Unpermitted list on /groups collection',
+    auth: { uid: 'userA', email_verified: true },
+    operation: 'list',
+    path: 'groups',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '12. Actor spoofing on /groups/g1/events/e1',
+    auth: { uid: 'userB', email_verified: true },
+    operation: 'create',
+    path: 'groups/g1/events/e1',
+    payload: { id: 'e1', groupId: 'g1', type: 'mog', actorUid: 'userA' },
+    expected: 'PERMISSION_DENIED',
+  },
+];

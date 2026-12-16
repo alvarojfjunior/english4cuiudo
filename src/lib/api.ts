@@ -1,0 +1,95 @@
+import type {
+  AiRecommendation,
+  CefrLevel,
+  ConversationCorrection,
+  TranscriptEntry,
+  TutorVoice,
+  WordExplanation,
+} from '../types';
+
+async function postJson<T>(url: string, body: unknown): Promise<T> {
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.error || `Erro na requisição (${res.status})`);
+  }
+  return data as T;
+}
+
+export interface GeneratedReadingResponse {
+  title: string;
+  topic: string;
+  level: CefrLevel;
+  estimatedMinutes: number;
+  paragraphs: string[];
+  vocabularyHighlights: string[];
+}
+
+export function generateReading(payload: {
+  level: string;
+  estimatedLevel?: string;
+  interests: string[];
+  objectives: string[];
+  customObjective?: string;
+  customTopic?: string;
+  recentTitles: string[];
+  learningWords: string[];
+}) {
+  return postJson<GeneratedReadingResponse>('/api/reading/generate', payload);
+}
+
+export function explainWordInContext(payload: {
+  selection: string;
+  sentenceContext: string;
+  articleTitle: string;
+  userLevel: string;
+}) {
+  return postJson<WordExplanation>('/api/reading/explain', payload);
+}
+
+export function synthesizeSpeech(payload: { text: string; voice: TutorVoice }) {
+  return postJson<{ audioBase64: string; mimeType: string }>('/api/tts', payload);
+}
+
+export interface ConversationSummaryResponse {
+  topics: string[];
+  practicedVocabulary: string[];
+  corrections: ConversationCorrection[];
+  improvements: string[];
+  nextSuggestions: string[];
+  summaryText: string;
+  estimatedCefrLevel?: CefrLevel;
+  eligibleForXp?: boolean;
+  userTurns?: number;
+}
+
+export function generateConversationSummary(payload: {
+  mode: 'lesson' | 'free';
+  lessonTitle?: string;
+  durationSeconds: number;
+  transcript: TranscriptEntry[];
+  userLevel: string;
+  targetVocab: string[];
+}) {
+  return postJson<ConversationSummaryResponse>('/api/conversation/summary', payload);
+}
+
+export function fetchRecommendation(payload: {
+  level: string;
+  estimatedLevel?: string;
+  interests: string[];
+  dueCardsCount: number;
+  lastLesson: {
+    title: string;
+    readingCompleted: boolean;
+    vocabPracticed: boolean;
+    conversationCompleted: boolean;
+  } | null;
+  recentSummaries: string[];
+}) {
+  return postJson<AiRecommendation>('/api/recommend', payload);
+}

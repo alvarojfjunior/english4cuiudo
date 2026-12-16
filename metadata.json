@@ -1,0 +1,6 @@
+{
+  "name": "Fluentia",
+  "description": "Professor particular de inglês com IA: leitura interativa, repetição espaçada FSRS e conversação por voz em tempo real.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

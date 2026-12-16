@@ -1,0 +1,824 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 4.1: Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Pillar 3: Reusable Hardened Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidInviteCode(code) {
+      return code is string && code.size() >= 6 && code.size() <= 12 && code.matches('^[A-Z0-9]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function userExists(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    function groupExists(groupId) {
+      return exists(/databases/$(database)/documents/groups/$(groupId));
+    }
+
+    function isGroupMember(groupId) {
+      return isVerified() && exists(/databases/$(database)/documents/groups/$(groupId)/members/$(request.auth.uid));
+    }
+
+    function isGroupOwner(groupId) {
+      return isVerified()
+        && groupExists(groupId)
+        && get(/databases/$(database)/documents/groups/$(groupId)).data.ownerId == request.auth.uid;
+    }
+
+    function isValidLevel(lvl) {
+      return lvl is string && lvl.size() <= 16 && lvl in ['A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'unknown'];
+    }
+
+    function isValidCefrLevel(lvl) {
+      return lvl is string && lvl.size() <= 4 && lvl in ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+    }
+
+    function isValidTheme(theme) {
+      return theme is string && theme.size() <= 10 && theme in ['light', 'dark', 'system'];
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+        'uid', 'displayName', 'email', 'level', 'interests', 'objectives',
+        'onboardingCompleted', 'preferredVoice', 'theme',
+        'totalReadingsCompleted', 'totalConversations', 'totalCardsReviewed',
+        'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'uid', 'displayName', 'nickname', 'avatarId', 'email', 'photoURL',
+        'level', 'estimatedLevel', 'interests', 'objectives', 'customObjective',
+        'onboardingCompleted', 'preferredVoice', 'theme', 'lastLessonId',
+        'totalReadingsCompleted', 'totalConversations', 'totalCardsReviewed',
+        'totalXp', 'weeklyXp', 'weekKey', 'cuiudoLevel', 'cuiudoTitle',
+        'currentStreak', 'longestStreak', 'lastQualifyingDate', 'timezone',
+        'mogCount', 'podiumCount', 'unlockedAchievements',
+        'soundEnabled', 'soundVolume', 'notificationPrefs',
+        'publicLeaderboardOptIn', 'activeGroupIds',
+        'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.uid)
+      && data.uid == userId
+      && data.uid == request.auth.uid
+      && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+      && (!('nickname' in data) || (data.nickname is string && data.nickname.size() >= 1 && data.nickname.size() <= 60))
+      && (!('avatarId' in data) || (data.avatarId is string && data.avatarId.size() <= 40))
+      && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+      && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500))
+      && isValidLevel(data.level)
+      && (!('estimatedLevel' in data) || isValidCefrLevel(data.estimatedLevel))
+      && data.interests is list && data.interests.size() <= 15
+      && (data.interests.size() == 0 || (data.interests[0] is string && data.interests[0].size() <= 60))
+      && data.objectives is list && data.objectives.size() <= 10
+      && (data.objectives.size() == 0 || (data.objectives[0] is string && data.objectives[0].size() <= 120))
+      && (!('customObjective' in data) || (data.customObjective is string && data.customObjective.size() <= 300))
+      && data.onboardingCompleted is bool
+      && data.preferredVoice is string && data.preferredVoice.size() >= 1 && data.preferredVoice.size() <= 40
+      && isValidTheme(data.theme)
+      && (!('lastLessonId' in data) || (data.lastLessonId is string && data.lastLessonId.size() <= 128))
+      && data.totalReadingsCompleted is int && data.totalReadingsCompleted >= 0
+      && data.totalConversations is int && data.totalConversations >= 0
+      && data.totalCardsReviewed is int && data.totalCardsReviewed >= 0
+      && (!('totalXp' in data) || (data.totalXp is int && data.totalXp >= 0 && data.totalXp <= 10000000))
+      && (!('weeklyXp' in data) || (data.weeklyXp is int && data.weeklyXp >= 0 && data.weeklyXp <= 1000000))
+      && (!('weekKey' in data) || (data.weekKey is string && data.weekKey.size() <= 16))
+      && (!('cuiudoLevel' in data) || (data.cuiudoLevel is int && data.cuiudoLevel >= 1 && data.cuiudoLevel <= 7))
+      && (!('cuiudoTitle' in data) || (data.cuiudoTitle is string && data.cuiudoTitle.size() <= 60))
+      && (!('currentStreak' in data) || (data.currentStreak is int && data.currentStreak >= 0 && data.currentStreak <= 5000))
+      && (!('longestStreak' in data) || (data.longestStreak is int && data.longestStreak >= 0 && data.longestStreak <= 5000))
+      && (!('lastQualifyingDate' in data) || (data.lastQualifyingDate is string && data.lastQualifyingDate.size() <= 16))
+      && (!('timezone' in data) || (data.timezone is string && data.timezone.size() <= 80))
+      && (!('mogCount' in data) || (data.mogCount is int && data.mogCount >= 0))
+      && (!('podiumCount' in data) || (data.podiumCount is int && data.podiumCount >= 0))
+      && (!('unlockedAchievements' in data) || (data.unlockedAchievements is list && data.unlockedAchievements.size() <= 50))
+      && (!('soundEnabled' in data) || data.soundEnabled is bool)
+      && (!('soundVolume' in data) || ((data.soundVolume is int || data.soundVolume is float) && data.soundVolume >= 0 && data.soundVolume <= 1))
+      && (!('notificationPrefs' in data) || data.notificationPrefs is map)
+      && (!('publicLeaderboardOptIn' in data) || data.publicLeaderboardOptIn is bool)
+      && (!('activeGroupIds' in data) || (data.activeGroupIds is list && data.activeGroupIds.size() <= 20))
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidLesson(data, userId, lessonId) {
+      return data.keys().hasAll([
+        'id', 'userId', 'title', 'topic', 'level', 'estimatedMinutes',
+        'paragraphs', 'vocabularyHighlights', 'readingCompleted',
+        'vocabPracticed', 'conversationCompleted', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'userId', 'title', 'topic', 'level', 'estimatedMinutes',
+        'paragraphs', 'vocabularyHighlights', 'readingCompleted',
+        'vocabPracticed', 'conversationCompleted', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.id) && data.id == lessonId
+      && isValidId(data.userId) && data.userId == userId && data.userId == request.auth.uid
+      && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+      && data.topic is string && data.topic.size() >= 1 && data.topic.size() <= 120
+      && isValidCefrLevel(data.level)
+      && data.estimatedMinutes is int && data.estimatedMinutes >= 1 && data.estimatedMinutes <= 120
+      && data.paragraphs is list && data.paragraphs.size() >= 1 && data.paragraphs.size() <= 20
+      && data.paragraphs[0] is string && data.paragraphs[0].size() <= 2500
+      && data.vocabularyHighlights is list && data.vocabularyHighlights.size() <= 20
+      && (data.vocabularyHighlights.size() == 0 || (data.vocabularyHighlights[0] is string && data.vocabularyHighlights[0].size() <= 120))
+      && data.readingCompleted is bool
+      && data.vocabPracticed is bool
+      && data.conversationCompleted is bool
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidVocabCard(data, userId, cardId) {
+      return data.keys().hasAll([
+        'id', 'userId', 'term', 'normalizedTerm', 'translation', 'example',
+        'dueAt', 'fsrsState', 'stability', 'difficulty', 'elapsedDays',
+        'scheduledDays', 'learningSteps', 'reps', 'lapses', 'isHardFlag',
+        'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'userId', 'term', 'normalizedTerm', 'translation', 'contextMeaning',
+        'example', 'pronunciation', 'partOfSpeech', 'sourceLessonId', 'sourceLessonTitle',
+        'dueAt', 'lastReviewAt', 'fsrsState', 'stability', 'difficulty',
+        'elapsedDays', 'scheduledDays', 'learningSteps', 'reps', 'lapses',
+        'isHardFlag', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.id) && data.id == cardId
+      && isValidId(data.userId) && data.userId == userId && data.userId == request.auth.uid
+      && data.term is string && data.term.size() >= 1 && data.term.size() <= 160
+      && data.normalizedTerm is string && data.normalizedTerm.size() >= 1 && data.normalizedTerm.size() <= 160
+      && data.translation is string && data.translation.size() >= 1 && data.translation.size() <= 240
+      && (!('contextMeaning' in data) || (data.contextMeaning is string && data.contextMeaning.size() <= 400))
+      && data.example is string && data.example.size() <= 400
+      && (!('pronunciation' in data) || (data.pronunciation is string && data.pronunciation.size() <= 120))
+      && (!('partOfSpeech' in data) || (data.partOfSpeech is string && data.partOfSpeech.size() <= 60))
+      && (!('sourceLessonId' in data) || (data.sourceLessonId is string && data.sourceLessonId.size() <= 128))
+      && (!('sourceLessonTitle' in data) || (data.sourceLessonTitle is string && data.sourceLessonTitle.size() <= 200))
+      && (data.dueAt is int || data.dueAt is float)
+      && (!('lastReviewAt' in data) || (data.lastReviewAt is int || data.lastReviewAt is float))
+      && data.fsrsState is int && data.fsrsState >= 0 && data.fsrsState <= 3
+      && (data.stability is int || data.stability is float)
+      && (data.difficulty is int || data.difficulty is float)
+      && data.elapsedDays is int && data.elapsedDays >= 0
+      && data.scheduledDays is int && data.scheduledDays >= 0
+      && data.learningSteps is int && data.learningSteps >= 0
+      && data.reps is int && data.reps >= 0
+      && data.lapses is int && data.lapses >= 0
+      && data.isHardFlag is bool
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidCardReview(data, userId, cardId, reviewId) {
+      return data.keys().hasAll([
+        'id', 'userId', 'cardId', 'rating', 'stateBefore', 'stateAfter', 'scheduledDays', 'reviewedAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'userId', 'cardId', 'rating', 'stateBefore', 'stateAfter', 'scheduledDays', 'reviewedAt'
+      ])
+      && isValidId(data.id) && data.id == reviewId
+      && isValidId(data.userId) && data.userId == userId && data.userId == request.auth.uid
+      && isValidId(data.cardId) && data.cardId == cardId
+      && data.rating is int && data.rating >= 1 && data.rating <= 4
+      && data.stateBefore is int && data.stateBefore >= 0 && data.stateBefore <= 3
+      && data.stateAfter is int && data.stateAfter >= 0 && data.stateAfter <= 3
+      && data.scheduledDays is int && data.scheduledDays >= 0
+      && data.reviewedAt is timestamp;
+    }
+
+    function isValidConversation(data, userId, conversationId) {
+      return data.keys().hasAll([
+        'id', 'userId', 'mode', 'durationSeconds', 'topics', 'practicedVocabulary',
+        'corrections', 'improvements', 'nextSuggestions', 'summaryText', 'transcript', 'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'userId', 'mode', 'lessonId', 'lessonTitle', 'durationSeconds', 'topics',
+        'practicedVocabulary', 'corrections', 'improvements', 'nextSuggestions',
+        'summaryText', 'transcript', 'createdAt'
+      ])
+      && isValidId(data.id) && data.id == conversationId
+      && isValidId(data.userId) && data.userId == userId && data.userId == request.auth.uid
+      && data.mode is string && data.mode.size() <= 12 && data.mode in ['lesson', 'free']
+      && (!('lessonId' in data) || (data.lessonId is string && data.lessonId.size() <= 128))
+      && (!('lessonTitle' in data) || (data.lessonTitle is string && data.lessonTitle.size() <= 200))
+      && data.durationSeconds is int && data.durationSeconds >= 0 && data.durationSeconds <= 14400
+      && data.topics is list && data.topics.size() <= 10
+      && (data.topics.size() == 0 || (data.topics[0] is string && data.topics[0].size() <= 120))
+      && data.practicedVocabulary is list && data.practicedVocabulary.size() <= 30
+      && (data.practicedVocabulary.size() == 0 || (data.practicedVocabulary[0] is string && data.practicedVocabulary[0].size() <= 120))
+      && data.corrections is list && data.corrections.size() <= 15
+      && (data.corrections.size() == 0 || data.corrections[0] is map)
+      && data.improvements is list && data.improvements.size() <= 10
+      && (data.improvements.size() == 0 || (data.improvements[0] is string && data.improvements[0].size() <= 300))
+      && data.nextSuggestions is list && data.nextSuggestions.size() <= 10
+      && (data.nextSuggestions.size() == 0 || (data.nextSuggestions[0] is string && data.nextSuggestions[0].size() <= 300))
+      && data.summaryText is string && data.summaryText.size() <= 2000
+      && data.transcript is list && data.transcript.size() <= 120
+      && (data.transcript.size() == 0 || data.transcript[0] is map)
+      && data.createdAt is timestamp;
+    }
+
+    function isValidDailyActivity(data, userId, dateKey) {
+      return data.keys().hasAll([
+        'dateKey', 'userId', 'readingsCompleted', 'cardsReviewed', 'cardXpEarned',
+        'reviewedCardIds', 'conversationsCompleted', 'qualifyingConversationDone',
+        'qualifiedForStreak', 'missionsCompleted', 'allMissionsBonusClaimed',
+        'xpEarnedToday', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'dateKey', 'userId', 'readingsCompleted', 'cardsReviewed', 'cardXpEarned',
+        'reviewedCardIds', 'conversationsCompleted', 'qualifyingConversationDone',
+        'qualifiedForStreak', 'missionsCompleted', 'allMissionsBonusClaimed',
+        'xpEarnedToday', 'updatedAt'
+      ])
+      && data.dateKey is string && data.dateKey == dateKey && data.dateKey.size() == 10
+      && isValidId(data.userId) && data.userId == userId && data.userId == request.auth.uid
+      && data.readingsCompleted is int && data.readingsCompleted >= 0 && data.readingsCompleted <= 100
+      && data.cardsReviewed is int && data.cardsReviewed >= 0 && data.cardsReviewed <= 1000
+      && data.cardXpEarned is int && data.cardXpEarned >= 0 && data.cardXpEarned <= 25
+      && data.reviewedCardIds is list && data.reviewedCardIds.size() <= 200
+      && (data.reviewedCardIds.size() == 0 || (data.reviewedCardIds[0] is string && data.reviewedCardIds[0].size() <= 128))
+      && data.conversationsCompleted is int && data.conversationsCompleted >= 0 && data.conversationsCompleted <= 50
+      && data.qualifyingConversationDone is bool
+      && data.qualifiedForStreak is bool
+      && data.missionsCompleted is list && data.missionsCompleted.size() <= 3
+      && (data.missionsCompleted.size() == 0 || (data.missionsCompleted[0] is string && data.missionsCompleted[0].size() <= 32))
+      && data.allMissionsBonusClaimed is bool
+      && data.xpEarnedToday is int && data.xpEarnedToday >= 0 && data.xpEarnedToday <= 5000
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidXpEvent(data, userId, eventId) {
+      return data.keys().hasAll([
+        'id', 'userId', 'source', 'amount', 'description', 'dateKey', 'weekKey', 'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'userId', 'source', 'amount', 'description', 'dateKey', 'weekKey', 'createdAt'
+      ])
+      && isValidId(data.id) && data.id == eventId
+      && isValidId(data.userId) && data.userId == userId && data.userId == request.auth.uid
+      && data.source is string && data.source.size() <= 32
+      && data.source in ['reading', 'card_review', 'conversation', 'mission', 'mission_bonus', 'challenge', 'achievement']
+      && data.amount is int && data.amount >= 1 && data.amount <= 350
+      && data.description is string && data.description.size() >= 1 && data.description.size() <= 200
+      && data.dateKey is string && data.dateKey.size() == 10
+      && data.weekKey is string && data.weekKey.size() >= 6 && data.weekKey.size() <= 16
+      && data.createdAt is timestamp;
+    }
+
+    function isValidAchievementRecord(data, userId, achievementId) {
+      return data.keys().hasAll(['id', 'userId', 'achievementId', 'xpAwarded', 'unlockedAt'])
+      && data.keys().hasOnly(['id', 'userId', 'achievementId', 'xpAwarded', 'unlockedAt'])
+      && isValidId(data.id) && data.id == achievementId
+      && isValidId(data.userId) && data.userId == userId && data.userId == request.auth.uid
+      && data.achievementId is string && data.achievementId.size() >= 1 && data.achievementId.size() <= 64
+      && data.xpAwarded is int && data.xpAwarded >= 0 && data.xpAwarded <= 350
+      && data.unlockedAt is timestamp;
+    }
+
+    function isValidAppNotification(data, userId, notificationId) {
+      return data.keys().hasAll(['id', 'userId', 'type', 'title', 'message', 'read', 'createdAt'])
+      && data.keys().hasOnly(['id', 'userId', 'type', 'title', 'message', 'read', 'createdAt'])
+      && isValidId(data.id) && data.id == notificationId
+      && isValidId(data.userId) && data.userId == userId && data.userId == request.auth.uid
+      && data.type is string && data.type.size() <= 24
+      && data.type in ['mog_overtook', 'mog_overtaken', 'challenge', 'achievement', 'streak', 'level_up']
+      && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+      && data.message is string && data.message.size() >= 1 && data.message.size() <= 300
+      && data.read is bool
+      && data.createdAt is timestamp;
+    }
+
+    function isValidLeaderboardEntry(data, userId) {
+      return data.keys().hasAll([
+        'uid', 'nickname', 'avatarId', 'cuiudoLevel', 'cuiudoTitle',
+        'totalXp', 'weeklyXp', 'weekKey', 'currentStreak', 'longestStreak',
+        'totalReadingsCompleted', 'totalCardsReviewed', 'totalConversations',
+        'mogCount', 'isPublic', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'uid', 'nickname', 'avatarId', 'photoURL', 'cuiudoLevel', 'cuiudoTitle',
+        'totalXp', 'weeklyXp', 'weekKey', 'currentStreak', 'longestStreak',
+        'totalReadingsCompleted', 'totalCardsReviewed', 'totalConversations',
+        'mogCount', 'isPublic', 'updatedAt'
+      ])
+      && isValidId(data.uid) && data.uid == userId && data.uid == request.auth.uid
+      && data.nickname is string && data.nickname.size() >= 1 && data.nickname.size() <= 60
+      && data.avatarId is string && data.avatarId.size() >= 1 && data.avatarId.size() <= 40
+      && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500))
+      && data.cuiudoLevel is int && data.cuiudoLevel >= 1 && data.cuiudoLevel <= 7
+      && data.cuiudoTitle is string && data.cuiudoTitle.size() >= 1 && data.cuiudoTitle.size() <= 60
+      && data.totalXp is int && data.totalXp >= 0 && data.totalXp <= 10000000
+      && data.weeklyXp is int && data.weeklyXp >= 0 && data.weeklyXp <= 1000000
+      && data.weekKey is string && data.weekKey.size() >= 6 && data.weekKey.size() <= 16
+      && data.currentStreak is int && data.currentStreak >= 0 && data.currentStreak <= 5000
+      && data.longestStreak is int && data.longestStreak >= 0 && data.longestStreak <= 5000
+      && data.totalReadingsCompleted is int && data.totalReadingsCompleted >= 0
+      && data.totalCardsReviewed is int && data.totalCardsReviewed >= 0
+      && data.totalConversations is int && data.totalConversations >= 0
+      && data.mogCount is int && data.mogCount >= 0
+      && data.isPublic is bool
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidCompetitionGroup(data, groupId) {
+      return data.keys().hasAll([
+        'id', 'name', 'description', 'inviteCode', 'ownerId', 'memberCount', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'name', 'description', 'inviteCode', 'ownerId', 'memberCount', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.id) && data.id == groupId
+      && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+      && data.description is string && data.description.size() <= 240
+      && isValidInviteCode(data.inviteCode)
+      && isValidId(data.ownerId)
+      && data.memberCount is int && data.memberCount >= 1 && data.memberCount <= 200
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidInviteCodeDoc(data, code) {
+      return data.keys().hasAll(['code', 'groupId', 'groupName', 'ownerId', 'createdAt'])
+      && data.keys().hasOnly(['code', 'groupId', 'groupName', 'ownerId', 'createdAt'])
+      && isValidInviteCode(data.code) && data.code == code
+      && isValidId(data.groupId)
+      && data.groupName is string && data.groupName.size() >= 1 && data.groupName.size() <= 80
+      && isValidId(data.ownerId) && data.ownerId == request.auth.uid
+      && data.createdAt is timestamp;
+    }
+
+    function isValidGroupMember(data, groupId, memberId) {
+      return data.keys().hasAll([
+        'uid', 'groupId', 'nickname', 'avatarId', 'cuiudoLevel', 'cuiudoTitle',
+        'totalXp', 'weeklyXp', 'weekKey', 'currentStreak', 'totalReadingsCompleted',
+        'totalCardsReviewed', 'totalConversations', 'role', 'joinedAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'uid', 'groupId', 'nickname', 'avatarId', 'photoURL', 'cuiudoLevel', 'cuiudoTitle',
+        'totalXp', 'weeklyXp', 'weekKey', 'currentStreak', 'totalReadingsCompleted',
+        'totalCardsReviewed', 'totalConversations', 'role', 'joinedAt', 'updatedAt'
+      ])
+      && isValidId(data.uid) && data.uid == memberId && data.uid == request.auth.uid
+      && isValidId(data.groupId) && data.groupId == groupId
+      && data.nickname is string && data.nickname.size() >= 1 && data.nickname.size() <= 60
+      && data.avatarId is string && data.avatarId.size() >= 1 && data.avatarId.size() <= 40
+      && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500))
+      && data.cuiudoLevel is int && data.cuiudoLevel >= 1 && data.cuiudoLevel <= 7
+      && data.cuiudoTitle is string && data.cuiudoTitle.size() >= 1 && data.cuiudoTitle.size() <= 60
+      && data.totalXp is int && data.totalXp >= 0 && data.totalXp <= 10000000
+      && data.weeklyXp is int && data.weeklyXp >= 0 && data.weeklyXp <= 1000000
+      && data.weekKey is string && data.weekKey.size() >= 6 && data.weekKey.size() <= 16
+      && data.currentStreak is int && data.currentStreak >= 0 && data.currentStreak <= 5000
+      && data.totalReadingsCompleted is int && data.totalReadingsCompleted >= 0
+      && data.totalCardsReviewed is int && data.totalCardsReviewed >= 0
+      && data.totalConversations is int && data.totalConversations >= 0
+      && data.role is string && data.role.size() <= 12 && data.role in ['owner', 'member']
+      && data.joinedAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidGroupDuel(data, groupId, duelId) {
+      return data.keys().hasAll([
+        'id', 'groupId', 'creatorId', 'creatorName', 'goalType', 'goalTarget',
+        'creatorProgress', 'opponentProgress', 'rewardXp', 'weekKey', 'status',
+        'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'groupId', 'creatorId', 'creatorName', 'opponentId', 'opponentName',
+        'goalType', 'goalTarget', 'creatorProgress', 'opponentProgress', 'rewardXp',
+        'weekKey', 'status', 'winnerId', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.id) && data.id == duelId
+      && isValidId(data.groupId) && data.groupId == groupId
+      && isValidId(data.creatorId)
+      && data.creatorName is string && data.creatorName.size() >= 1 && data.creatorName.size() <= 60
+      && (!('opponentId' in data) || isValidId(data.opponentId))
+      && (!('opponentName' in data) || (data.opponentName is string && data.opponentName.size() <= 60))
+      && data.goalType is string && data.goalType.size() <= 20 && data.goalType in ['readings', 'cards', 'conversations', 'xp']
+      && data.goalTarget is int && data.goalTarget >= 1 && data.goalTarget <= 1000
+      && data.creatorProgress is int && data.creatorProgress >= 0 && data.creatorProgress <= 10000
+      && data.opponentProgress is int && data.opponentProgress >= 0 && data.opponentProgress <= 10000
+      && data.rewardXp is int && data.rewardXp >= 10 && data.rewardXp <= 200
+      && data.weekKey is string && data.weekKey.size() >= 6 && data.weekKey.size() <= 16
+      && data.status is string && data.status.size() <= 16 && data.status in ['open', 'active', 'completed']
+      && (!('winnerId' in data) || isValidId(data.winnerId))
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidGroupFeedEvent(data, groupId, eventId) {
+      return data.keys().hasAll([
+        'id', 'groupId', 'type', 'actorUid', 'actorName', 'message', 'weekKey', 'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'groupId', 'type', 'actorUid', 'actorName', 'targetUid', 'targetName',
+        'message', 'weekKey', 'createdAt'
+      ])
+      && isValidId(data.id) && data.id == eventId
+      && isValidId(data.groupId) && data.groupId == groupId
+      && data.type is string && data.type.size() <= 16 && data.type in ['mog', 'level_up', 'duel_won', 'joined']
+      && isValidId(data.actorUid) && data.actorUid == request.auth.uid
+      && data.actorName is string && data.actorName.size() >= 1 && data.actorName.size() <= 60
+      && (!('targetUid' in data) || isValidId(data.targetUid))
+      && (!('targetName' in data) || (data.targetName is string && data.targetName.size() <= 60))
+      && data.message is string && data.message.size() >= 1 && data.message.size() <= 240
+      && data.weekKey is string && data.weekKey.size() >= 6 && data.weekKey.size() <= 16
+      && data.createdAt is timestamp;
+    }
+
+    // User profile document (strictly private to owner)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName', 'nickname', 'avatarId', 'photoURL', 'level', 'estimatedLevel',
+            'interests', 'objectives', 'customObjective', 'onboardingCompleted',
+            'preferredVoice', 'theme', 'soundEnabled', 'soundVolume',
+            'notificationPrefs', 'publicLeaderboardOptIn', 'timezone', 'updatedAt'
+          ])
+          ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'lastLessonId', 'estimatedLevel', 'totalReadingsCompleted',
+            'totalConversations', 'totalCardsReviewed',
+            'totalXp', 'weeklyXp', 'weekKey', 'cuiudoLevel', 'cuiudoTitle',
+            'currentStreak', 'longestStreak', 'lastQualifyingDate', 'timezone',
+            'mogCount', 'podiumCount', 'unlockedAchievements', 'activeGroupIds', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      match /lessons/{lessonId} {
+        allow get: if isValidId(userId) && isValidId(lessonId) && isOwner(userId) && userExists(userId);
+        allow list: if isValidId(userId) && isOwner(userId);
+
+        allow create: if isValidId(userId) && isValidId(lessonId)
+          && isOwner(userId)
+          && isValidLesson(incoming(), userId, lessonId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && userExists(userId);
+
+        allow update: if isValidId(userId) && isValidId(lessonId)
+          && isOwner(userId)
+          && isValidLesson(incoming(), userId, lessonId)
+          && incoming().id == existing().id
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && userExists(userId)
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'readingCompleted', 'vocabPracticed', 'conversationCompleted', 'updatedAt'
+          ]);
+
+        allow delete: if isValidId(userId) && isValidId(lessonId) && isOwner(userId) && userExists(userId);
+      }
+
+      match /cards/{cardId} {
+        allow get: if isValidId(userId) && isValidId(cardId) && isOwner(userId) && userExists(userId);
+        allow list: if isValidId(userId) && isOwner(userId);
+
+        allow create: if isValidId(userId) && isValidId(cardId)
+          && isOwner(userId)
+          && isValidVocabCard(incoming(), userId, cardId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && userExists(userId);
+
+        allow update: if isValidId(userId) && isValidId(cardId)
+          && isOwner(userId)
+          && isValidVocabCard(incoming(), userId, cardId)
+          && incoming().id == existing().id
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && userExists(userId)
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'term', 'normalizedTerm', 'translation', 'contextMeaning',
+              'example', 'pronunciation', 'partOfSpeech', 'isHardFlag', 'updatedAt'
+            ])
+            ||
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'dueAt', 'lastReviewAt', 'fsrsState', 'stability', 'difficulty',
+              'elapsedDays', 'scheduledDays', 'learningSteps', 'reps',
+              'lapses', 'isHardFlag', 'updatedAt'
+            ])
+          );
+
+        allow delete: if isValidId(userId) && isValidId(cardId) && isOwner(userId) && userExists(userId);
+
+        match /reviews/{reviewId} {
+          allow get: if isValidId(userId) && isValidId(cardId) && isValidId(reviewId) && isOwner(userId) && userExists(userId);
+          allow list: if isValidId(userId) && isValidId(cardId) && isOwner(userId);
+
+          allow create: if isValidId(userId) && isValidId(cardId) && isValidId(reviewId)
+            && isOwner(userId)
+            && isValidCardReview(incoming(), userId, cardId, reviewId)
+            && incoming().reviewedAt == request.time
+            && userExists(userId)
+            && exists(/databases/$(database)/documents/users/$(userId)/cards/$(cardId));
+
+          allow update: if false;
+          allow delete: if isValidId(userId) && isValidId(cardId) && isValidId(reviewId) && isOwner(userId) && userExists(userId);
+        }
+      }
+
+      match /conversations/{conversationId} {
+        allow get: if isValidId(userId) && isValidId(conversationId) && isOwner(userId) && userExists(userId);
+        allow list: if isValidId(userId) && isOwner(userId);
+
+        allow create: if isValidId(userId) && isValidId(conversationId)
+          && isOwner(userId)
+          && isValidConversation(incoming(), userId, conversationId)
+          && incoming().createdAt == request.time
+          && userExists(userId);
+
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(conversationId) && isOwner(userId) && userExists(userId);
+      }
+
+      match /dailyActivity/{dateKey} {
+        allow get: if isValidId(userId) && isValidId(dateKey) && isOwner(userId) && userExists(userId);
+        allow list: if isValidId(userId) && isOwner(userId);
+
+        allow create: if isValidId(userId) && isValidId(dateKey)
+          && isOwner(userId)
+          && isValidDailyActivity(incoming(), userId, dateKey)
+          && incoming().updatedAt == request.time
+          && userExists(userId);
+
+        allow update: if isValidId(userId) && isValidId(dateKey)
+          && isOwner(userId)
+          && isValidDailyActivity(incoming(), userId, dateKey)
+          && incoming().dateKey == existing().dateKey
+          && incoming().userId == existing().userId
+          && incoming().updatedAt == request.time
+          && userExists(userId)
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'readingsCompleted', 'cardsReviewed', 'cardXpEarned', 'reviewedCardIds',
+            'conversationsCompleted', 'qualifyingConversationDone', 'qualifiedForStreak',
+            'missionsCompleted', 'allMissionsBonusClaimed', 'xpEarnedToday', 'updatedAt'
+          ]);
+
+        allow delete: if isValidId(userId) && isValidId(dateKey) && isOwner(userId) && userExists(userId);
+      }
+
+      match /xpEvents/{eventId} {
+        allow get: if isValidId(userId) && isValidId(eventId) && isOwner(userId) && userExists(userId);
+        allow list: if isValidId(userId) && isOwner(userId);
+
+        allow create: if isValidId(userId) && isValidId(eventId)
+          && isOwner(userId)
+          && isValidXpEvent(incoming(), userId, eventId)
+          && incoming().createdAt == request.time
+          && userExists(userId);
+
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(eventId) && isOwner(userId) && userExists(userId);
+      }
+
+      match /achievements/{achievementId} {
+        allow get: if isValidId(userId) && isValidId(achievementId) && isOwner(userId) && userExists(userId);
+        allow list: if isValidId(userId) && isOwner(userId);
+
+        allow create: if isValidId(userId) && isValidId(achievementId)
+          && isOwner(userId)
+          && isValidAchievementRecord(incoming(), userId, achievementId)
+          && incoming().unlockedAt == request.time
+          && userExists(userId);
+
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(achievementId) && isOwner(userId) && userExists(userId);
+      }
+
+      match /notifications/{notificationId} {
+        allow get: if isValidId(userId) && isValidId(notificationId) && isOwner(userId) && userExists(userId);
+        allow list: if isValidId(userId) && isOwner(userId);
+
+        allow create: if isValidId(userId) && isValidId(notificationId)
+          && isOwner(userId)
+          && isValidAppNotification(incoming(), userId, notificationId)
+          && incoming().createdAt == request.time
+          && userExists(userId);
+
+        allow update: if isValidId(userId) && isValidId(notificationId)
+          && isOwner(userId)
+          && isValidAppNotification(incoming(), userId, notificationId)
+          && incoming().id == existing().id
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['read']);
+
+        allow delete: if isValidId(userId) && isValidId(notificationId) && isOwner(userId) && userExists(userId);
+      }
+    }
+
+    // Public PII-free Leaderboard
+    match /leaderboard/{userId} {
+      allow get: if isValidId(userId) && isVerified();
+      allow list: if isVerified() && resource.data.isPublic == true;
+
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidLeaderboardEntry(incoming(), userId)
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidLeaderboardEntry(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'nickname', 'avatarId', 'photoURL', 'cuiudoLevel', 'cuiudoTitle',
+          'totalXp', 'weeklyXp', 'weekKey', 'currentStreak', 'longestStreak',
+          'totalReadingsCompleted', 'totalCardsReviewed', 'totalConversations',
+          'mogCount', 'isPublic', 'updatedAt'
+        ]);
+
+      allow delete: if isValidId(userId) && isOwner(userId);
+    }
+
+    // Direct invite code lookup (no blanket list)
+    match /inviteCodes/{code} {
+      allow get: if isValidInviteCode(code) && isVerified();
+      allow list: if false;
+
+      allow create: if isValidInviteCode(code)
+        && isVerified()
+        && isValidInviteCodeDoc(incoming(), code)
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if isValidInviteCode(code) && isVerified() && existing().ownerId == request.auth.uid;
+    }
+
+    // Private Competition Groups
+    match /groups/{groupId} {
+      allow get: if isValidId(groupId) && isGroupMember(groupId);
+      allow list: if false;
+
+      allow create: if isValidId(groupId)
+        && isVerified()
+        && isValidCompetitionGroup(incoming(), groupId)
+        && incoming().ownerId == request.auth.uid
+        && incoming().memberCount == 1
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(groupId)
+        && isVerified()
+        && isValidCompetitionGroup(incoming(), groupId)
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().inviteCode == existing().inviteCode
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isGroupOwner(groupId) && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'description', 'memberCount', 'updatedAt']))
+          ||
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['memberCount', 'updatedAt'])
+            && (
+              (incoming().memberCount == existing().memberCount + 1
+                && existsAfter(/databases/$(database)/documents/groups/$(groupId)/members/$(request.auth.uid)))
+              ||
+              (incoming().memberCount == existing().memberCount - 1
+                && isGroupMember(groupId))
+            )
+          )
+        );
+
+      allow delete: if isValidId(groupId) && isGroupOwner(groupId);
+
+      match /members/{memberId} {
+        allow get: if isValidId(groupId) && isValidId(memberId) && isGroupMember(groupId);
+        allow list: if isValidId(groupId) && isGroupMember(groupId);
+
+        allow create: if isValidId(groupId) && isValidId(memberId)
+          && isOwner(memberId)
+          && isValidGroupMember(incoming(), groupId, memberId)
+          && incoming().joinedAt == request.time
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/groups/$(groupId))
+          && (
+            incoming().role == 'member'
+            || getAfter(/databases/$(database)/documents/groups/$(groupId)).data.ownerId == request.auth.uid
+          );
+
+        allow update: if isValidId(groupId) && isValidId(memberId)
+          && isOwner(memberId)
+          && isValidGroupMember(incoming(), groupId, memberId)
+          && incoming().uid == existing().uid
+          && incoming().groupId == existing().groupId
+          && incoming().role == existing().role
+          && incoming().joinedAt == existing().joinedAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'nickname', 'avatarId', 'photoURL', 'cuiudoLevel', 'cuiudoTitle',
+            'totalXp', 'weeklyXp', 'weekKey', 'currentStreak', 'totalReadingsCompleted',
+            'totalCardsReviewed', 'totalConversations', 'updatedAt'
+          ]);
+
+        allow delete: if isValidId(groupId) && isValidId(memberId) && (isOwner(memberId) || isGroupOwner(groupId));
+      }
+
+      match /duels/{duelId} {
+        allow get: if isValidId(groupId) && isValidId(duelId) && isGroupMember(groupId);
+        allow list: if isValidId(groupId) && isGroupMember(groupId);
+
+        allow create: if isValidId(groupId) && isValidId(duelId)
+          && isGroupMember(groupId)
+          && isValidGroupDuel(incoming(), groupId, duelId)
+          && incoming().creatorId == request.auth.uid
+          && incoming().status == 'open'
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+
+        allow update: if isValidId(groupId) && isValidId(duelId)
+          && isGroupMember(groupId)
+          && existing().status != 'completed'
+          && isValidGroupDuel(incoming(), groupId, duelId)
+          && incoming().id == existing().id
+          && incoming().groupId == existing().groupId
+          && incoming().creatorId == existing().creatorId
+          && incoming().goalType == existing().goalType
+          && incoming().goalTarget == existing().goalTarget
+          && incoming().rewardXp == existing().rewardXp
+          && incoming().weekKey == existing().weekKey
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            (existing().status == 'open'
+              && incoming().status == 'active'
+              && incoming().opponentId == request.auth.uid
+              && incoming().creatorId != request.auth.uid
+              && incoming().diff(existing()).affectedKeys().hasOnly(['opponentId', 'opponentName', 'status', 'updatedAt']))
+            ||
+            (existing().status == 'active'
+              && (request.auth.uid == existing().creatorId || request.auth.uid == existing().opponentId)
+              && incoming().diff(existing()).affectedKeys().hasOnly([
+                'creatorProgress', 'opponentProgress', 'status', 'winnerId', 'updatedAt'
+              ]))
+          );
+
+        allow delete: if isValidId(groupId) && isValidId(duelId)
+          && (isGroupOwner(groupId) || (isGroupMember(groupId) && existing().creatorId == request.auth.uid && existing().status == 'open'));
+      }
+
+      match /events/{eventId} {
+        allow get: if isValidId(groupId) && isValidId(eventId) && isGroupMember(groupId);
+        allow list: if isValidId(groupId) && isGroupMember(groupId);
+
+        allow create: if isValidId(groupId) && isValidId(eventId)
+          && isGroupMember(groupId)
+          && isValidGroupFeedEvent(incoming(), groupId, eventId)
+          && incoming().createdAt == request.time;
+
+        allow update: if false;
+        allow delete: if isValidId(groupId) && isValidId(eventId) && isGroupOwner(groupId);
+      }
+    }
+  }
+}

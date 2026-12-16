@@ -1,0 +1,432 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Perfil privado do aluno, preferências de aprendizado, XP, streak e evolução Cuiudo.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "nickname": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "avatarId": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "level": { "type": "string", "enum": ["A1", "A2", "B1", "B2", "C1", "C2", "unknown"], "maxLength": 16 },
+        "estimatedLevel": { "type": "string", "enum": ["A1", "A2", "B1", "B2", "C1", "C2"], "maxLength": 4 },
+        "interests": { "type": "array", "description": "Interesses pessoais selecionados (máx. 15)" },
+        "objectives": { "type": "array", "description": "Objetivos de aprendizado (máx. 10)" },
+        "customObjective": { "type": "string", "maxLength": 300 },
+        "onboardingCompleted": { "type": "boolean" },
+        "preferredVoice": { "type": "string", "maxLength": 40 },
+        "theme": { "type": "string", "enum": ["light", "dark", "system"], "maxLength": 10 },
+        "lastLessonId": { "type": "string", "maxLength": 128 },
+        "totalReadingsCompleted": { "type": "integer" },
+        "totalConversations": { "type": "integer" },
+        "totalCardsReviewed": { "type": "integer" },
+        "totalXp": { "type": "integer" },
+        "weeklyXp": { "type": "integer" },
+        "weekKey": { "type": "string", "maxLength": 16 },
+        "cuiudoLevel": { "type": "integer" },
+        "cuiudoTitle": { "type": "string", "maxLength": 60 },
+        "currentStreak": { "type": "integer" },
+        "longestStreak": { "type": "integer" },
+        "lastQualifyingDate": { "type": "string", "maxLength": 16 },
+        "timezone": { "type": "string", "maxLength": 80 },
+        "mogCount": { "type": "integer" },
+        "podiumCount": { "type": "integer" },
+        "unlockedAchievements": { "type": "array" },
+        "soundEnabled": { "type": "boolean" },
+        "soundVolume": { "type": "number" },
+        "notificationPrefs": { "type": "object" },
+        "publicLeaderboardOptIn": { "type": "boolean" },
+        "activeGroupIds": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "level",
+        "interests",
+        "objectives",
+        "onboardingCompleted",
+        "preferredVoice",
+        "theme",
+        "totalReadingsCompleted",
+        "totalConversations",
+        "totalCardsReviewed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Lesson": {
+      "title": "Lesson",
+      "description": "Lição com leitura personalizada em inglês e acompanhamento das 3 etapas.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "topic": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "level": { "type": "string", "enum": ["A1", "A2", "B1", "B2", "C1", "C2"], "maxLength": 4 },
+        "estimatedMinutes": { "type": "integer" },
+        "paragraphs": { "type": "array" },
+        "vocabularyHighlights": { "type": "array" },
+        "readingCompleted": { "type": "boolean" },
+        "vocabPracticed": { "type": "boolean" },
+        "conversationCompleted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "userId", "title", "topic", "level", "estimatedMinutes",
+        "paragraphs", "vocabularyHighlights", "readingCompleted",
+        "vocabPracticed", "conversationCompleted", "createdAt", "updatedAt"
+      ]
+    },
+    "VocabCard": {
+      "title": "VocabCard",
+      "description": "Cartão permanente de vocabulário no deck único do usuário com estado FSRS.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "term": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "normalizedTerm": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "translation": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "contextMeaning": { "type": "string", "maxLength": 400 },
+        "example": { "type": "string", "maxLength": 400 },
+        "pronunciation": { "type": "string", "maxLength": 120 },
+        "partOfSpeech": { "type": "string", "maxLength": 60 },
+        "sourceLessonId": { "type": "string", "maxLength": 128 },
+        "sourceLessonTitle": { "type": "string", "maxLength": 200 },
+        "dueAt": { "type": "number" },
+        "lastReviewAt": { "type": "number" },
+        "fsrsState": { "type": "integer" },
+        "stability": { "type": "number" },
+        "difficulty": { "type": "number" },
+        "elapsedDays": { "type": "integer" },
+        "scheduledDays": { "type": "integer" },
+        "learningSteps": { "type": "integer" },
+        "reps": { "type": "integer" },
+        "lapses": { "type": "integer" },
+        "isHardFlag": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "userId", "term", "normalizedTerm", "translation", "example",
+        "dueAt", "fsrsState", "stability", "difficulty", "elapsedDays",
+        "scheduledDays", "learningSteps", "reps", "lapses", "isHardFlag",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "CardReview": {
+      "title": "CardReview",
+      "description": "Histórico individual de revisões FSRS de um cartão.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "cardId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "rating": { "type": "integer" },
+        "stateBefore": { "type": "integer" },
+        "stateAfter": { "type": "integer" },
+        "scheduledDays": { "type": "integer" },
+        "reviewedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "cardId", "rating", "stateBefore", "stateAfter", "scheduledDays", "reviewedAt"]
+    },
+    "ConversationSession": {
+      "title": "ConversationSession",
+      "description": "Histórico textual e resumo gerado por IA de uma sessão de conversação por voz.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mode": { "type": "string", "enum": ["lesson", "free"], "maxLength": 12 },
+        "lessonId": { "type": "string", "maxLength": 128 },
+        "lessonTitle": { "type": "string", "maxLength": 200 },
+        "durationSeconds": { "type": "integer" },
+        "topics": { "type": "array" },
+        "practicedVocabulary": { "type": "array" },
+        "corrections": { "type": "array" },
+        "improvements": { "type": "array" },
+        "nextSuggestions": { "type": "array" },
+        "summaryText": { "type": "string", "maxLength": 2000 },
+        "transcript": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "userId", "mode", "durationSeconds", "topics", "practicedVocabulary",
+        "corrections", "improvements", "nextSuggestions", "summaryText", "transcript", "createdAt"
+      ]
+    },
+    "DailyActivity": {
+      "title": "DailyActivity",
+      "description": "Registro diário de missões, streak e teto anti-farm por fuso horário do usuário.",
+      "type": "object",
+      "properties": {
+        "dateKey": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "readingsCompleted": { "type": "integer" },
+        "cardsReviewed": { "type": "integer" },
+        "cardXpEarned": { "type": "integer" },
+        "reviewedCardIds": { "type": "array" },
+        "conversationsCompleted": { "type": "integer" },
+        "qualifyingConversationDone": { "type": "boolean" },
+        "qualifiedForStreak": { "type": "boolean" },
+        "missionsCompleted": { "type": "array" },
+        "allMissionsBonusClaimed": { "type": "boolean" },
+        "xpEarnedToday": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "dateKey", "userId", "readingsCompleted", "cardsReviewed", "cardXpEarned",
+        "reviewedCardIds", "conversationsCompleted", "qualifyingConversationDone",
+        "qualifiedForStreak", "missionsCompleted", "allMissionsBonusClaimed", "xpEarnedToday", "updatedAt"
+      ]
+    },
+    "XpEvent": {
+      "title": "XpEvent",
+      "description": "Registro imutável de XP concedido por atividade verificada.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "source": { "type": "string", "enum": ["reading", "card_review", "conversation", "mission", "mission_bonus", "challenge", "achievement"], "maxLength": 32 },
+        "amount": { "type": "integer" },
+        "description": { "type": "string", "maxLength": 200 },
+        "dateKey": { "type": "string", "maxLength": 16 },
+        "weekKey": { "type": "string", "maxLength": 16 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "source", "amount", "description", "dateKey", "weekKey", "createdAt"]
+    },
+    "AchievementRecord": {
+      "title": "AchievementRecord",
+      "description": "Conquista desbloqueada pelo jogador.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "achievementId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "xpAwarded": { "type": "integer" },
+        "unlockedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "achievementId", "xpAwarded", "unlockedAt"]
+    },
+    "AppNotification": {
+      "title": "AppNotification",
+      "description": "Notificação interna de progressão, conquistas e competição.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["mog_overtook", "mog_overtaken", "challenge", "achievement", "streak", "level_up"], "maxLength": 24 },
+        "title": { "type": "string", "maxLength": 120 },
+        "message": { "type": "string", "maxLength": 300 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "type", "title", "message", "read", "createdAt"]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Cartão competitivo público sem dados sensíveis (sem e-mail) para ranking geral e semanal.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nickname": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "avatarId": { "type": "string", "maxLength": 40 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "cuiudoLevel": { "type": "integer" },
+        "cuiudoTitle": { "type": "string", "maxLength": 60 },
+        "totalXp": { "type": "integer" },
+        "weeklyXp": { "type": "integer" },
+        "weekKey": { "type": "string", "maxLength": 16 },
+        "currentStreak": { "type": "integer" },
+        "longestStreak": { "type": "integer" },
+        "totalReadingsCompleted": { "type": "integer" },
+        "totalCardsReviewed": { "type": "integer" },
+        "totalConversations": { "type": "integer" },
+        "mogCount": { "type": "integer" },
+        "isPublic": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid", "nickname", "avatarId", "cuiudoLevel", "cuiudoTitle",
+        "totalXp", "weeklyXp", "weekKey", "currentStreak", "longestStreak",
+        "totalReadingsCompleted", "totalCardsReviewed", "totalConversations",
+        "mogCount", "isPublic", "updatedAt"
+      ]
+    },
+    "CompetitionGroup": {
+      "title": "CompetitionGroup",
+      "description": "Grupo privado de competição entre amigos.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 240 },
+        "inviteCode": { "type": "string", "minLength": 6, "maxLength": 12 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "memberCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "description", "inviteCode", "ownerId", "memberCount", "createdAt", "updatedAt"]
+    },
+    "InviteCode": {
+      "title": "InviteCode",
+      "description": "Mapeamento direto de código de convite para grupo privado.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 6, "maxLength": 12, "pattern": "^[A-Z0-9]+$" },
+        "groupId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "groupName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "groupId", "groupName", "ownerId", "createdAt"]
+    },
+    "GroupMember": {
+      "title": "GroupMember",
+      "description": "Membro e placar de um participante dentro de um grupo privado.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "groupId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nickname": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "avatarId": { "type": "string", "maxLength": 40 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "cuiudoLevel": { "type": "integer" },
+        "cuiudoTitle": { "type": "string", "maxLength": 60 },
+        "totalXp": { "type": "integer" },
+        "weeklyXp": { "type": "integer" },
+        "weekKey": { "type": "string", "maxLength": 16 },
+        "currentStreak": { "type": "integer" },
+        "totalReadingsCompleted": { "type": "integer" },
+        "totalCardsReviewed": { "type": "integer" },
+        "totalConversations": { "type": "integer" },
+        "role": { "type": "string", "enum": ["owner", "member"], "maxLength": 12 },
+        "joinedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid", "groupId", "nickname", "avatarId", "cuiudoLevel", "cuiudoTitle",
+        "totalXp", "weeklyXp", "weekKey", "currentStreak", "totalReadingsCompleted",
+        "totalCardsReviewed", "totalConversations", "role", "joinedAt", "updatedAt"
+      ]
+    },
+    "GroupDuel": {
+      "title": "GroupDuel",
+      "description": "Duelo 1v1 com objetivo equivalente entre dois membros do grupo.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "groupId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "creatorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "creatorName": { "type": "string", "maxLength": 60 },
+        "opponentId": { "type": "string", "maxLength": 128 },
+        "opponentName": { "type": "string", "maxLength": 60 },
+        "goalType": { "type": "string", "enum": ["readings", "cards", "conversations", "xp"], "maxLength": 20 },
+        "goalTarget": { "type": "integer" },
+        "creatorProgress": { "type": "integer" },
+        "opponentProgress": { "type": "integer" },
+        "rewardXp": { "type": "integer" },
+        "weekKey": { "type": "string", "maxLength": 16 },
+        "status": { "type": "string", "enum": ["open", "active", "completed"], "maxLength": 16 },
+        "winnerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "groupId", "creatorId", "creatorName", "goalType", "goalTarget",
+        "creatorProgress", "opponentProgress", "rewardXp", "weekKey", "status",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "GroupFeedEvent": {
+      "title": "GroupFeedEvent",
+      "description": "Eventos competitivos do grupo (ultrapassagens / mogs e duelos).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "groupId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["mog", "level_up", "duel_won", "joined"], "maxLength": 16 },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorName": { "type": "string", "maxLength": 60 },
+        "targetUid": { "type": "string", "maxLength": 128 },
+        "targetName": { "type": "string", "maxLength": 60 },
+        "message": { "type": "string", "maxLength": 240 },
+        "weekKey": { "type": "string", "maxLength": 16 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "groupId", "type", "actorUid", "actorName", "message", "weekKey", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Perfil privado do usuário autenticado."
+    },
+    "/users/{userId}/lessons/{lessonId}": {
+      "schema": { "$ref": "#/entities/Lesson" },
+      "description": "Lições e leituras personalizadas."
+    },
+    "/users/{userId}/cards/{cardId}": {
+      "schema": { "$ref": "#/entities/VocabCard" },
+      "description": "Deck único de vocabulário FSRS."
+    },
+    "/users/{userId}/cards/{cardId}/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/CardReview" },
+      "description": "Histórico imutável de revisões."
+    },
+    "/users/{userId}/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/ConversationSession" },
+      "description": "Sessões de conversação por voz e resumos."
+    },
+    "/users/{userId}/dailyActivity/{dateKey}": {
+      "schema": { "$ref": "#/entities/DailyActivity" },
+      "description": "Progresso diário de missões, streak e teto anti-farm."
+    },
+    "/users/{userId}/xpEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/XpEvent" },
+      "description": "Registro imutável e idempotente de XP ganho."
+    },
+    "/users/{userId}/achievements/{achievementId}": {
+      "schema": { "$ref": "#/entities/AchievementRecord" },
+      "description": "Conquistas desbloqueadas."
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/AppNotification" },
+      "description": "Notificações internas do usuário."
+    },
+    "/leaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Placar competitivo público sem PII (email isolado)."
+    },
+    "/inviteCodes/{code}": {
+      "schema": { "$ref": "#/entities/InviteCode" },
+      "description": "Resolução direta de código de convite para grupo privado."
+    },
+    "/groups/{groupId}": {
+      "schema": { "$ref": "#/entities/CompetitionGroup" },
+      "description": "Grupos privados de amigos."
+    },
+    "/groups/{groupId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/GroupMember" },
+      "description": "Membros e pontuação semanal/total dentro do grupo."
+    },
+    "/groups/{groupId}/duels/{duelId}": {
+      "schema": { "$ref": "#/entities/GroupDuel" },
+      "description": "Duelos 1v1 dentro do grupo."
+    },
+    "/groups/{groupId}/events/{eventId}": {
+      "schema": { "$ref": "#/entities/GroupFeedEvent" },
+      "description": "Feed de ultrapassagens (mogs) e conquistas no grupo."
+    }
+  }
+}
