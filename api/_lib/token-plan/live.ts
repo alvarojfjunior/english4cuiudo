@@ -257,10 +257,19 @@ export function handleLiveConnection(clientWs: WebSocket): void {
     });
 
     ws.on("error", () => {
-      safeSend({ error: "Erro na conexão de voz com Token Plan." });
+      const hint = upstream?.connectedSent
+        ? "Erro na conexão de voz com Token Plan."
+        : "Não foi possível abrir a sessão de voz com Token Plan. Se o /api/recommend retorna 401, troque TOKEN_PLAN_API_KEY (chave sk-sp-… inválida ou expirada) no .env e reinicie o servidor.";
+      safeSend({ error: hint });
     });
 
-    ws.on("close", () => {
+    ws.on("close", (code) => {
+      if (!isClosing && !upstream?.connectedSent && code === 1002) {
+        safeSend({
+          error:
+            "Sessão de voz recusada pela API (geralmente TOKEN_PLAN_API_KEY inválida). Gere uma chave nova no Alibaba Token Plan e atualize o .env.",
+        });
+      }
       if (!isClosing) {
         safeSend({ closed: true });
       }

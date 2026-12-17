@@ -69,6 +69,12 @@ export async function chatJson(options: {
 
     if (!res.ok) {
       const detail = payload.error?.message || res.statusText;
+      if (res.status === 401 || payload.error?.code === "invalid_api_key") {
+        throw new ApiError(
+          401,
+          "Chave TOKEN_PLAN_API_KEY inválida ou expirada. Gere uma nova no Alibaba Token Plan (sk-sp-…) e reinicie o servidor."
+        );
+      }
       throw new ApiError(res.status, detail || "Falha na geração de texto.");
     }
 
