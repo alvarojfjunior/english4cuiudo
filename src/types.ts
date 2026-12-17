@@ -1,7 +1,7 @@
 export type CefrLevel = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
 export type UserLevelChoice = CefrLevel | 'unknown';
 export type ThemePreference = 'light' | 'dark' | 'system';
-export type TutorVoice = 'Zephyr' | 'Kore' | 'Puck' | 'Charon' | 'Fenrir';
+export type TutorVoice = 'longanlufeng';
 
 export const PRESET_INTERESTS = [
   'Tecnologia e inteligência artificial',
@@ -27,11 +27,11 @@ export const PRESET_OBJECTIVES = [
 ] as const;
 
 export const TUTOR_VOICES: { id: TutorVoice; label: string; description: string }[] = [
-  { id: 'Fenrir', label: 'Fenrir', description: 'Firme, energético e direto ao ponto (estilo Cuiudo)' },
-  { id: 'Charon', label: 'Charon', description: 'Grave, confiante e pausado' },
-  { id: 'Puck', label: 'Puck', description: 'Expressivo, leve e dinâmico' },
-  { id: 'Zephyr', label: 'Zephyr', description: 'Natural, equilibrado e claro' },
-  { id: 'Kore', label: 'Kore', description: 'Calmo, articulado e didático' },
+  {
+    id: 'longanlufeng',
+    label: 'Long An Lu Feng',
+    description: 'Voz masculina em inglês — clara, animada e no estilo Cuiudo (Token Plan)',
+  },
 ];
 
 export const LEVEL_LABELS: Record<UserLevelChoice, { code: string; title: string; subtitle: string }> = {

@@ -1,3 +1,3 @@
 export function GET() {
-  return Response.json({ ok: true, hasKey: Boolean(process.env.GEMINI_API_KEY) });
+  return Response.json({ ok: true, hasKey: Boolean(process.env.TOKEN_PLAN_API_KEY) });
 }

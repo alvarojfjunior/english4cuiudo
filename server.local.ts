@@ -4,16 +4,16 @@ import http from "http";
 import path from "path";
 import fs from "fs";
 import { WebSocketServer } from "ws";
+import { SERVER_XP_RULES } from "./api/_lib/gamification-server.js";
 import {
   ApiError,
-  SERVER_XP_RULES,
   explainWord,
   generateReading,
   handleLiveConnection,
   recommend,
   summarizeConversation,
   synthesizeSpeech,
-} from "./api/_lib/gemini.js";
+} from "./api/_lib/token-plan/index.js";
 
 const PORT = Number(process.env.PORT) || 3000;
 const isProd = process.env.NODE_ENV === "production";
@@ -32,7 +32,7 @@ async function createServer() {
   app.use(express.json({ limit: "2mb" }));
 
   app.get("/api/health", (_req, res) => {
-    res.json({ ok: true, hasKey: Boolean(process.env.GEMINI_API_KEY) });
+    res.json({ ok: true, hasKey: Boolean(process.env.TOKEN_PLAN_API_KEY) });
   });
 
   app.get("/api/gamification/config", (_req, res) => {
@@ -102,7 +102,7 @@ async function createServer() {
 
   const server = http.createServer(app);
 
-  // WebSocket server for Gemini Live API (/api/live)
+  // WebSocket bridge for Qwen realtime (/api/live)
   const wss = new WebSocketServer({ server, path: "/api/live" });
   wss.on("connection", handleLiveConnection);
 

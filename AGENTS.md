@@ -1,8 +1,10 @@
 # AGENTS.md — english4cuiudo
 
 App de inglês: React 19 + Vite + Tailwind, Firebase Auth (Google) +
-Firestore, IA via Gemini (`@google/genai`): conversação (texto e Live
-por WebSocket), leitura, TTS, recomendação, gamificação/FSRS.
+Firestore, IA via Alibaba Cloud Token Plan (`api/_lib/token-plan/`):
+texto (`qwen3.8-flash`), TTS (`qwen-audio-3.0-tts-plus`), voz ao vivo
+(`qwen-audio-3.0-realtime-plus` / WebSocket upstream), leitura,
+recomendação, gamificação/FSRS.
 
 ## Produção (desde 16/12/2026)
 
@@ -32,7 +34,7 @@ Build **sempre local** (a VPS não aguenta o Vite; 1 GB de RAM e o
 git pull
 # .env local SOMENTE com VITE_FIREBASE_* (config do Web App do projeto
 # Firebase english4cuiudo; esses valores vão embutidos no build).
-# Não colocar GEMINI_API_KEY no .env local de build.
+# Não colocar TOKEN_PLAN_API_KEY no .env local de build (só na VPS/dev).
 npm install
 npm run build
 npx esbuild server.local.ts --bundle --platform=node --format=cjs \
@@ -55,9 +57,10 @@ e reiniciar o serviço. Não há banco local — dados ficam no Firestore.
 
 ## Segredos e configuração
 
-- `GEMINI_API_KEY`: **só** no `/opt/english4cuiudo/.env` da VPS
-  (600, dono `e4c`, junto de `NODE_ENV=production`, `PORT=3000`,
-  `APP_URL=https://english4cuiudo.lexify.tech`). Nunca commitar,
+- `TOKEN_PLAN_API_KEY`: chave `sk-sp-...`, **só** no `/opt/english4cuiudo/.env`
+  da VPS (600, dono `e4c`, junto de `NODE_ENV=production`, `PORT=3000`,
+  `APP_URL=https://english4cuiudo.lexify.tech`). Opcional:
+  `TOKEN_PLAN_BASE_URL` (default Singapore Token Plan). Nunca commitar,
   nunca colar em chat/log. Trocar a chave = editar esse arquivo na VPS
   e `sudo systemctl restart english4cuiudo`.
 - `VITE_FIREBASE_*`: config pública do Web App, embutida no build.

@@ -348,6 +348,8 @@ export function VoiceCallView({
               interests: profile.interests,
               objectives: profile.objectives,
               voiceName: profile.preferredVoice,
+              cuiudoTitle: profile.cuiudoTitle || 'Recruta',
+              currentStreak: profile.currentStreak ?? 0,
               mode,
               vocabFocus: isVocabFocus,
               lessonTitle: lesson?.title,

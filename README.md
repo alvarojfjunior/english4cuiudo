@@ -15,7 +15,7 @@ View your app in AI Studio: https://ai.studio/apps/b7eb3662-440e-43e0-ab7b-cf3eb
 
 1. Install dependencies:
    `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
+2. Set `TOKEN_PLAN_API_KEY` in `.env` (see [.env.example](.env.example)) for server-side AI
 3. Run the app:
    `npm run dev`
 4. Open http://localhost:3000 (use `localhost`, not `127.0.0.1`)
@@ -64,8 +64,8 @@ project via the `VITE_FIREBASE_*` variables in `.env` (see `.env.example`);
 Switching projects starts fresh: users and data from the old project do not
 migrate automatically.
 
-Note: `APP_URL` in `.env` plays no part in Google sign-in; only
-`GEMINI_API_KEY` is needed by the server.
+Note: `APP_URL` in `.env` plays no part in Google sign-in; the server
+needs `TOKEN_PLAN_API_KEY` for `/api/*` and `/api/live`.
 
 ## Deploy (produção)
 
@@ -79,7 +79,7 @@ A infra (DNS, Caddyfile, units) é versionada no repo privado
 
 Como funciona: um único processo Node (`server.local.ts` empacotado)
 serve o `dist/` do Vite, as rotas `/api/*` e o WebSocket `/api/live`
-(Gemini Live) na porta 3000; o Caddy faz o proxy HTTPS. O build é
+(Qwen realtime via Token Plan) na porta 3000; o Caddy faz o proxy HTTPS. O build é
 **local** — a VPS tem 1 GB de RAM e não aguenta o Vite.
 
 Deploy de uma versão nova (detalhes e cuidados em [`AGENTS.md`](AGENTS.md)):
@@ -100,6 +100,6 @@ ssh vps-tvmr 'sudo rm -rf /opt/english4cuiudo/dist /opt/english4cuiudo/server.cj
 curl https://english4cuiudo.lexify.tech/api/health   # {"ok":true,"hasKey":true}
 ```
 
-Segredos: a `GEMINI_API_KEY` fica **só** no `/opt/english4cuiudo/.env`
+Segredos: `TOKEN_PLAN_API_KEY` fica **só** no `/opt/english4cuiudo/.env`
 da VPS (600, dono `e4c`) — nunca commitar. Logs:
 `ssh vps-tvmr 'sudo journalctl -u english4cuiudo -f'`.

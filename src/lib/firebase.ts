@@ -36,6 +36,7 @@ import {
   getIsoWeekKey,
   getUserTimezone,
 } from './gamification';
+import { normalizeTutorVoice } from './tutorVoice';
 
 // Projeto Firebase ativo: as variáveis VITE_FIREBASE_* do .env têm
 // prioridade (é assim que se troca de conta/projeto — ver .env.example).
@@ -278,7 +279,9 @@ export async function getUserProfile(uid: string): Promise<UserProfile | null> {
   const path = `users/${uid}`;
   try {
     const snap = await getDoc(doc(db, 'users', uid));
-    return snap.exists() ? (snap.data() as UserProfile) : null;
+    if (!snap.exists()) return null;
+    const data = snap.data() as UserProfile;
+    return { ...data, preferredVoice: normalizeTutorVoice(data.preferredVoice) };
   } catch (error) {
     handleFirestoreError(error, OperationType.GET, path);
   }
@@ -305,7 +308,7 @@ export async function createUserProfile(profile: Omit<UserProfile, 'createdAt' |
         ? profile.customObjective.slice(0, 300)
         : undefined,
       onboardingCompleted: profile.onboardingCompleted,
-      preferredVoice: profile.preferredVoice.slice(0, 40),
+      preferredVoice: normalizeTutorVoice(profile.preferredVoice),
       theme: profile.theme,
       totalReadingsCompleted: Math.max(0, Math.floor(profile.totalReadingsCompleted)),
       totalConversations: Math.max(0, Math.floor(profile.totalConversations)),
@@ -390,7 +393,7 @@ export async function updateUserPreferences(
       sanitized.onboardingCompleted = updates.onboardingCompleted;
     }
     if (updates.preferredVoice !== undefined) {
-      sanitized.preferredVoice = updates.preferredVoice.slice(0, 40);
+      sanitized.preferredVoice = normalizeTutorVoice(updates.preferredVoice);
     }
     if (updates.theme !== undefined) sanitized.theme = updates.theme;
     if (updates.soundEnabled !== undefined) sanitized.soundEnabled = Boolean(updates.soundEnabled);

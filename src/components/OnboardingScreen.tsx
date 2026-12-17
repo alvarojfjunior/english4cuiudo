@@ -35,7 +35,7 @@ export function OnboardingScreen({ userName, onComplete }: OnboardingScreenProps
   const [customInterest, setCustomInterest] = useState('');
   const [objectives, setObjectives] = useState<string[]>(['Conversação no dia a dia']);
   const [customObjective, setCustomObjective] = useState('');
-  const [preferredVoice, setPreferredVoice] = useState<TutorVoice>('Fenrir');
+  const [preferredVoice] = useState<TutorVoice>('longanlufeng');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -276,22 +276,9 @@ export function OnboardingScreen({ userName, onComplete }: OnboardingScreenProps
               <label className="block text-xs font-semibold text-zinc-400">
                 Voz do Professor Cuiudo
               </label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {TUTOR_VOICES.map((v) => (
-                  <button
-                    key={v.id}
-                    type="button"
-                    onClick={() => setPreferredVoice(v.id)}
-                    className={`min-h-[48px] text-left px-3.5 py-2.5 rounded-xl border transition-colors cursor-pointer ${
-                      preferredVoice === v.id
-                        ? 'border-[#FF8A00] bg-[#FF8A00]/12'
-                        : 'border-white/10 bg-[#0B0B0B] hover:border-white/25'
-                    }`}
-                  >
-                    <div className="text-sm font-bold text-white">{v.label}</div>
-                    <div className="text-xs text-zinc-400">{v.description}</div>
-                  </button>
-                ))}
+              <div className="min-h-[48px] text-left px-3.5 py-2.5 rounded-xl border border-[#FF8A00] bg-[#FF8A00]/12">
+                <div className="text-sm font-bold text-white">{TUTOR_VOICES[0].label}</div>
+                <div className="text-xs text-zinc-400">{TUTOR_VOICES[0].description}</div>
               </div>
             </div>
           </div>

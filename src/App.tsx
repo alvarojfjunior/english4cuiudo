@@ -191,7 +191,7 @@ function AppContent() {
           interests: [],
           objectives: [],
           onboardingCompleted: false,
-          preferredVoice: 'Fenrir',
+          preferredVoice: 'longanlufeng',
           theme: 'dark',
           totalReadingsCompleted: 0,
           totalConversations: 0,
