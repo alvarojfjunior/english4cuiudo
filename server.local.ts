@@ -4,6 +4,7 @@ import http from "http";
 import path from "path";
 import fs from "fs";
 import { WebSocketServer } from "ws";
+import { rateLimitHit, requireAuth, verifyFirebaseIdToken } from "./api/_lib/auth.js";
 import { SERVER_XP_RULES } from "./api/_lib/gamification-server.js";
 import {
   ApiError,
@@ -29,6 +30,7 @@ function sendError(res: express.Response, err: unknown): void {
 
 async function createServer() {
   const app = express();
+  app.set("trust proxy", "loopback"); // IP real atrás do Caddy (rate limit)
   app.use(express.json({ limit: "2mb" }));
 
   app.get("/api/health", (_req, res) => {
@@ -39,7 +41,7 @@ async function createServer() {
     res.json({ xpRules: SERVER_XP_RULES });
   });
 
-  app.post("/api/reading/generate", async (req, res) => {
+  app.post("/api/reading/generate", requireAuth, async (req, res) => {
     try {
       res.json(await generateReading(req.body ?? {}));
     } catch (err) {
@@ -47,7 +49,7 @@ async function createServer() {
     }
   });
 
-  app.post("/api/reading/explain", async (req, res) => {
+  app.post("/api/reading/explain", requireAuth, async (req, res) => {
     try {
       res.json(await explainWord(req.body ?? {}));
     } catch (err) {
@@ -55,7 +57,7 @@ async function createServer() {
     }
   });
 
-  app.post("/api/tts", async (req, res) => {
+  app.post("/api/tts", requireAuth, async (req, res) => {
     try {
       res.json(await synthesizeSpeech(req.body ?? {}));
     } catch (err) {
@@ -63,7 +65,7 @@ async function createServer() {
     }
   });
 
-  app.post("/api/conversation/summary", async (req, res) => {
+  app.post("/api/conversation/summary", requireAuth, async (req, res) => {
     try {
       res.json(await summarizeConversation(req.body ?? {}));
     } catch (err) {
@@ -71,7 +73,7 @@ async function createServer() {
     }
   });
 
-  app.post("/api/recommend", async (req, res) => {
+  app.post("/api/recommend", requireAuth, async (req, res) => {
     try {
       res.json(await recommend(req.body ?? {}));
     } catch (err) {
@@ -103,7 +105,26 @@ async function createServer() {
   const server = http.createServer(app);
 
   // WebSocket bridge for Qwen realtime (/api/live)
-  const wss = new WebSocketServer({ server, path: "/api/live" });
+  const wss = new WebSocketServer({
+    server,
+    path: "/api/live",
+    verifyClient: async (info, cb) => {
+      try {
+        const url = new URL(info.req.url || "", "http://localhost");
+        const { uid } = await verifyFirebaseIdToken(url.searchParams.get("token") || "");
+        const ip = String(info.req.headers["x-forwarded-for"] || info.req.socket.remoteAddress || "")
+          .split(",")[0]
+          .trim();
+        if (rateLimitHit(`ws:${uid}`, 10, 60_000) || rateLimitHit(`wsip:${ip}`, 30, 60_000)) {
+          cb(false, 429, "Too Many Requests");
+          return;
+        }
+        cb(true);
+      } catch {
+        cb(false, 401, "Unauthorized");
+      }
+    },
+  });
   wss.on("connection", handleLiveConnection);
 
   server.listen(PORT, "0.0.0.0", () => {

@@ -6,11 +6,20 @@ import type {
   TutorVoice,
   WordExplanation,
 } from '../types';
+import { auth } from './firebase';
 
 async function postJson<T>(url: string, body: unknown): Promise<T> {
+  const user = auth.currentUser;
+  if (!user) {
+    throw new Error('Faça login para usar a IA.');
+  }
+  const idToken = await user.getIdToken();
   const res = await fetch(url, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${idToken}`,
+    },
     body: JSON.stringify(body),
   });
   const data = await res.json().catch(() => ({}));
