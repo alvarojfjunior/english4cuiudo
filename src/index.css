@@ -25,6 +25,7 @@
     color: #fffbf2;
     color-scheme: dark;
     -webkit-tap-highlight-color: transparent;
+    overflow-x: clip;
   }
 
   html.light {

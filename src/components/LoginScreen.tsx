@@ -57,12 +57,12 @@ export function LoginScreen({ initialError }: LoginScreenProps) {
       <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-8 lg:py-12 flex items-center">
         <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Left copy & CTA */}
-          <div className="lg:col-span-6 space-y-7">
+          <div className="min-w-0 lg:col-span-6 space-y-7">
             <div className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.14em] bg-[#FF8FC7] text-black border-2 border-[#16130F] rounded-full px-4 py-2">
               Historinhas · Palavras · Conversas
             </div>
 
-            <h1 className="font-display font-black text-5xl sm:text-6xl lg:text-7xl leading-[0.95] text-white">
+            <h1 className="font-display font-black text-[2.65rem] leading-[0.98] text-white sm:text-6xl lg:text-7xl lg:leading-[0.95]">
               Inglês sem pressa, conversando com o Fluumi.
             </h1>
 
@@ -116,17 +116,17 @@ export function LoginScreen({ initialError }: LoginScreenProps) {
           </div>
 
           {/* Right visual: Fluumi and friends, “here when you need us” */}
-          <div className="lg:col-span-6">
+          <div className="min-w-0 lg:col-span-6">
             <div className="fluumi-card-forest relative overflow-hidden p-6 sm:p-8">
               <span aria-hidden="true" className="absolute right-6 top-6 h-3 w-3 rounded-full border-2 border-[#16130F] bg-[#FF8FC7]" />
               <span aria-hidden="true" className="absolute left-6 top-10 h-2.5 w-2.5 rounded-full border-2 border-[#16130F] bg-[#8A9A4B]" />
               <div className="flex items-end justify-center pb-2 pt-4 sm:pt-6">
-                <FluumiBlob variant="olive" className="w-36 sm:w-48 shrink-0" />
-                <FluumiBlob variant="blue" className="w-28 sm:w-36 -ml-8 sm:-ml-10 shrink-0" />
+                <FluumiBlob variant="olive" className="w-28 shrink-0 sm:w-48" />
+                <FluumiBlob variant="blue" className="-ml-6 w-24 shrink-0 sm:-ml-10 sm:w-36" />
                 <FluumiBlob
                   variant="pink"
                   mood="happy"
-                  className="w-20 sm:w-24 -ml-10 sm:-ml-14 mb-0 shrink-0 relative z-10"
+                  className="relative z-10 -ml-8 mb-0 w-16 shrink-0 sm:-ml-14 sm:w-24"
                 />
               </div>
 

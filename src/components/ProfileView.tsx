@@ -210,7 +210,7 @@ export function ProfileView({
             className="min-h-[42px] px-4 py-2 rounded-xl bg-[#0B0B0B] border border-[#DAAF37]/40 hover:border-[#DAAF37] text-[#DAAF37] text-xs font-bold inline-flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
           >
             <Award className="w-4 h-4" />
-            Ver Conquistas ({profile.unlockedAchievements?.length || 0})
+            Ver medalhas ({profile.unlockedAchievements?.length || 0})
           </button>
         </div>
 

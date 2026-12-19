@@ -1,4 +1,5 @@
 import {createRoot} from 'react-dom/client';
-import Preview from './preview.tsx';
+import App from './App.tsx';
 import './index.css';
-createRoot(document.getElementById('root')!).render(<Preview />);
+
+createRoot(document.getElementById('root')!).render(<App />);

@@ -74,13 +74,14 @@ needs `TOKEN_PLAN_API_KEY` for `/api/*` and `/api/live`.
 
 ## Deploy (produção)
 
-**Produção não é mais na Vercel.** Desde 16/12/2026 o app roda em
-**https://fluumi.lexify.tech**, numa VPS Oracle própria
-(`live-server`, conta `fariasmariliammo`, 137.131.129.22), sem Docker:
-Node 24 + Caddy (HTTPS automático) via systemd. O `vercel.json` e as
-funções em `api/` são legado da época da Vercel — não usar pra deploy.
-A infra (DNS, Caddyfile, units) é versionada no repo privado
-`lexifytech/vps`, em `hosts/english4cuiudo/`.
+**Produção não é mais na Vercel.** Desde 16/12/2026 o app roda numa VPS
+Oracle própria (`live-server`, conta `fariasmariliammo`, 137.131.129.22),
+sem Docker: Node 24 + Caddy (HTTPS automático) via systemd. Em 19/12/2026
+o app foi renomeado pra **Fluumi** e passou a responder em
+**https://fluumi.lexify.tech** (o domínio antigo redireciona 301 pra cá).
+O `vercel.json` e as funções em `api/` são legado da época da Vercel — não
+usar pra deploy. A infra (DNS, Caddyfile, units) é versionada no repo
+privado `lexifytech/vps`, em `hosts/fluumi/`.
 
 Como funciona: um único processo Node (`server.local.ts` empacotado)
 serve o `dist/` do Vite, as rotas `/api/*` e o WebSocket `/api/live`

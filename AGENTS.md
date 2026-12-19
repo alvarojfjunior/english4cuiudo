@@ -3,8 +3,9 @@
 App de inglês **Fluumi** (rebrand completo: sem marca/tema do nome antigo; mascote blob,
 paleta creme/taupe/rosa/oliva em `src/index.css` + `src/components/FluumiBlob.tsx`).
 Mecânica de prática inalterada (historinhas, palavras FSRS, voz ao vivo,
-XP/ritmo, comunidade/grupos). Os identificadores de infra abaixo (domínio, projeto Firebase,
-paths na VPS) continuam os mesmos até uma migração de domínio/projeto ser feita.
+XP/ritmo, comunidade/grupos). O domínio migrou pra `fluumi.lexify.tech`
+(o antigo redireciona 301); projeto Firebase (`english4cuiudo`), serviço e
+paths na VPS foram mantidos.
 
 App de inglês: React 19 + Vite + Tailwind, Firebase Auth (Google) +
 Firestore, IA via Alibaba Cloud Token Plan (`api/_lib/token-plan/`):

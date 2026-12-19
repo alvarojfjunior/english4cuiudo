@@ -133,7 +133,7 @@ export function HomeView({
     const above = idx > 0 ? sourceList[idx - 1] : null;
     const diff = above ? Math.max(1, above.score - sourceList[idx].score + 1) : null;
     return {
-      scopeName: primaryGroup ? primaryGroup.group.name : 'Ranking Geral',
+      scopeName: primaryGroup ? primaryGroup.group.name : 'Sua comunidade',
       rank: idx >= 0 ? idx + 1 : 1,
       total: sourceList.length,
       top3: sourceList.slice(0, 3),

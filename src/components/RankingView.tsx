@@ -519,7 +519,7 @@ export function RankingView({
                     onClick={() => setScoreMode('weekly')}
                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
                       scoreMode === 'weekly'
-                        ? 'bg-white/10 text-white'
+                        ? 'bg-[#FF8A00]/15 font-bold text-[#FF8A00]'
                         : 'text-zinc-400 hover:text-white'
                     }`}
                   >
@@ -530,7 +530,7 @@ export function RankingView({
                     onClick={() => setScoreMode('total')}
                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
                       scoreMode === 'total'
-                        ? 'bg-white/10 text-white'
+                        ? 'bg-[#FF8A00]/15 font-bold text-[#FF8A00]'
                         : 'text-zinc-400 hover:text-white'
                     }`}
                   >
