@@ -110,16 +110,16 @@ export function OnboardingScreen({ userName, onComplete }: OnboardingScreenProps
   }
 
   return (
-    <div className="min-h-screen bg-[#0B0B0B] text-white py-8 px-4 sm:px-6 flex flex-col items-center justify-center">
-      <div className="w-full max-w-2xl bg-[#1A1A1D] border border-white/10 rounded-3xl p-6 sm:p-8 space-y-6">
-        <div className="flex items-center justify-between text-xs text-zinc-400">
-          <FluumiWordmark className="text-2xl text-white" />
+    <div className="min-h-screen bg-surface text-ink py-8 px-4 sm:px-6 flex flex-col items-center justify-center">
+      <div className="w-full max-w-2xl bg-card border border-line rounded-[32px] shadow-soft p-6 sm:p-8 space-y-6">
+        <div className="flex items-center justify-between text-xs text-muted">
+          <FluumiWordmark className="text-2xl text-ink" />
           <span className="tabular-nums font-semibold">Etapa {step} de 3</span>
         </div>
 
-        <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+        <div className="w-full h-1.5 bg-ink/10 rounded-full overflow-hidden">
           <div
-            className="h-full bg-[#FF8A00] transition-all duration-300"
+            className="h-full bg-accent transition-all duration-300"
             style={{ width: `${(step / 3) * 100}%` }}
           />
         </div>
@@ -127,14 +127,14 @@ export function OnboardingScreen({ userName, onComplete }: OnboardingScreenProps
         {step === 1 && (
           <div className="space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-              <span className="w-20 h-20 rounded-[22px] bg-[#FF8FC7] border-2 border-[#16130F] inline-flex items-end justify-center overflow-hidden shrink-0">
+              <span className="w-20 h-20 rounded-[22px] bg-accentsoft border border-line inline-flex items-end justify-center overflow-hidden shrink-0">
                 <FluumiBlob variant="pink" className="w-16 h-16 translate-y-1.5" />
               </span>
               <div className="space-y-1">
-                <h1 className="font-display text-3xl text-white">
+                <h1 className="font-display text-3xl text-ink">
                   Oi! Eu sou o Fluumi.
                 </h1>
-                <p className="text-sm text-zinc-300">
+                <p className="text-sm text-ink/75">
                   Vou te acompanhar com historinhas, palavras e conversas — sempre no seu ritmo, do
                   primeiro passinho até falar com naturalidade.
                 </p>
@@ -142,7 +142,7 @@ export function OnboardingScreen({ userName, onComplete }: OnboardingScreenProps
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-zinc-400">
+              <label className="block text-xs font-semibold text-muted">
                 Como o Fluumi pode te chamar?
               </label>
               <input
@@ -151,14 +151,14 @@ export function OnboardingScreen({ userName, onComplete }: OnboardingScreenProps
                 value={nickname}
                 onChange={(e) => setNickname(e.target.value)}
                 placeholder="Seu apelido para a comunidade"
-                className="w-full min-h-[46px] px-4 py-2 rounded-xl bg-[#0B0B0B] border border-white/10 text-sm text-white focus:outline-none focus:border-[#FF8A00]"
+                className="w-full min-h-[46px] px-4 py-2 rounded-xl bg-surface border border-line text-sm text-ink focus:outline-none focus:border-accentdeep"
               />
             </div>
 
             <div className="space-y-2">
-              <label className="block text-xs font-semibold text-zinc-400">
+              <label className="block text-xs font-semibold text-muted">
                 Qual é o seu nível atual de inglês?{' '}
-                <span className="font-normal text-zinc-500">
+                <span className="font-normal text-muted">
                   Na dúvida, escolha “Não sei” — calibro a conversa com você.
                 </span>
               </label>
@@ -175,17 +175,17 @@ export function OnboardingScreen({ userName, onComplete }: OnboardingScreenProps
                         lvlKey === 'unknown' ? 'sm:col-span-2' : ''
                       } ${
                         selected
-                          ? 'border-[#FF8A00] bg-[#FF8A00]/12'
-                          : 'border-white/10 bg-[#0B0B0B] hover:border-white/25'
+                          ? 'border-accentdeep bg-accent/15'
+                          : 'border-line bg-surface hover:border-accentdeep/50'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-sm font-bold text-white">
+                        <span className="text-sm font-bold text-ink">
                           {lvlKey === 'unknown' ? info.title : `${info.code} — ${info.title}`}
                         </span>
-                        {selected && <Check className="w-4 h-4 text-[#FF8A00] shrink-0" />}
+                        {selected && <Check className="w-4 h-4 text-accentdeep shrink-0" />}
                       </div>
-                      <p className="text-xs text-zinc-400 mt-1">{info.subtitle}</p>
+                      <p className="text-xs text-muted mt-1">{info.subtitle}</p>
                     </button>
                   );
                 })}
@@ -197,10 +197,10 @@ export function OnboardingScreen({ userName, onComplete }: OnboardingScreenProps
         {step === 2 && (
           <div className="space-y-5">
             <div className="space-y-1.5">
-              <h1 className="font-display text-3xl text-white">
+              <h1 className="font-display text-3xl text-ink">
                 O que você gosta de ler e conversar?
               </h1>
-              <p className="text-sm text-zinc-400">
+              <p className="text-sm text-muted">
                 Aprender com temas que você gosta deixa tudo mais leve — e rende ótimas conversas.
               </p>
             </div>
@@ -216,8 +216,8 @@ export function OnboardingScreen({ userName, onComplete }: OnboardingScreenProps
                       onClick={() => toggleInterest(item)}
                       className={`min-h-[40px] px-3.5 py-2 rounded-xl text-sm font-medium border transition-colors cursor-pointer ${
                         selected
-                          ? 'border-[#FF8A00] bg-[#FF8A00] text-black font-bold'
-                          : 'border-white/10 bg-[#0B0B0B] text-zinc-300 hover:border-white/25'
+                          ? 'border-accentdeep bg-accent text-charcoal font-bold'
+                          : 'border-line bg-surface text-ink/75 hover:border-accentdeep/50'
                       }`}
                     >
                       {item}
@@ -240,14 +240,14 @@ export function OnboardingScreen({ userName, onComplete }: OnboardingScreenProps
                 }}
                 placeholder="Adicionar outro assunto (ex.: Viagens de trem, Fotografia)"
                 maxLength={60}
-                className="flex-1 min-h-[44px] px-3.5 py-2 rounded-xl border border-white/10 bg-[#0B0B0B] text-sm text-white focus:outline-none focus:border-[#FF8A00]"
+                className="flex-1 min-h-[44px] px-3.5 py-2 rounded-xl border border-line bg-surface text-sm text-ink focus:outline-none focus:border-accentdeep"
               />
               <button
                 type="button"
                 onClick={addCustomInterest}
-                className="min-h-[44px] px-4 rounded-xl border border-white/10 bg-[#0B0B0B] hover:bg-white/5 text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                className="min-h-[44px] px-4 rounded-xl border border-line bg-surface hover:bg-ink/5 text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer"
               >
-                <Plus className="w-4 h-4 text-[#FF8A00]" />
+                <Plus className="w-4 h-4 text-accentdeep" />
                 Incluir
               </button>
             </div>
@@ -257,10 +257,10 @@ export function OnboardingScreen({ userName, onComplete }: OnboardingScreenProps
         {step === 3 && (
           <div className="space-y-5">
             <div className="space-y-1.5">
-              <h1 className="font-display text-3xl text-white">
+              <h1 className="font-display text-3xl text-ink">
                 Objetivos e ritmo da voz
               </h1>
-              <p className="text-sm text-zinc-400">
+              <p className="text-sm text-muted">
                 Defina sua meta e escolha a velocidade da voz do Fluumi nas conversas e narrações.
                 Você pode mudar quando quiser, inclusive durante a conversa.
               </p>
@@ -276,8 +276,8 @@ export function OnboardingScreen({ userName, onComplete }: OnboardingScreenProps
                     onClick={() => toggleObjective(obj)}
                     className={`min-h-[40px] px-3.5 py-2 rounded-xl text-sm font-medium border transition-colors cursor-pointer ${
                       selected
-                        ? 'border-[#FF8A00] bg-[#FF8A00] text-black font-bold'
-                        : 'border-white/10 bg-[#0B0B0B] text-zinc-300 hover:border-white/25'
+                        ? 'border-accentdeep bg-accent text-charcoal font-bold'
+                        : 'border-line bg-surface text-ink/75 hover:border-accentdeep/50'
                     }`}
                   >
                     {obj}
@@ -287,7 +287,7 @@ export function OnboardingScreen({ userName, onComplete }: OnboardingScreenProps
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-zinc-400">
+              <label className="block text-xs font-semibold text-muted">
                 Objetivo específico (opcional)
               </label>
               <input
@@ -296,7 +296,7 @@ export function OnboardingScreen({ userName, onComplete }: OnboardingScreenProps
                 onChange={(e) => setCustomObjective(e.target.value)}
                 placeholder="Ex.: Passar em entrevistas técnicas em inglês"
                 maxLength={300}
-                className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-white/10 bg-[#0B0B0B] text-sm text-white focus:outline-none focus:border-[#FF8A00]"
+                className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-line bg-surface text-sm text-ink focus:outline-none focus:border-accentdeep"
               />
             </div>
 
@@ -304,21 +304,21 @@ export function OnboardingScreen({ userName, onComplete }: OnboardingScreenProps
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <label
                   htmlFor="onboarding-speed"
-                  className="text-xs font-semibold text-zinc-400 inline-flex items-center gap-1.5"
+                  className="text-xs font-semibold text-muted inline-flex items-center gap-1.5"
                 >
-                  <Gauge className="w-4 h-4 text-[#FF8A00]" />
+                  <Gauge className="w-4 h-4 text-accentdeep" />
                   Velocidade da voz do Fluumi — {tutorSpeed.toFixed(2)}x · {tutorSpeedLabel(tutorSpeed)}
                 </label>
                 <button
                   type="button"
                   onClick={() => void handlePlaySample()}
                   disabled={sampleLoading}
-                  className="min-h-[36px] px-3 py-1 rounded-lg border border-white/15 bg-[#0B0B0B] hover:border-[#FF8A00] text-xs font-semibold text-white inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                  className="min-h-[36px] px-3 py-1 rounded-lg border border-line bg-surface hover:border-accentdeep text-xs font-semibold text-ink inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
                 >
                   {sampleLoading ? (
-                    <Loader2 className="w-4 h-4 animate-spin text-[#FF8A00]" />
+                    <Loader2 className="w-4 h-4 animate-spin text-accentdeep" />
                   ) : (
-                    <Volume2 className="w-4 h-4 text-[#FF8A00]" />
+                    <Volume2 className="w-4 h-4 text-accentdeep" />
                   )}
                   Ouvir amostra
                 </button>
@@ -334,7 +334,7 @@ export function OnboardingScreen({ userName, onComplete }: OnboardingScreenProps
                   setSpeedTouched(true);
                   setTutorSpeed(clampTutorSpeed(Number(e.target.value)));
                 }}
-                className="w-full accent-[#FF8A00] cursor-pointer"
+                className="w-full accent-accent cursor-pointer"
               />
               <div className="flex flex-wrap gap-1.5">
                 {[0.7, 0.85, 1.0, 1.15].map((preset) => (
@@ -347,15 +347,15 @@ export function OnboardingScreen({ userName, onComplete }: OnboardingScreenProps
                     }}
                     className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
                       Math.abs(tutorSpeed - preset) < 0.001
-                        ? 'border-[#FF8A00] bg-[#FF8A00] text-black'
-                        : 'border-white/10 bg-[#0B0B0B] text-zinc-300 hover:border-white/25'
+                        ? 'border-accentdeep bg-accent text-charcoal'
+                        : 'border-line bg-surface text-ink/75 hover:border-accentdeep/50'
                     }`}
                   >
                     {preset.toFixed(2)}x · {tutorSpeedLabel(preset)}
                   </button>
                 ))}
               </div>
-              <p className="text-[11px] text-zinc-500">
+              <p className="text-[11px] text-muted">
                 A voz é {TUTOR_VOICES[0].label}. O padrão segue seu nível e pode ser ajustado
                 durante as conversas.
               </p>
@@ -364,7 +364,7 @@ export function OnboardingScreen({ userName, onComplete }: OnboardingScreenProps
         )}
 
         {error && (
-          <p className="text-sm text-red-400" role="alert">
+          <p className="text-sm text-danger" role="alert">
             {error}
           </p>
         )}
@@ -374,7 +374,7 @@ export function OnboardingScreen({ userName, onComplete }: OnboardingScreenProps
             <button
               type="button"
               onClick={() => setStep((s) => (s === 3 ? 2 : 1))}
-              className="min-h-[44px] px-4 py-2 rounded-xl border border-white/10 text-sm font-semibold inline-flex items-center gap-2 hover:bg-white/5 transition-colors cursor-pointer"
+              className="min-h-[44px] px-4 py-2 rounded-xl border border-line text-sm font-semibold inline-flex items-center gap-2 hover:bg-ink/5 transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" />
               Voltar
@@ -387,7 +387,7 @@ export function OnboardingScreen({ userName, onComplete }: OnboardingScreenProps
             <button
               type="button"
               onClick={() => setStep((s) => (s === 1 ? 2 : 3))}
-              className="min-h-[46px] px-6 py-2 rounded-xl bg-[#FF8A00] hover:bg-[#e67c00] text-black text-sm font-bold inline-flex items-center gap-2 transition-colors cursor-pointer"
+              className="min-h-[46px] px-6 py-2 rounded-full bg-accent hover:bg-accenthover text-charcoal text-sm font-bold inline-flex items-center gap-2 transition-colors cursor-pointer"
             >
               Continuar
               <ArrowRight className="w-4 h-4" />
@@ -397,7 +397,7 @@ export function OnboardingScreen({ userName, onComplete }: OnboardingScreenProps
               type="button"
               onClick={handleFinish}
               disabled={saving}
-              className="min-h-[46px] px-6 py-2 rounded-xl bg-[#FF8A00] hover:bg-[#e67c00] text-black text-sm font-bold inline-flex items-center gap-2 transition-colors disabled:opacity-60 cursor-pointer"
+              className="min-h-[46px] px-6 py-2 rounded-full bg-accent hover:bg-accenthover text-charcoal text-sm font-bold inline-flex items-center gap-2 transition-colors disabled:opacity-60 cursor-pointer"
             >
               <Check className="w-4 h-4" />
               {saving ? 'Salvando...' : 'Começar com o Fluumi'}

@@ -7,9 +7,9 @@ import type { FluumiVariant } from '../components/FluumiBlob';
 
 export const AVATAR_OPTIONS: { id: string; label: string; variant: FluumiVariant }[] = [
   { id: 'fluumi_pink', label: 'Fluumi rosa', variant: 'pink' },
-  { id: 'fluumi_olive', label: 'Fluumi verde', variant: 'olive' },
-  { id: 'fluumi_blue', label: 'Fluumi azul', variant: 'blue' },
-  { id: 'fluumi_forest', label: 'Fluumi floresta', variant: 'forest' },
+  { id: 'fluumi_olive', label: 'Fluumi menta', variant: 'olive' },
+  { id: 'fluumi_blue', label: 'Fluumi lavanda', variant: 'blue' },
+  { id: 'fluumi_forest', label: 'Fluumi manteiga', variant: 'forest' },
   { id: 'fluumi_cream', label: 'Fluumi creme', variant: 'cream' },
 ];
 
@@ -43,7 +43,7 @@ export const FLUUMI_LEVELS: FluumiLevelDef[] = [
     minXp: 0,
     maxXp: 149,
     badgeCode: '01',
-    accentColor: '#6E8AA0',
+    accentColor: '#7B61C9',
     evolutionMessage: 'Bem-vindo! Você plantou a primeira palavrinha. O Fluumi vai cuidar dela com você.',
   },
   {
@@ -52,7 +52,7 @@ export const FLUUMI_LEVELS: FluumiLevelDef[] = [
     minXp: 150,
     maxXp: 399,
     badgeCode: '02',
-    accentColor: '#8A9A4B',
+    accentColor: '#55803F',
     evolutionMessage: 'Olha só: já está brotando ritmo. Um passinho de cada vez, sem pressa.',
   },
   {
@@ -61,7 +61,7 @@ export const FLUUMI_LEVELS: FluumiLevelDef[] = [
     minXp: 400,
     maxXp: 899,
     badgeCode: '03',
-    accentColor: '#E7549C',
+    accentColor: '#BE185D',
     evolutionMessage: 'Pequena ainda, mas já tem forma de conversa. Você está indo muito bem.',
   },
   {
@@ -70,7 +70,7 @@ export const FLUUMI_LEVELS: FluumiLevelDef[] = [
     minXp: 900,
     maxXp: 1799,
     badgeCode: '04',
-    accentColor: '#F273AC',
+    accentColor: '#C2185B',
     evolutionMessage: 'Você já conversa de verdade! O Fluumi tem orgulho dessa fase.',
   },
   {
@@ -79,7 +79,7 @@ export const FLUUMI_LEVELS: FluumiLevelDef[] = [
     minXp: 1800,
     maxXp: 3199,
     badgeCode: '05',
-    accentColor: '#A8B97A',
+    accentColor: '#B0527A',
     evolutionMessage: 'Sua voz já sai sem pedir desculpa. Continua assim, no seu ritmo.',
   },
   {
@@ -88,7 +88,7 @@ export const FLUUMI_LEVELS: FluumiLevelDef[] = [
     minXp: 3200,
     maxXp: 5499,
     badgeCode: '06',
-    accentColor: '#93A9BC',
+    accentColor: '#2B1F24',
     evolutionMessage: 'As palavras vêm no seu tempo, do seu jeito. Que bonito de ver.',
   },
   {
@@ -97,7 +97,7 @@ export const FLUUMI_LEVELS: FluumiLevelDef[] = [
     minXp: 5500,
     maxXp: null,
     badgeCode: '07',
-    accentColor: '#E8B54D',
+    accentColor: '#A8741A',
     evolutionMessage: 'Inglês com gosto de você! Parabéns por cada passinho até aqui.',
   },
 ];

@@ -64,20 +64,20 @@ export function StreakModal({ open, profile, activities, onClose }: StreakModalP
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
+      className="fixed inset-0 z-50 bg-charcoal/60  flex items-end sm:items-center justify-center p-0 sm:p-4"
       onClick={onClose}
     >
       <div
-        className="w-full sm:max-w-lg bg-[#1A1A1D] border-t sm:border border-white/10 rounded-t-3xl sm:rounded-3xl p-6 space-y-6 max-h-[92vh] overflow-y-auto"
+        className="w-full sm:max-w-lg bg-card border-t sm:border border-line rounded-t-3xl sm:rounded-3xl shadow-lift p-6 space-y-6 max-h-[92vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-2xl tracking-wide text-white">Seu ritmo</h2>
+          <h2 className="font-display text-2xl tracking-tight text-ink">Seu ritmo</h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Fechar"
-            className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-xl text-zinc-400 hover:text-white hover:bg-white/5 cursor-pointer"
+            className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-xl text-muted hover:text-ink hover:bg-ink/5 cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -85,19 +85,19 @@ export function StreakModal({ open, profile, activities, onClose }: StreakModalP
 
         {/* Big Flame Display */}
         <div className="flex items-center gap-4">
-          <div className="w-16 h-16 rounded-2xl bg-[#FF8A00]/15 border border-[#FF8A00]/40 flex items-center justify-center text-[#FF8A00] shrink-0">
+          <div className="w-16 h-16 rounded-2xl bg-accent/20 border border-accentdeep/40 flex items-center justify-center text-accentdeep shrink-0">
             <Flame className="w-9 h-9 fill-current" />
           </div>
           <div>
             <div className="flex items-baseline gap-2">
-              <span className="font-display text-5xl text-white tabular-nums">
+              <span className="font-display text-5xl text-ink tabular-nums">
                 {currentStreak}
               </span>
-              <span className="text-lg font-bold text-zinc-300">
+              <span className="text-lg font-bold text-ink/75">
                 {currentStreak === 1 ? 'dia em sequência' : 'dias em sequência'}
               </span>
             </div>
-            <p className="text-xs text-zinc-400 mt-0.5">
+            <p className="text-xs text-muted mt-0.5">
               Fuso horário ativo: {tz}
             </p>
           </div>
@@ -105,26 +105,26 @@ export function StreakModal({ open, profile, activities, onClose }: StreakModalP
 
         {/* Longest Streak + Next Milestone */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="p-4 rounded-2xl bg-[#0B0B0B] border border-white/10 flex items-center gap-3">
-            <Trophy className="w-6 h-6 text-[#DAAF37] shrink-0" />
+          <div className="p-4 rounded-2xl bg-surface border border-line flex items-center gap-3">
+            <Trophy className="w-6 h-6 text-butterdeep shrink-0" />
             <div>
-              <div className="text-xs text-zinc-400">Maior sequência</div>
-              <div className="text-lg font-bold text-white tabular-nums">
+              <div className="text-xs text-muted">Maior sequência</div>
+              <div className="text-lg font-bold text-ink tabular-nums">
                 {longestStreak} {longestStreak === 1 ? 'dia' : 'dias'}
               </div>
             </div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-[#0B0B0B] border border-white/10 space-y-2">
+          <div className="p-4 rounded-2xl bg-surface border border-line space-y-2">
             <div className="flex items-center justify-between text-xs">
-              <span className="text-zinc-400">Próxima conquista</span>
-              <span className="font-bold text-[#FFC043] tabular-nums">
+              <span className="text-muted">Próxima conquista</span>
+              <span className="font-bold text-butterdeep tabular-nums">
                 {currentStreak}/{nextMilestone} dias
               </span>
             </div>
-            <div className="h-2 rounded-full bg-white/10 overflow-hidden">
+            <div className="h-2 rounded-full bg-ink/10 overflow-hidden">
               <div
-                className="h-full bg-[#FF8A00] transition-all duration-300"
+                className="h-full bg-accent transition-all duration-300"
                 style={{ width: `${milestonePct}%` }}
               />
             </div>
@@ -134,17 +134,17 @@ export function StreakModal({ open, profile, activities, onClose }: StreakModalP
         {/* Activity Calendar */}
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-white">Seu histórico</h3>
+            <h3 className="text-sm font-semibold text-ink">Seu histórico</h3>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setMonthOffset((m) => m - 1)}
                 aria-label="Mês anterior"
-                className="min-h-[34px] min-w-[34px] inline-flex items-center justify-center rounded-lg border border-white/10 text-zinc-400 hover:text-white cursor-pointer"
+                className="min-h-[34px] min-w-[34px] inline-flex items-center justify-center rounded-lg border border-line text-muted hover:text-ink cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
-              <span className="text-xs font-medium text-zinc-300 capitalize min-w-[110px] text-center">
+              <span className="text-xs font-medium text-ink/75 capitalize min-w-[110px] text-center">
                 {calendarData.monthLabel}
               </span>
               <button
@@ -152,17 +152,17 @@ export function StreakModal({ open, profile, activities, onClose }: StreakModalP
                 onClick={() => setMonthOffset((m) => Math.min(0, m + 1))}
                 disabled={monthOffset >= 0}
                 aria-label="Próximo mês"
-                className="min-h-[34px] min-w-[34px] inline-flex items-center justify-center rounded-lg border border-white/10 text-zinc-400 hover:text-white disabled:opacity-40 cursor-pointer"
+                className="min-h-[34px] min-w-[34px] inline-flex items-center justify-center rounded-lg border border-line text-muted hover:text-ink disabled:opacity-40 cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>
           </div>
 
-          <div className="p-3.5 rounded-2xl bg-[#0B0B0B] border border-white/10">
+          <div className="p-3.5 rounded-2xl bg-surface border border-line">
             <div className="grid grid-cols-7 gap-1.5 text-center mb-2">
               {WEEKDAYS_PT.map((wd, i) => (
-                <div key={i} className="text-[11px] font-semibold text-zinc-500 py-1">
+                <div key={i} className="text-[11px] font-semibold text-muted py-1">
                   {wd}
                 </div>
               ))}
@@ -176,10 +176,10 @@ export function StreakModal({ open, profile, activities, onClose }: StreakModalP
                     key={cell.dateKey}
                     className={`h-9 rounded-lg flex items-center justify-center text-xs font-semibold tabular-nums transition-colors ${
                       cell.qualified
-                        ? 'bg-[#FF8A00] text-black font-bold'
+                        ? 'bg-accent text-charcoal font-bold'
                         : cell.isToday
-                        ? 'border border-[#FF8A00]/60 text-white'
-                        : 'bg-white/[0.04] text-zinc-400'
+                        ? 'border border-accentdeep/60 text-ink'
+                        : 'bg-ink/5 text-muted'
                     }`}
                   >
                     {cell.qualified ? <Check className="w-4 h-4 stroke-[3]" /> : cell.day}
@@ -191,11 +191,11 @@ export function StreakModal({ open, profile, activities, onClose }: StreakModalP
         </div>
 
         {/* Qualifying Rules */}
-        <div className="p-4 rounded-2xl bg-[#0B0B0B] border border-white/10 space-y-1.5">
-          <div className="text-xs font-semibold text-[#FFC043] uppercase tracking-wider">
+        <div className="p-4 rounded-2xl bg-surface border border-line space-y-1.5">
+          <div className="text-xs font-semibold text-butterdeep uppercase tracking-wider">
             Como manter o ritmo
           </div>
-          <p className="text-xs text-zinc-400 leading-relaxed">
+          <p className="text-xs text-muted leading-relaxed">
             Leia uma historinha, revise 5 palavrinhas ou converse com o Fluumi por 3+ min (5+ falas) no dia. Só abrir o app não conta — mas um minutinho de prática já vale muito!
           </p>
         </div>

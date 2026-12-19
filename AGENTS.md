@@ -1,7 +1,10 @@
 # AGENTS.md — Fluumi (infra ainda em english4cuiudo)
 
 App de inglês **Fluumi** (rebrand completo: sem marca/tema do nome antigo; mascote blob,
-paleta creme/taupe/rosa/oliva em `src/index.css` + `src/components/FluumiBlob.tsx`).
+identidade rosa definitiva — rosa Fluumi `#FF6EB4` + creme `#FFF7EF` + carvão
+`#2B1F24`, com lavanda/menta/manteiga de apoio e Plus Jakarta Sans em tudo;
+tokens em `src/index.css`, mascote em `src/components/FluumiBlob.tsx`;
+claro creme como padrão; escuro opcional em carvão quente).
 Mecânica de prática inalterada (historinhas, palavras FSRS, voz ao vivo,
 XP/ritmo, comunidade/grupos). O domínio migrou pra `fluumi.lexify.tech`
 (o antigo redireciona 301); projeto Firebase (`english4cuiudo`), serviço e

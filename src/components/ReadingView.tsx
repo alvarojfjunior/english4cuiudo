@@ -387,22 +387,22 @@ export function ReadingView({
       <div className="space-y-8 pb-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div className="space-y-1">
-            <h1 className="font-display text-3xl sm:text-4xl tracking-wide text-white">
+            <h1 className="font-display text-3xl sm:text-4xl tracking-tight text-ink">
               Historinhas para você
             </h1>
-            <p className="text-sm text-zinc-400 max-w-2xl">
+            <p className="text-sm text-muted max-w-2xl">
               Textos curtinhos e inéditos para o seu nível. Toque em qualquer palavra para ver a tradução no contexto — e ganhe +{XP_CONFIG.READING_COMPLETED} XP ao terminar.
             </p>
           </div>
         </div>
 
         {/* New Reading Generator */}
-        <section className="bg-[#1A1A1D] border border-white/10 rounded-3xl p-5 sm:p-6 space-y-4">
+        <section className="bg-card border border-line rounded-3xl p-5 sm:p-6 space-y-4">
           <div className="space-y-1">
-            <h2 className="text-base font-bold text-white">
+            <h2 className="text-base font-bold text-ink">
               Criar uma historinha nova
             </h2>
-            <p className="text-xs sm:text-sm text-zinc-400">
+            <p className="text-xs sm:text-sm text-muted">
               Deixe em branco para o Fluumi escolher um tema com a sua cara, ou digite um assunto.
             </p>
           </div>
@@ -420,13 +420,13 @@ export function ReadingView({
               }}
               placeholder="Ex.: Uma viagem de trem, café em Lisboa, IA no trabalho..."
               maxLength={140}
-              className="flex-1 min-h-[46px] px-4 py-2.5 rounded-xl border border-white/10 bg-[#0B0B0B] text-sm text-white focus:outline-none focus:border-[#FF8A00]"
+              className="flex-1 min-h-[46px] px-4 py-2.5 rounded-xl border border-line bg-surface text-sm text-ink focus:outline-none focus:border-accentdeep"
             />
             <button
               type="button"
               onClick={() => void handleGenerateReading()}
               disabled={generating}
-              className="min-h-[46px] px-5 py-2.5 rounded-xl bg-[#FF8A00] hover:bg-[#e67c00] text-black text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors disabled:opacity-60 whitespace-nowrap shrink-0 cursor-pointer"
+              className="min-h-[46px] px-5 py-2.5 rounded-full bg-accent hover:bg-accenthover text-charcoal text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors disabled:opacity-60 whitespace-nowrap shrink-0 cursor-pointer"
             >
               {generating ? (
                 <>
@@ -449,7 +449,7 @@ export function ReadingView({
                   key={interest}
                   type="button"
                   onClick={() => setCustomTopic(interest)}
-                  className="min-h-[34px] px-3 py-1 rounded-lg border border-white/10 bg-[#0B0B0B] text-xs text-zinc-300 hover:border-[#FF8A00]/60 hover:text-white transition-colors cursor-pointer"
+                  className="min-h-[34px] px-3 py-1 rounded-lg border border-line bg-surface text-xs text-ink/75 hover:border-accentdeep/60 hover:text-ink transition-colors cursor-pointer"
                 >
                   {interest}
                 </button>
@@ -458,7 +458,7 @@ export function ReadingView({
           )}
 
           {genError && (
-            <p className="text-sm text-red-400" role="alert">
+            <p className="text-sm text-danger" role="alert">
               {genError}
             </p>
           )}
@@ -467,22 +467,22 @@ export function ReadingView({
         {/* Saved Lessons History */}
         <section className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold text-white">Suas historinhas</h2>
-            <span className="text-xs text-zinc-400 tabular-nums">
+            <h2 className="text-base font-bold text-ink">Suas historinhas</h2>
+            <span className="text-xs text-muted tabular-nums">
               {lessons.length} {lessons.length === 1 ? 'historinha' : 'historinhas'}
             </span>
           </div>
 
           {lessons.length === 0 ? (
-            <div className="bg-[#1A1A1D] border border-white/10 rounded-3xl p-8 text-center space-y-2">
-              <BookOpen className="w-7 h-7 text-[#FF8A00] mx-auto" />
-              <p className="text-sm font-bold text-white">Nenhuma historinha por aqui ainda</p>
-              <p className="text-sm text-zinc-400">
+            <div className="bg-card border border-line rounded-3xl p-8 text-center space-y-2">
+              <BookOpen className="w-7 h-7 text-accentdeep mx-auto" />
+              <p className="text-sm font-bold text-ink">Nenhuma historinha por aqui ainda</p>
+              <p className="text-sm text-muted">
                 Toque em "Criar historinha" acima para receber seu primeiro texto em inglês.
               </p>
             </div>
           ) : (
-            <div className="bg-[#1A1A1D] border border-white/10 rounded-3xl divide-y divide-white/5 overflow-hidden">
+            <div className="bg-card border border-line rounded-3xl divide-y divide-line overflow-hidden">
               {lessons.map((lesson) => {
                 const doneCount = [
                   lesson.readingCompleted,
@@ -492,15 +492,15 @@ export function ReadingView({
                 return (
                   <div
                     key={lesson.id}
-                    className="p-4 sm:p-5 flex items-center justify-between gap-4 hover:bg-white/[0.03] transition-colors"
+                    className="p-4 sm:p-5 flex items-center justify-between gap-4 hover:bg-ink/5 transition-colors"
                   >
                     <button
                       type="button"
                       onClick={() => onSelectLesson(lesson.id)}
                       className="flex-1 text-left min-w-0 space-y-1 cursor-pointer"
                     >
-                      <div className="flex items-center gap-2 text-xs text-zinc-400">
-                        <span className="font-bold text-[#FF8A00]">
+                      <div className="flex items-center gap-2 text-xs text-muted">
+                        <span className="font-bold text-accentdeep">
                           Nível {lesson.level}
                         </span>
                         <span aria-hidden="true">·</span>
@@ -512,16 +512,16 @@ export function ReadingView({
                         {!lesson.readingCompleted && (
                           <>
                             <span aria-hidden="true">·</span>
-                            <span className="text-[#FFC043] font-bold whitespace-nowrap">
+                            <span className="text-butterdeep font-bold whitespace-nowrap">
                               +{XP_CONFIG.READING_COMPLETED} XP
                             </span>
                           </>
                         )}
                       </div>
-                      <h3 className="text-base font-bold text-white truncate">
+                      <h3 className="text-base font-bold text-ink truncate">
                         {lesson.title}
                       </h3>
-                      <p className="text-xs text-zinc-400 tabular-nums">
+                      <p className="text-xs text-muted tabular-nums">
                         Progresso: {doneCount}/3 etapas
                         {lesson.readingCompleted ? ' · Leitura concluída' : ''}
                         {lesson.conversationCompleted ? ' · Voz concluída' : ''}
@@ -532,7 +532,7 @@ export function ReadingView({
                       type="button"
                       onClick={() => void onDeleteLesson(lesson.id)}
                       aria-label={`Excluir ${lesson.title}`}
-                      className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-zinc-500 hover:text-red-400 hover:bg-red-950/30 transition-colors cursor-pointer"
+                      className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-muted hover:text-danger hover:bg-dangerbg/30 transition-colors cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -557,7 +557,7 @@ export function ReadingView({
             stopAudio();
             onSelectLesson(null);
           }}
-          className="min-h-[44px] px-3 -ml-2 rounded-xl text-sm font-semibold text-zinc-300 hover:text-white inline-flex items-center gap-1.5 cursor-pointer"
+          className="min-h-[44px] px-3 -ml-2 rounded-xl text-sm font-semibold text-ink/75 hover:text-ink inline-flex items-center gap-1.5 cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
           Todas as historinhas
@@ -565,7 +565,7 @@ export function ReadingView({
 
         <div className="flex items-center gap-2">
           {!activeLesson.readingCompleted && (
-            <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#FF8A00]/15 border border-[#FF8A00]/40 text-xs font-bold text-[#FFC043] tabular-nums">
+            <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-accent/20 border border-accentdeep/40 text-xs font-bold text-butterdeep tabular-nums">
               <Zap className="w-3.5 h-3.5 fill-current" />
               +{XP_CONFIG.READING_COMPLETED} XP ao concluir
             </span>
@@ -578,8 +578,8 @@ export function ReadingView({
             }}
             className={`min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
               phraseMode
-                ? 'border-[#FF8A00] bg-[#FF8A00] text-black'
-                : 'border-white/10 bg-[#1A1A1D] text-zinc-300 hover:text-white'
+                ? 'border-accentdeep bg-accent text-charcoal'
+                : 'border-line bg-card text-ink/75 hover:text-ink'
             }`}
           >
             {phraseMode
@@ -592,7 +592,7 @@ export function ReadingView({
       </div>
 
       {/* Lesson 3-stage flexible bar */}
-      <div className="bg-[#1A1A1D] border border-white/10 rounded-2xl p-3">
+      <div className="bg-card border border-line rounded-2xl p-3">
         <div className="grid grid-cols-3 gap-2">
           <button
             type="button"
@@ -603,8 +603,8 @@ export function ReadingView({
             }
             className={`min-h-[44px] px-3 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 border transition-colors cursor-pointer ${
               activeLesson.readingCompleted
-                ? 'border-[#DAAF37]/60 bg-[#DAAF37]/15 text-[#DAAF37]'
-                : 'border-[#FF8A00]/50 bg-[#FF8A00]/15 text-[#FFC043]'
+                ? 'border-butterdeep/60 bg-butterchip text-butterdeep'
+                : 'border-accentdeep/50 bg-accent/20 text-butterdeep'
             }`}
           >
             <CheckCircle2 className="w-4 h-4 shrink-0" />
@@ -616,8 +616,8 @@ export function ReadingView({
             onClick={onGoToDeck}
             className={`min-h-[44px] px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 border transition-colors cursor-pointer ${
               activeLesson.vocabPracticed
-                ? 'border-[#DAAF37]/60 bg-[#DAAF37]/15 text-[#DAAF37]'
-                : 'border-white/10 bg-[#0B0B0B] text-zinc-300 hover:text-white'
+                ? 'border-butterdeep/60 bg-butterchip text-butterdeep'
+                : 'border-line bg-surface text-ink/75 hover:text-ink'
             }`}
           >
             <span className="truncate">2. Palavras</span>
@@ -628,8 +628,8 @@ export function ReadingView({
             onClick={() => onStartVoiceForLesson(activeLesson)}
             className={`min-h-[44px] px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 border transition-colors cursor-pointer ${
               activeLesson.conversationCompleted
-                ? 'border-[#DAAF37]/60 bg-[#DAAF37]/15 text-[#DAAF37]'
-                : 'border-white/10 bg-[#0B0B0B] text-zinc-300 hover:text-white'
+                ? 'border-butterdeep/60 bg-butterchip text-butterdeep'
+                : 'border-line bg-surface text-ink/75 hover:text-ink'
             }`}
           >
             <Mic className="w-4 h-4 shrink-0" />
@@ -639,14 +639,14 @@ export function ReadingView({
       </div>
 
       {/* TTS Narration Player */}
-      <div className="bg-[#1A1A1D] border border-white/10 rounded-2xl p-4 space-y-2">
+      <div className="bg-card border border-line rounded-2xl p-4 space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={handlePlayPauseToggle}
               disabled={ttsLoading}
-              className="min-h-[44px] px-4 py-2 rounded-xl bg-[#FF8A00] hover:bg-[#e67c00] text-black text-sm font-bold inline-flex items-center gap-2 transition-colors disabled:opacity-60 cursor-pointer"
+              className="min-h-[44px] px-4 py-2 rounded-full bg-accent hover:bg-accenthover text-charcoal text-sm font-bold inline-flex items-center gap-2 transition-colors disabled:opacity-60 cursor-pointer"
             >
               {ttsLoading ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -671,7 +671,7 @@ export function ReadingView({
                 type="button"
                 onClick={() => void playFromParagraph(0)}
                 aria-label="Reiniciar narração"
-                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl border border-white/10 bg-[#0B0B0B] hover:bg-white/5 text-zinc-300 transition-colors cursor-pointer"
+                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl border border-line bg-surface hover:bg-ink/5 text-ink/75 transition-colors cursor-pointer"
               >
                 <RotateCcw className="w-4 h-4" />
               </button>
@@ -680,42 +680,42 @@ export function ReadingView({
 
           <div className="flex items-center gap-3">
             {activeParaIndex !== null && (
-              <span className="text-xs text-zinc-400 tabular-nums">
+              <span className="text-xs text-muted tabular-nums">
                 Trecho {activeParaIndex + 1} de {activeLesson.paragraphs.length}
               </span>
             )}
             <button
               type="button"
               onClick={handleCycleSpeed}
-              className="min-h-[40px] px-3 py-1.5 rounded-xl border border-white/10 bg-[#0B0B0B] text-xs font-mono font-bold text-[#FFC043] tabular-nums hover:border-[#FF8A00] transition-colors cursor-pointer"
+              className="min-h-[40px] px-3 py-1.5 rounded-xl border border-line bg-surface text-xs font-bold text-butterdeep tabular-nums hover:border-accentdeep transition-colors cursor-pointer"
             >
               {playbackSpeed}x
             </button>
           </div>
         </div>
 
-        {ttsError && <p className="text-xs text-red-400">{ttsError}</p>}
+        {ttsError && <p className="text-xs text-danger">{ttsError}</p>}
       </div>
 
       {/* Article Content */}
-      <article className="bg-[#1A1A1D] border border-white/10 rounded-3xl p-6 sm:p-10 space-y-6">
-        <header className="space-y-2 border-b border-white/10 pb-6">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-400">
-            <span className="font-bold text-[#FF8A00]">Nível {activeLesson.level}</span>
+      <article className="bg-card border border-line rounded-3xl p-6 sm:p-10 space-y-6">
+        <header className="space-y-2 border-b border-line pb-6">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
+            <span className="font-bold text-accentdeep">Nível {activeLesson.level}</span>
             <span aria-hidden="true">·</span>
             <span>{activeLesson.topic}</span>
             <span aria-hidden="true">·</span>
             <span className="tabular-nums">{activeLesson.estimatedMinutes} min de leitura</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white text-balance">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink text-balance">
             {activeLesson.title}
           </h1>
-          <p className="text-xs text-zinc-400">
+          <p className="text-xs text-muted">
             Toque em qualquer palavra (ou selecione um trecho) para ver a tradução no contexto e guardar nas suas palavras.
           </p>
         </header>
 
-        <div className="space-y-5 font-serif text-lg sm:text-[19px] leading-[1.82] text-zinc-100">
+        <div className="space-y-5 text-lg sm:text-[19px] leading-[1.82] text-ink">
           {activeLesson.paragraphs.map((paragraph, pIdx) => {
             const tokens = paragraph.split(/(\s+)/);
             const isActivePara = activeParaIndex === pIdx;
@@ -725,8 +725,8 @@ export function ReadingView({
                 onMouseUp={() => handleParagraphMouseUp(paragraph)}
                 className={`group relative rounded-xl p-3 -mx-3 transition-colors ${
                   isActivePara
-                    ? 'bg-[#FF8A00]/12 ring-1 ring-[#FF8A00]/50'
-                    : 'hover:bg-white/[0.02]'
+                    ? 'bg-accent/15 ring-1 ring-accentdeep/50'
+                    : 'hover:bg-ink/5'
                 }`}
               >
                 <div className="flex items-start gap-2">
@@ -742,8 +742,8 @@ export function ReadingView({
                           onClick={() => handleWordClick(pIdx, wIdx, tokens, paragraph)}
                           className={`inline rounded px-0.5 -mx-0.5 transition-colors cursor-pointer text-left ${
                             isAnchored
-                              ? 'bg-[#FF8A00] text-black font-semibold'
-                              : 'hover:bg-[#FF8A00]/25 hover:text-[#FFC043]'
+                              ? 'bg-accent text-charcoal font-semibold'
+                              : 'hover:bg-accent/30 hover:text-accentdeep'
                           }`}
                         >
                           {tok}
@@ -756,7 +756,7 @@ export function ReadingView({
                     onClick={() => void playFromParagraph(pIdx)}
                     aria-label={`Ouvir trecho ${pIdx + 1}`}
                     title="Ouvir este trecho"
-                    className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg text-zinc-500 hover:text-[#FF8A00] hover:bg-white/5 shrink-0 transition-colors cursor-pointer"
+                    className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg text-muted hover:text-accentdeep hover:bg-ink/5 shrink-0 transition-colors cursor-pointer"
                   >
                     <Volume2 className="w-4 h-4" />
                   </button>
@@ -768,8 +768,8 @@ export function ReadingView({
 
         {/* Suggested Expressions */}
         {activeLesson.vocabularyHighlights.length > 0 && (
-          <div className="pt-5 border-t border-white/10 space-y-2.5">
-            <p className="text-xs font-semibold text-zinc-400">
+          <div className="pt-5 border-t border-line space-y-2.5">
+            <p className="text-xs font-semibold text-muted">
               Expressões em destaque neste texto (toque para consultar):
             </p>
             <div className="flex flex-wrap gap-2">
@@ -784,7 +784,7 @@ export function ReadingView({
                       ) || activeLesson.paragraphs[0];
                     void lookupSelection(expr, extractSentenceContext(context, expr));
                   }}
-                  className="min-h-[36px] px-3 py-1.5 rounded-xl border border-white/10 bg-[#0B0B0B] text-xs font-semibold text-zinc-200 hover:border-[#FF8A00] hover:text-[#FFC043] transition-colors cursor-pointer"
+                  className="min-h-[36px] px-3 py-1.5 rounded-xl border border-line bg-surface text-xs font-semibold text-ink hover:border-accentdeep hover:text-accentdeep transition-colors cursor-pointer"
                 >
                   {expr}
                 </button>
@@ -794,7 +794,7 @@ export function ReadingView({
         )}
 
         {/* Bottom Reading Footer CTAs */}
-        <footer className="pt-6 border-t border-white/10 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <footer className="pt-6 border-t border-line flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <button
             type="button"
             onClick={() =>
@@ -804,8 +804,8 @@ export function ReadingView({
             }
             className={`min-h-[48px] px-5 py-2.5 rounded-xl text-sm font-bold border inline-flex items-center justify-center gap-2 transition-colors cursor-pointer ${
               activeLesson.readingCompleted
-                ? 'border-[#DAAF37] bg-[#DAAF37]/15 text-[#DAAF37]'
-                : 'border-[#FF8A00] bg-[#FF8A00] hover:bg-[#e67c00] text-black'
+                ? 'border-butterdeep bg-butterchip text-butterdeep'
+                : 'border-accentdeep bg-accent hover:bg-accenthover text-charcoal'
             }`}
           >
             <Check className="w-4 h-4" />
@@ -817,9 +817,9 @@ export function ReadingView({
           <button
             type="button"
             onClick={() => onStartVoiceForLesson(activeLesson)}
-            className="min-h-[48px] px-5 py-2.5 rounded-xl border border-white/15 bg-[#0B0B0B] hover:border-[#FF8A00] text-white text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            className="min-h-[48px] px-5 py-2.5 rounded-xl border border-line bg-surface hover:border-accentdeep text-ink text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
           >
-            <Mic className="w-4 h-4 text-[#FF8A00]" />
+            <Mic className="w-4 h-4 text-accentdeep" />
             Conversar sobre esta história
           </button>
         </footer>
@@ -828,7 +828,7 @@ export function ReadingView({
       {/* Contextual Word / Phrase Sheet */}
       {(selectedText || lookupLoading || explanation || lookupError) && (
         <div
-          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+          className="fixed inset-0 z-50 bg-charcoal/60  flex items-end sm:items-center justify-center p-0 sm:p-4"
           onClick={() => {
             setSelectedText(null);
             setExplanation(null);
@@ -836,18 +836,18 @@ export function ReadingView({
           }}
         >
           <div
-            className="w-full sm:max-w-lg bg-[#1A1A1D] border-t sm:border border-white/10 rounded-t-3xl sm:rounded-3xl p-6 space-y-4 shadow-2xl"
+            className="w-full sm:max-w-lg bg-card border-t sm:border border-line rounded-t-3xl sm:rounded-3xl p-6 space-y-4 shadow-lift"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="w-10 h-1 bg-white/20 rounded-full mx-auto sm:hidden" />
+            <div className="w-10 h-1 bg-ink/10 rounded-full mx-auto sm:hidden" />
 
             <div className="flex items-start justify-between gap-4">
               <div className="space-y-1">
-                <h3 className="text-xl font-bold text-white tracking-tight">
+                <h3 className="text-xl font-bold text-ink tracking-tight">
                   {explanation?.term || selectedText}
                 </h3>
                 {explanation && (
-                  <p className="text-xs text-zinc-400">
+                  <p className="text-xs text-muted">
                     {explanation.partOfSpeech}
                     {explanation.pronunciation ? ` · ${explanation.pronunciation}` : ''}
                   </p>
@@ -860,7 +860,7 @@ export function ReadingView({
                   onClick={() => void handleSpeakWord(explanation?.term || selectedText || '')}
                   disabled={wordAudioLoading}
                   aria-label="Ouvir pronúncia"
-                  className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl border border-white/10 bg-[#0B0B0B] text-zinc-300 hover:text-[#FF8A00] cursor-pointer"
+                  className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl border border-line bg-surface text-ink/75 hover:text-accentdeep cursor-pointer"
                 >
                   {wordAudioLoading ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -876,7 +876,7 @@ export function ReadingView({
                     setLookupError(null);
                   }}
                   aria-label="Fechar"
-                  className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-zinc-400 hover:text-white hover:bg-white/5 cursor-pointer"
+                  className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-muted hover:text-ink hover:bg-ink/5 cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -884,40 +884,40 @@ export function ReadingView({
             </div>
 
             {lookupLoading && (
-              <div className="py-6 flex items-center justify-center gap-2 text-sm text-zinc-400">
-                <Loader2 className="w-4 h-4 animate-spin text-[#FF8A00]" />
+              <div className="py-6 flex items-center justify-center gap-2 text-sm text-muted">
+                <Loader2 className="w-4 h-4 animate-spin text-accentdeep" />
                 Analisando significado no contexto da frase...
               </div>
             )}
 
-            {lookupError && <p className="text-sm text-red-400">{lookupError}</p>}
+            {lookupError && <p className="text-sm text-danger">{lookupError}</p>}
 
             {explanation && !lookupLoading && (
               <div className="space-y-4">
-                <div className="p-4 rounded-2xl bg-[#0B0B0B] border border-white/10 space-y-1.5">
-                  <div className="text-xs font-semibold text-zinc-400">
+                <div className="p-4 rounded-2xl bg-surface border border-line space-y-1.5">
+                  <div className="text-xs font-semibold text-muted">
                     Tradução neste contexto
                   </div>
-                  <div className="text-lg font-bold text-[#FFC043]">
+                  <div className="text-lg font-bold text-butterdeep">
                     {explanation.translation}
                   </div>
-                  <p className="text-sm text-zinc-300 leading-relaxed">
+                  <p className="text-sm text-ink/75 leading-relaxed">
                     {explanation.contextMeaning}
                   </p>
                 </div>
 
                 <div className="space-y-1">
-                  <div className="text-xs font-semibold text-zinc-400">
+                  <div className="text-xs font-semibold text-muted">
                     Exemplo adicional
                   </div>
-                  <p className="text-sm text-zinc-200 italic font-serif">
+                  <p className="text-sm text-ink italic ">
                     "{explanation.example}"
                   </p>
                 </div>
 
                 <div className="pt-1">
                   {existingMatchingCard ? (
-                    <div className="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-[#DAAF37]/15 border border-[#DAAF37]/50 text-[#DAAF37] text-sm font-bold flex items-center justify-center gap-2">
+                    <div className="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-butterchip border border-butterdeep/50 text-butterdeep text-sm font-bold flex items-center justify-center gap-2">
                       <Check className="w-4 h-4" />
                       Já está nas suas palavras guardadas
                     </div>
@@ -926,7 +926,7 @@ export function ReadingView({
                       type="button"
                       onClick={() => void handleAddExplanationToDeck()}
                       disabled={addingCard}
-                      className="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-[#FF8A00] hover:bg-[#e67c00] text-black text-sm font-bold flex items-center justify-center gap-2 transition-colors disabled:opacity-60 cursor-pointer"
+                      className="w-full min-h-[46px] px-4 py-2.5 rounded-full bg-accent hover:bg-accenthover text-charcoal text-sm font-bold flex items-center justify-center gap-2 transition-colors disabled:opacity-60 cursor-pointer"
                     >
                       <Plus className="w-4 h-4" />
                       {addingCard ? 'Guardando...' : 'Guardar esta palavra'}

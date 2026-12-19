@@ -258,13 +258,13 @@ export function HomeView({
           <UserAvatar
             avatarId={profile.avatarId}
             photoURL={profile.photoURL}
-            className="w-12 h-12 sm:w-14 sm:h-14 rounded-[18px] border-2 border-[#16130F] shrink-0"
+            className="w-12 h-12 sm:w-14 sm:h-14 rounded-[18px] border border-line shrink-0"
           />
           <div className="min-w-0">
-            <div className="text-xs font-bold text-[#FF8A00] truncate">
+            <div className="text-xs font-bold text-accentdeep truncate">
               Oi, {getPlayerNickname(profile)}! · Inglês {effectiveLevelLabel}
             </div>
-            <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-white leading-tight line-clamp-2">
+            <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-ink leading-tight line-clamp-2">
               {greetingPhrase}
             </h1>
           </div>
@@ -274,11 +274,11 @@ export function HomeView({
           type="button"
           onClick={onOpenNotifications}
           aria-label="Notificações"
-          className="relative min-h-[44px] min-w-[44px] rounded-2xl bg-[#1A1A1D] border border-white/10 hover:border-white/25 text-white inline-flex items-center justify-center shrink-0 cursor-pointer"
+          className="relative min-h-[44px] min-w-[44px] rounded-2xl bg-card border border-line hover:border-accentdeep/50 text-ink inline-flex items-center justify-center shrink-0 cursor-pointer"
         >
           <Bell className="w-5 h-5" />
           {unreadNotifications > 0 && (
-            <span className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-[#FF8A00] text-black text-[11px] font-bold flex items-center justify-center tabular-nums">
+            <span className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-accent text-charcoal text-[11px] font-bold flex items-center justify-center tabular-nums">
               {unreadNotifications}
             </span>
           )}
@@ -286,39 +286,39 @@ export function HomeView({
       </section>
 
       {/* Rhythm + XP + Fluumi stage card */}
-      <section className="bg-[#1A1A1D] border border-white/10 rounded-3xl p-5 space-y-5">
+      <section className="bg-card border border-line rounded-3xl p-5 space-y-5">
         <div className="grid grid-cols-2 gap-3">
           <button
             type="button"
             onClick={onOpenStreak}
-            className="p-3 rounded-2xl hover:bg-white/5 text-left flex items-center gap-3 transition-colors cursor-pointer"
+            className="p-3 rounded-2xl hover:bg-ink/5 text-left flex items-center gap-3 transition-colors cursor-pointer"
           >
-            <div className="w-11 h-11 rounded-xl bg-[#FF8A00]/15 text-[#FF8A00] flex items-center justify-center shrink-0">
+            <div className="w-11 h-11 rounded-xl bg-accent/20 text-accentdeep flex items-center justify-center shrink-0">
               <Flame className="w-6 h-6 fill-current" />
             </div>
             <div className="min-w-0">
-              <div className="text-xl sm:text-2xl font-bold text-white tabular-nums">
+              <div className="text-xl sm:text-2xl font-bold text-ink tabular-nums">
                 {profile.currentStreak || 0}{' '}
-                <span className="text-sm font-semibold text-zinc-400">dias</span>
+                <span className="text-sm font-semibold text-muted">dias</span>
               </div>
-              <div className="text-xs text-zinc-400 truncate">dias no seu ritmo (ver calendário)</div>
+              <div className="text-xs text-muted truncate">dias no seu ritmo (ver calendário)</div>
             </div>
           </button>
 
           <button
             type="button"
             onClick={onOpenRanking}
-            className="p-3 rounded-2xl hover:bg-white/5 text-left flex items-center gap-3 transition-colors cursor-pointer"
+            className="p-3 rounded-2xl hover:bg-ink/5 text-left flex items-center gap-3 transition-colors cursor-pointer"
           >
-            <div className="w-11 h-11 rounded-xl bg-[#FFC043]/15 text-[#FFC043] flex items-center justify-center shrink-0">
+            <div className="w-11 h-11 rounded-xl bg-butterchip text-butterdeep flex items-center justify-center shrink-0">
               <Zap className="w-6 h-6 fill-current" />
             </div>
             <div className="min-w-0">
-              <div className="text-xl sm:text-2xl font-bold text-white tabular-nums">
+              <div className="text-xl sm:text-2xl font-bold text-ink tabular-nums">
                 {(profile.totalXp || 0).toLocaleString('pt-BR')}{' '}
-                <span className="text-sm font-semibold text-zinc-400">XP</span>
+                <span className="text-sm font-semibold text-muted">XP</span>
               </div>
-              <div className="text-xs text-zinc-400 truncate tabular-nums">
+              <div className="text-xs text-muted truncate tabular-nums">
                 #{rankingSnapshot.rank} em {rankingSnapshot.scopeName}
               </div>
             </div>
@@ -329,33 +329,33 @@ export function HomeView({
         <div className="space-y-2.5">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <span className="w-9 h-9 rounded-xl bg-[#FF8FC7] border-2 border-[#16130F] inline-flex items-center justify-center shrink-0">
+              <span className="w-9 h-9 rounded-xl bg-accentsoft border border-line inline-flex items-center justify-center shrink-0">
                 <FluumiBlob variant="pink" className="h-[72%] w-[72%]" />
               </span>
-              <span className="font-display text-2xl tracking-wide text-white">
+              <span className="font-display text-2xl tracking-tight text-ink">
                 {levelInfo.current.title}
               </span>
             </div>
-            <span className="text-xs font-bold text-zinc-400 tabular-nums">
+            <span className="text-xs font-bold text-muted tabular-nums">
               Nível {levelInfo.current.level}/7
             </span>
           </div>
 
-          <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
+          <div className="h-1.5 rounded-full bg-ink/10 overflow-hidden">
             <div
-              className="h-full bg-[#FF8A00] transition-all duration-500"
+              className="h-full bg-accent transition-all duration-500"
               style={{ width: `${levelInfo.progressPercent}%` }}
             />
           </div>
 
-          <div className="flex items-center justify-between text-xs text-zinc-400 tabular-nums">
+          <div className="flex items-center justify-between text-xs text-muted tabular-nums">
             <span>
               {(profile.totalXp || 0).toLocaleString('pt-BR')} XP total
               {levelInfo.next
                 ? ` · Faltam ${levelInfo.xpNeededForNext.toLocaleString('pt-BR')} XP para ${levelInfo.next.title}`
                 : ' · Nível máximo atingido!'}
             </span>
-            <span className="font-bold text-[#FFC043]">{levelInfo.progressPercent}%</span>
+            <span className="font-bold text-butterdeep">{levelInfo.progressPercent}%</span>
           </div>
         </div>
       </section>
@@ -364,19 +364,19 @@ export function HomeView({
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <h2 className="font-display text-2xl tracking-wide text-white">
+            <h2 className="font-display text-2xl tracking-tight text-ink">
               Momentinhos de hoje
             </h2>
-            <p className="text-xs text-zinc-400">
+            <p className="text-xs text-muted">
               Três pedacinhos de inglês por dia — e um bônus de +{XP_CONFIG.ALL_DAILY_MISSIONS_BONUS} XP quando os três estiverem completos.
             </p>
           </div>
-          <span className="text-sm font-bold text-[#FFC043] tabular-nums">
+          <span className="text-sm font-bold text-butterdeep tabular-nums">
             {completedMissionsCount}/3
           </span>
         </div>
 
-        <div className="bg-[#1A1A1D] border border-white/10 rounded-3xl divide-y divide-white/5 overflow-hidden">
+        <div className="bg-card border border-line rounded-3xl divide-y divide-line overflow-hidden">
           {DAILY_MISSIONS.map((m) => {
             const val = missionProgress[m.id];
             const done = val >= m.target;
@@ -391,14 +391,18 @@ export function HomeView({
                 key={m.id}
                 type="button"
                 onClick={handleClick}
-                className="w-full p-4 flex items-center justify-between gap-4 text-left hover:bg-white/[0.03] transition-colors cursor-pointer"
+                className="w-full p-4 flex items-center justify-between gap-4 text-left hover:bg-ink/5 transition-colors cursor-pointer"
               >
                 <div className="flex items-center gap-3.5 min-w-0">
                   <div
                     className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
                       done
-                        ? 'bg-[#FF8A00] text-black'
-                        : 'bg-[#0B0B0B] border border-white/10 text-[#FF8A00]'
+                        ? 'bg-accent text-charcoal'
+                        : m.id === 'reading'
+                          ? 'bg-lavender/40 text-ink'
+                          : m.id === 'deck'
+                            ? 'bg-accentsoft text-ink'
+                            : 'bg-butterchip text-ink'
                     }`}
                   >
                     {m.id === 'reading' ? (
@@ -410,13 +414,13 @@ export function HomeView({
                     )}
                   </div>
                   <div className="min-w-0">
-                    <div className="text-sm font-bold text-white flex items-center gap-2">
+                    <div className="text-sm font-bold text-ink flex items-center gap-2">
                       <span>{m.title}</span>
-                      <span className="text-xs font-bold text-[#FFC043] tabular-nums">
+                      <span className="text-xs font-bold text-butterdeep tabular-nums">
                         +{m.xp} XP
                       </span>
                     </div>
-                    <p className="text-xs text-zinc-400">
+                    <p className="text-xs text-muted">
                       {m.description} ({val}/{m.target})
                     </p>
                   </div>
@@ -425,8 +429,8 @@ export function HomeView({
                 <div
                   className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 border ${
                     done
-                      ? 'bg-[#FF8A00] border-[#FF8A00] text-black'
-                      : 'border-white/20 text-transparent'
+                      ? 'bg-accent border-accentdeep text-charcoal'
+                      : 'border-line text-transparent'
                   }`}
                 >
                   <Check className="w-4 h-4 stroke-[3]" />
@@ -438,23 +442,27 @@ export function HomeView({
       </section>
 
       {/* Next step — one clear, friendly primary action */}
-      <section className="fluumi-card-pink p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1.5 min-w-0">
-          <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-black/70">
+      <section className="fluumi-card-pink relative overflow-hidden p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <FluumiBlob
+          variant="cream"
+          className="pointer-events-none absolute -right-3 -top-9 w-24 rotate-6 sm:-right-2 sm:w-28"
+        />
+        <div className="relative z-10 space-y-1.5 min-w-0 pr-20 sm:pr-28">
+          <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-charcoal/70">
             <Sparkles className="w-3.5 h-3.5" />
             <span>Fluumi sugere</span>
           </div>
-          <h2 className="font-display text-2xl font-extrabold text-black leading-tight">
+          <h2 className="font-display text-2xl font-extrabold text-charcoal leading-tight">
             {recommendation ? recommendation.headline : nextStep.headline}
           </h2>
-          <p className="text-sm text-black/75 leading-relaxed">
+          <p className="text-sm text-charcoal/80 leading-relaxed">
             {recommendation ? recommendation.reason : nextStep.reason}
           </p>
         </div>
         <button
           type="button"
           onClick={recommendation ? handleRecommendationAction : nextStep.action}
-          className="min-h-[48px] px-5 py-2.5 rounded-full bg-[#FFFBF2] border-2 border-[#16130F] text-black text-sm font-black inline-flex items-center justify-center gap-2 transition-transform hover:-translate-y-0.5 cursor-pointer shrink-0"
+          className="relative z-10 min-h-[48px] px-5 py-2.5 rounded-full bg-card border border-line text-ink text-sm font-bold inline-flex items-center justify-center gap-2 transition-transform hover:-translate-y-0.5 cursor-pointer shrink-0"
         >
           <Mic className="w-4 h-4" />
           {recommendation
@@ -470,18 +478,18 @@ export function HomeView({
 
       {/* Ranking & Achievements Preview */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className="lg:col-span-8 bg-[#1A1A1D] border border-white/10 rounded-3xl p-5 space-y-4">
+        <div className="lg:col-span-8 bg-card border border-line rounded-3xl p-5 space-y-4">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <Trophy className="w-5 h-5 text-[#DAAF37]" />
-              <h2 className="font-display text-2xl tracking-wide text-white">
+              <Trophy className="w-5 h-5 text-butterdeep" />
+              <h2 className="font-display text-2xl tracking-tight text-ink">
                 {rankingSnapshot.scopeName}
               </h2>
             </div>
             <button
               type="button"
               onClick={onOpenRanking}
-              className="text-xs font-bold text-[#FF8A00] hover:underline inline-flex items-center gap-1 cursor-pointer"
+              className="text-xs font-bold text-accentdeep hover:underline inline-flex items-center gap-1 cursor-pointer"
             >
               Ver a comunidade
               <ArrowRight className="w-3.5 h-3.5" />
@@ -494,13 +502,13 @@ export function HomeView({
                 key={player.uid}
                 className={`p-3 rounded-2xl border flex items-center gap-3 ${
                   player.uid === profile.uid
-                    ? 'bg-[#FF8A00]/12 border-[#FF8A00]/50'
-                    : 'bg-[#0B0B0B] border-white/10'
+                    ? 'bg-accent/15 border-accentdeep/50'
+                    : 'bg-surface border-line'
                 }`}
               >
                 <span
                   className={`font-display text-2xl w-5 text-center ${
-                    idx === 0 ? 'text-[#DAAF37]' : 'text-zinc-400'
+                    idx === 0 ? 'text-butterdeep' : 'text-muted'
                   }`}
                 >
                   {idx + 1}
@@ -508,13 +516,13 @@ export function HomeView({
                 <UserAvatar
                   avatarId={player.avatarId}
                   photoURL={player.photoURL}
-                  className="w-9 h-9 rounded-full border-2 border-[#16130F] shrink-0"
+                  className="w-9 h-9 rounded-full border border-line shrink-0"
                 />
                 <div className="min-w-0">
-                  <div className="text-xs font-bold text-white truncate">
+                  <div className="text-xs font-bold text-ink truncate">
                     {player.nickname}
                   </div>
-                  <div className="text-[11px] font-semibold text-[#FFC043] tabular-nums">
+                  <div className="text-[11px] font-semibold text-butterdeep tabular-nums">
                     {player.score.toLocaleString('pt-BR')} XP
                   </div>
                 </div>
@@ -526,17 +534,17 @@ export function HomeView({
         <button
           type="button"
           onClick={onOpenAchievements}
-          className="lg:col-span-4 bg-[#1A1A1D] border border-white/10 hover:border-[#DAAF37]/60 rounded-3xl p-5 text-left flex flex-col justify-between gap-4 transition-colors cursor-pointer"
+          className="lg:col-span-4 bg-card border border-line hover:border-butterdeep/60 rounded-3xl p-5 text-left flex flex-col justify-between gap-4 transition-colors cursor-pointer"
         >
           <div className="flex items-center justify-between">
-            <span className="w-12 h-12 rounded-2xl bg-[#93A9BC] border-2 border-[#16130F] inline-flex items-end justify-center overflow-hidden">
+            <span className="w-12 h-12 rounded-2xl bg-inset border border-line inline-flex items-end justify-center overflow-hidden">
               <FluumiBlob variant="blue" mood="happy" className="w-10 h-10 translate-y-1" />
             </span>
-            <Award className="w-6 h-6 text-[#DAAF37]" />
+            <Award className="w-6 h-6 text-butterdeep" />
           </div>
           <div>
-            <div className="font-display text-2xl tracking-wide text-white">Suas medalhas</div>
-            <p className="text-xs text-zinc-400 mt-0.5 tabular-nums">
+            <div className="font-display text-2xl tracking-tight text-ink">Suas medalhas</div>
+            <p className="text-xs text-muted mt-0.5 tabular-nums">
               {profile.unlockedAchievements?.length || 0} medalhas celebrando o seu caminho
             </p>
           </div>

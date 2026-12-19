@@ -30,21 +30,21 @@ export class ErrorBoundary extends React.Component<
           'Não foi possível validar sua permissão de acesso aos dados. Tente entrar novamente com sua conta Google.';
       }
       return (
-        <div className="min-h-screen flex items-center justify-center bg-[#0B0B0B] text-white px-4">
-          <div className="max-w-md w-full bg-[#1A1A1D] border border-white/10 rounded-3xl p-6 space-y-4">
-            <div className="w-11 h-11 rounded-xl bg-red-500/15 text-red-400 flex items-center justify-center">
+        <div className="min-h-screen flex items-center justify-center bg-surface text-ink px-4">
+          <div className="max-w-md w-full bg-card border border-line rounded-3xl shadow-soft p-6 space-y-4">
+            <div className="w-11 h-11 rounded-xl bg-red-500/15 text-danger flex items-center justify-center">
               <AlertTriangle className="w-5 h-5" />
             </div>
             <div className="space-y-1.5">
-              <h1 className="font-display text-2xl tracking-wide text-white">
+              <h1 className="font-display text-2xl tracking-tight text-ink">
                 Ops, algo saiu do trilho
               </h1>
-              <p className="text-sm text-zinc-400 leading-relaxed">{friendly}</p>
+              <p className="text-sm text-muted leading-relaxed">{friendly}</p>
             </div>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="w-full min-h-[46px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#FF8A00] hover:bg-[#e67c00] text-black text-sm font-bold transition-colors cursor-pointer"
+              className="w-full min-h-[46px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-accent hover:bg-accenthover text-charcoal text-sm font-bold transition-colors cursor-pointer"
             >
               <RotateCcw className="w-4 h-4" />
               Recarregar aplicativo

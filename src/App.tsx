@@ -152,8 +152,8 @@ function AppContent() {
     throw fatalError;
   }
 
-  // Theme: profile preference wins; 'system' follows the OS. The light palette
-  // is applied via CSS overrides in index.css (html.light).
+  // Theme: o padrão é o claro creme das referências. A preferência salva do
+  // perfil vale (light/dark/system); sem perfil (login), sempre claro.
   useEffect(() => {
     const root = document.documentElement;
     if (!profile) {
@@ -655,13 +655,13 @@ function AppContent() {
 
   if (!authReady || (firebaseUser && dataLoading && !profile)) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#0B0B0B] text-zinc-300">
+      <div className="min-h-screen flex items-center justify-center bg-surface text-ink/75">
         <div className="flex flex-col items-center gap-3">
-          <span className="w-20 h-20 rounded-[24px] bg-[#FF8FC7] border-2 border-[#16130F] inline-flex items-end justify-center overflow-hidden">
+          <span className="w-20 h-20 rounded-[24px] bg-accentsoft border border-line inline-flex items-end justify-center overflow-hidden">
             <FluumiBlob variant="pink" className="w-16 h-16 translate-y-1.5" />
           </span>
           <div className="flex items-center gap-2 text-sm font-medium">
-            <Loader2 className="w-4 h-4 animate-spin text-[#FF8A00]" />
+            <Loader2 className="w-4 h-4 animate-spin text-accentdeep" />
             <span>Preparando o seu cantinho com o Fluumi…</span>
           </div>
         </div>
@@ -699,9 +699,9 @@ function AppContent() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#0B0B0B] text-white flex flex-col">
+    <div className="min-h-screen bg-surface text-ink flex flex-col">
       {/* 3-Zone Top Navigation */}
-      <header className="sticky top-0 z-30 h-14 bg-[#0B0B0B]/95 backdrop-blur-md border-b border-white/10">
+      <header className="sticky top-0 z-30 h-16 bg-surface/95 border-b border-line">
         <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-6">
           <button
             type="button"
@@ -711,10 +711,10 @@ function AppContent() {
             }}
             className="flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <span className="w-8 h-8 rounded-xl bg-[#FF8FC7] border-2 border-[#16130F] inline-flex items-center justify-center shrink-0">
+            <span className="w-8 h-8 rounded-xl bg-accentsoft border border-line inline-flex items-center justify-center shrink-0">
               <FluumiBlob variant="pink" className="h-[72%] w-[72%]" />
             </span>
-            <FluumiWordmark className="text-[22px] text-white sm:text-2xl" />
+            <FluumiWordmark className="text-[22px] text-ink sm:text-2xl" />
           </button>
 
           {/* Desktop nav links */}
@@ -734,8 +734,8 @@ function AppContent() {
                   }}
                   className={`whitespace-nowrap shrink-0 rounded-full px-3 py-1.5 transition-colors cursor-pointer ${
                     active
-                      ? 'border border-[#FF8A00]/40 bg-[#FF8A00]/12 font-bold text-[#FF8A00]'
-                      : 'text-zinc-400 hover:text-white'
+                      ? 'bg-accentsoft font-bold text-ink'
+                      : 'text-muted hover:text-ink'
                   }`}
                 >
                   {item.label}
@@ -756,7 +756,7 @@ function AppContent() {
               }}
               aria-label={profile.theme === 'light' ? 'Usar tema escuro' : 'Usar tema claro'}
               title={profile.theme === 'light' ? 'Tema escuro' : 'Tema claro'}
-              className="hidden min-h-[38px] min-w-[38px] items-center justify-center rounded-xl text-zinc-300 hover:text-white hover:bg-white/5 cursor-pointer sm:inline-flex"
+              className="hidden min-h-[38px] min-w-[38px] items-center justify-center rounded-xl text-ink/75 hover:text-ink hover:bg-ink/5 cursor-pointer sm:inline-flex"
             >
               {profile.theme === 'light' ? (
                 <Moon className="w-[18px] h-[18px]" />
@@ -768,10 +768,10 @@ function AppContent() {
             <button
               type="button"
               onClick={() => setStreakModalOpen(true)}
-              className="min-h-[36px] px-2.5 py-1 rounded-xl bg-[#1A1A1D] border border-white/10 hover:border-[#FF8A00]/50 text-xs font-bold text-white inline-flex items-center gap-1 tabular-nums cursor-pointer"
+              className="min-h-[36px] px-2.5 py-1 rounded-xl bg-card border border-line hover:border-accentdeep/50 text-xs font-bold text-ink inline-flex items-center gap-1 tabular-nums cursor-pointer"
               title="Ver seu ritmo"
             >
-              <Flame className="w-3.5 h-3.5 text-[#FF8A00] fill-current" />
+              <Flame className="w-3.5 h-3.5 text-accentdeep fill-current" />
               {profile.currentStreak || 0}
             </button>
 
@@ -779,11 +779,11 @@ function AppContent() {
               type="button"
               onClick={() => setNotificationsOpen(true)}
               aria-label="Abrir notificações"
-              className="relative min-h-[38px] min-w-[38px] inline-flex items-center justify-center rounded-xl text-zinc-300 hover:text-white hover:bg-white/5 cursor-pointer"
+              className="relative min-h-[38px] min-w-[38px] inline-flex items-center justify-center rounded-xl text-ink/75 hover:text-ink hover:bg-ink/5 cursor-pointer"
             >
               <Bell className="w-4 h-4" />
               {unreadNotifications > 0 && (
-                <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#FF8A00]" />
+                <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-accent" />
               )}
             </button>
 
@@ -793,8 +793,8 @@ function AppContent() {
               aria-label="Abrir seu perfil"
               className={`hidden md:inline-flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-xl border transition-colors cursor-pointer ${
                 tab === 'profile'
-                  ? 'border-[#FF8A00] bg-[#FF8A00]/15'
-                  : 'border-white/10 bg-[#1A1A1D] hover:border-white/25'
+                  ? 'border-accentdeep bg-accent/20'
+                  : 'border-line bg-card hover:border-accentdeep/50'
               }`}
             >
               <UserAvatar
@@ -802,7 +802,7 @@ function AppContent() {
                 photoURL={profile.photoURL}
                 className="w-6 h-6 rounded-lg"
               />
-              <span className="text-xs font-semibold text-white max-w-[90px] truncate">
+              <span className="text-xs font-semibold text-ink max-w-[90px] truncate">
                 {getPlayerNickname(profile)}
               </span>
             </button>
@@ -814,7 +814,7 @@ function AppContent() {
                 setVoiceAutoStartMode('free');
                 setTab('voice');
               }}
-              className="min-h-[38px] px-3 sm:px-4 py-1.5 rounded-full bg-[#FF8A00] hover:bg-[#e67c00] border-2 border-[#16130F] text-black text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+              className="min-h-[38px] px-3 sm:px-4 py-1.5 rounded-full bg-accent hover:bg-accenthover text-charcoal text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
             >
               <Mic className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Falar com o Fluumi</span>
@@ -957,7 +957,7 @@ function AppContent() {
       {/* Mobile Fixed Bottom Navigation Bar */}
       <nav
         aria-label="Navegação principal"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-30 h-16 bg-[#0B0B0B]/95 backdrop-blur-md border-t border-white/10 grid grid-cols-5 items-center"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-30 h-16 bg-surface/95 border-t border-line grid grid-cols-5 items-center"
       >
         {mobileNavItems.map((item) => {
           const Icon = item.icon;
@@ -972,12 +972,12 @@ function AppContent() {
                 setVoiceAutoStartMode(null);
               }}
               className={`h-full flex flex-col items-center justify-center gap-1 transition-colors cursor-pointer ${
-                active ? 'text-[#FF8A00]' : 'text-zinc-500 hover:text-zinc-300'
+                active ? 'text-accentdeep' : 'text-muted hover:text-ink/75'
               }`}
             >
               <span
                 className={`inline-flex h-7 w-11 items-center justify-center rounded-full transition-colors ${
-                  active ? 'border-2 border-[#16130F] bg-[#FF8FC7] text-black' : ''
+                  active ? 'bg-accent text-charcoal' : ''
                 }`}
               >
                 <Icon className="w-5 h-5" />
