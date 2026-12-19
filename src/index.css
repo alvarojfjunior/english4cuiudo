@@ -8,14 +8,14 @@
   --font-serif: "Source Serif 4", Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-doupi-cream: #fffbf2;
-  --color-doupi-taupe: #dcd0be;
-  --color-doupi-ink: #16130f;
-  --color-doupi-pink: #ff8fc7;
-  --color-doupi-pink-deep: #e7549c;
-  --color-doupi-olive: #8a9a4b;
-  --color-doupi-forest: #1f4636;
-  --color-doupi-blue: #93a9bc;
+  --color-fluumi-cream: #fffbf2;
+  --color-fluumi-taupe: #dcd0be;
+  --color-fluumi-ink: #16130f;
+  --color-fluumi-pink: #ff8fc7;
+  --color-fluumi-pink-deep: #e7549c;
+  --color-fluumi-olive: #8a9a4b;
+  --color-fluumi-forest: #1f4636;
+  --color-fluumi-blue: #93a9bc;
 }
 
 @layer base {
@@ -131,10 +131,10 @@
 }
 
 /*
- * Doupi theme bridge (unlayered CSS beats Tailwind's layered utilities).
+ * Fluumi theme bridge (unlayered CSS beats Tailwind's layered utilities).
  * Components were authored with the previous dark palette classes
  * (bg-[#0B0B0B], bg-[#1A1A1D], bg-[#FF8A00], text-white, ...). They are
- * remapped here to the Doupi look from the reference: warm taupe page,
+ * remapped here to the Fluumi look from the reference: warm taupe page,
  * cream cards with a thick ink outline, bubblegum-pink primary actions
  * and olive accents. Dark mode keeps the same identity on deep forest
  * green instead of taupe.
@@ -149,25 +149,37 @@
   border-radius: 16px;
 }
 
-.doupi-card {
+.font-display {
+  letter-spacing: -0.025em;
+}
+
+:focus-visible {
+  outline: 2px solid #16130f;
+  outline-offset: 2px;
+}
+html:not(.light) :focus-visible {
+  outline-color: #fffbf2;
+}
+
+.fluumi-card {
   background-color: #fffbf2;
   color: #16130f;
   border: 2px solid #16130f;
   border-radius: 28px;
 }
-.doupi-card-pink {
+.fluumi-card-pink {
   background-color: #ff8fc7;
   color: #16130f;
   border: 2px solid #16130f;
   border-radius: 28px;
 }
-.doupi-card-forest {
+.fluumi-card-forest {
   background-color: #1f4636;
   color: #fffbf2;
   border: 2px solid #16130f;
   border-radius: 28px;
 }
-html:not(.light) .doupi-card {
+html:not(.light) .fluumi-card {
   background-color: #28513f;
   color: #fffbf2;
 }
@@ -183,6 +195,15 @@ html.light .bg-\[\#1A1A1D\],
 html.light .bg-\[\#121214\] {
   background-color: #fffbf2;
   border: 2px solid #16130f;
+}
+html.light .bg-\[\#1A1A1D\].rounded-3xl,
+html.light .bg-\[\#121214\].rounded-3xl {
+  box-shadow: 0 14px 34px rgb(22 19 15 / 0.14);
+}
+html.light input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+html.light textarea,
+html.light select {
+  background-color: #ffffff;
 }
 html.light .text-white {
   color: #16130f;
@@ -247,9 +268,10 @@ html.light .placeholder\:text-zinc-500::placeholder {
   color: #8a8378;
 }
 
-/* Pink primary (was orange) */
+/* Pink primary (was orange) — pill shaped like the reference CTAs */
 html.light .bg-\[\#FF8A00\] {
   background-color: #ff8fc7;
+  border-radius: 999px;
 }
 html.light .hover\:bg-\[\#e67c00\]:hover {
   background-color: #f273ac;
@@ -270,12 +292,40 @@ html.light .border-\[\#FF8A00\] {
   border-color: #16130f;
 }
 html.light .border-\[\#FF8A00\]\/40,
+html.light .border-\[\#FF8A00\]\/45,
 html.light .border-\[\#FF8A00\]\/50,
 html.light .border-\[\#FF8A00\]\/60 {
   border-color: rgb(214 51 127 / 0.45);
 }
 html.light .accent-\[\#FF8A00\] {
   accent-color: #e7549c;
+}
+html.light .bg-\[\#FF8A00\]\/20 {
+  background-color: rgb(255 143 199 / 0.32);
+}
+html.light .hover\:bg-\[\#FF8A00\]\/25:hover {
+  background-color: rgb(255 143 199 / 0.35);
+}
+html.light .focus\:border-\[\#FF8A00\]:focus {
+  border-color: #16130f;
+}
+html.light .hover\:border-\[\#FF8A00\]:hover {
+  border-color: #16130f;
+}
+html.light .hover\:border-\[\#FF8A00\]\/60:hover {
+  border-color: rgb(214 51 127 / 0.6);
+}
+html.light .hover\:text-\[\#FF8A00\]:hover {
+  color: #d6337f;
+}
+html.light .hover\:text-\[\#FFC043\]:hover {
+  color: #66762e;
+}
+html.light .ring-\[\#FF8A00\]\/50 {
+  --tw-ring-color: rgb(214 51 127 / 0.55);
+}
+html.light .border-\[\#FFC043\]\/50 {
+  border-color: rgb(102 118 46 / 0.5);
 }
 
 /* Olive accents (were amber/gold) */
@@ -317,6 +367,10 @@ html:not(.light) .bg-\[\#1A1A1D\],
 html:not(.light) .bg-\[\#121214\] {
   background-color: #28513f;
   border: 2px solid #16130f;
+}
+html:not(.light) .bg-\[\#1A1A1D\].rounded-3xl,
+html:not(.light) .bg-\[\#121214\].rounded-3xl {
+  box-shadow: 0 14px 34px rgb(0 0 0 / 0.35);
 }
 html:not(.light) .text-white {
   color: #fffbf2;
@@ -361,6 +415,7 @@ html:not(.light) .divide-white\/5 > * {
 
 html:not(.light) .bg-\[\#FF8A00\] {
   background-color: #ff8fc7;
+  border-radius: 999px;
 }
 html:not(.light) .hover\:bg-\[\#e67c00\]:hover {
   background-color: #f273ac;
@@ -381,12 +436,40 @@ html:not(.light) .border-\[\#FF8A00\] {
   border-color: #ff8fc7;
 }
 html:not(.light) .border-\[\#FF8A00\]\/40,
+html:not(.light) .border-\[\#FF8A00\]\/45,
 html:not(.light) .border-\[\#FF8A00\]\/50,
 html:not(.light) .border-\[\#FF8A00\]\/60 {
   border-color: rgb(255 143 199 / 0.45);
 }
 html:not(.light) .accent-\[\#FF8A00\] {
   accent-color: #ff8fc7;
+}
+html:not(.light) .bg-\[\#FF8A00\]\/20 {
+  background-color: rgb(255 143 199 / 0.26);
+}
+html:not(.light) .hover\:bg-\[\#FF8A00\]\/25:hover {
+  background-color: rgb(255 143 199 / 0.3);
+}
+html:not(.light) .focus\:border-\[\#FF8A00\]:focus {
+  border-color: #ff8fc7;
+}
+html:not(.light) .hover\:border-\[\#FF8A00\]:hover {
+  border-color: #ff8fc7;
+}
+html:not(.light) .hover\:border-\[\#FF8A00\]\/60:hover {
+  border-color: rgb(255 143 199 / 0.6);
+}
+html:not(.light) .hover\:text-\[\#FF8A00\]:hover {
+  color: #ff9ecb;
+}
+html:not(.light) .hover\:text-\[\#FFC043\]:hover {
+  color: #ffc98a;
+}
+html:not(.light) .ring-\[\#FF8A00\]\/50 {
+  --tw-ring-color: rgb(255 143 199 / 0.55);
+}
+html:not(.light) .border-\[\#FFC043\]\/50 {
+  border-color: rgb(255 201 138 / 0.45);
 }
 
 html:not(.light) .text-\[\#FFC043\] {

@@ -1,6 +1,6 @@
-export type DoupiVariant = 'pink' | 'olive' | 'blue' | 'forest' | 'cream';
+export type FluumiVariant = 'pink' | 'olive' | 'blue' | 'forest' | 'cream';
 
-const VARIANT_COLORS: Record<DoupiVariant, string> = {
+const VARIANT_COLORS: Record<FluumiVariant, string> = {
   pink: '#FF8FC7',
   olive: '#8A9A4B',
   blue: '#93A9BC',
@@ -8,18 +8,18 @@ const VARIANT_COLORS: Record<DoupiVariant, string> = {
   cream: '#FFF6E3',
 };
 
-interface DoupiBlobProps {
-  variant?: DoupiVariant;
+interface FluumiBlobProps {
+  variant?: FluumiVariant;
   mood?: 'open' | 'happy' | 'calm';
   className?: string;
 }
 
-/** Flat blob character in the Doupi style: a soft dome with two curious eyes. */
-export function DoupiBlob({ variant = 'pink', mood = 'open', className = '' }: DoupiBlobProps) {
+/** Flat blob character in the Fluumi style: a soft dome with two curious eyes. */
+export function FluumiBlob({ variant = 'pink', mood = 'open', className = '' }: FluumiBlobProps) {
   const fill = VARIANT_COLORS[variant];
   const stroke = variant === 'cream' ? '#16130F' : 'none';
   return (
-    <svg viewBox="0 0 200 170" className={className} role="img" aria-label="Doupi" focusable="false">
+    <svg viewBox="0 0 200 170" className={className} role="img" aria-label="Fluumi" focusable="false">
       <path
         d="M14 166 C14 78 52 22 100 22 C148 22 186 78 186 166 Z"
         fill={fill}
@@ -52,30 +52,34 @@ export function DoupiBlob({ variant = 'pink', mood = 'open', className = '' }: D
   );
 }
 
-export function DoupiWordmark({ className = '' }: { className?: string }) {
+export function FluumiWordmark({ className = '' }: { className?: string }) {
   return (
     <span className={`font-black lowercase tracking-[-0.045em] ${className}`}>
-      doupi<span className="text-[#FF8FC7]">.</span>
+      fluumi
+      <span
+        aria-hidden="true"
+        className="mb-[0.02em] ml-[0.04em] inline-block h-[0.17em] w-[0.17em] rounded-full bg-[#FF8FC7]"
+      />
     </span>
   );
 }
 
-function variantForAvatarId(avatarId?: string): DoupiVariant {
+function variantForAvatarId(avatarId?: string): FluumiVariant {
   switch (avatarId) {
-    case 'doupi_olive':
+    case 'fluumi_olive':
     case 'cuiudo_hero':
       return 'olive';
-    case 'doupi_blue':
+    case 'fluumi_blue':
     case 'cuiudo_point':
       return 'blue';
-    case 'doupi_forest':
+    case 'fluumi_forest':
     case 'cuiudo_crown':
       return 'forest';
-    case 'doupi_cream':
+    case 'fluumi_cream':
     case 'cuiudo_headset':
       return 'cream';
     default:
-      // 'doupi_pink', legacy 'cuiudo_bust' and anything unknown.
+      // 'fluumi_pink', legacy 'cuiudo_bust' and anything unknown.
       return 'pink';
   }
 }
@@ -87,7 +91,7 @@ interface UserAvatarProps {
   blobClassName?: string;
 }
 
-/** Renders the Google photo when chosen, otherwise the matching Doupi blob. */
+/** Renders the Google photo when chosen, otherwise the matching Fluumi blob. */
 export function UserAvatar({ avatarId, photoURL, className = '', blobClassName = '' }: UserAvatarProps) {
   if (avatarId === 'google' && photoURL) {
     return (
@@ -104,7 +108,7 @@ export function UserAvatar({ avatarId, photoURL, className = '', blobClassName =
       className={`inline-flex items-end justify-center overflow-hidden bg-[#FFF6E3] ${className}`}
       aria-hidden="true"
     >
-      <DoupiBlob variant={variantForAvatarId(avatarId)} className={`h-full w-full ${blobClassName}`} />
+      <FluumiBlob variant={variantForAvatarId(avatarId)} className={`h-full w-full ${blobClassName}`} />
     </span>
   );
 }

@@ -2,7 +2,7 @@
   "entities": {
     "UserProfile": {
       "title": "UserProfile",
-      "description": "Perfil privado do aluno, preferências de aprendizado, XP, ritmo e evolução no Doupi.",
+      "description": "Perfil privado do aluno, preferências de aprendizado, XP, ritmo e evolução no Fluumi.",
       "type": "object",
       "properties": {
         "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
@@ -26,8 +26,8 @@
         "totalXp": { "type": "integer" },
         "weeklyXp": { "type": "integer" },
         "weekKey": { "type": "string", "maxLength": 16 },
-        "doupiLevel": { "type": "integer" },
-        "doupiTitle": { "type": "string", "maxLength": 60 },
+        "fluumiLevel": { "type": "integer" },
+        "fluumiTitle": { "type": "string", "maxLength": 60 },
         "currentStreak": { "type": "integer" },
         "longestStreak": { "type": "integer" },
         "lastQualifyingDate": { "type": "string", "maxLength": 16 },
@@ -241,8 +241,8 @@
         "nickname": { "type": "string", "minLength": 1, "maxLength": 60 },
         "avatarId": { "type": "string", "maxLength": 40 },
         "photoURL": { "type": "string", "maxLength": 500 },
-        "doupiLevel": { "type": "integer" },
-        "doupiTitle": { "type": "string", "maxLength": 60 },
+        "fluumiLevel": { "type": "integer" },
+        "fluumiTitle": { "type": "string", "maxLength": 60 },
         "totalXp": { "type": "integer" },
         "weeklyXp": { "type": "integer" },
         "weekKey": { "type": "string", "maxLength": 16 },
@@ -256,7 +256,7 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": [
-        "uid", "nickname", "avatarId", "doupiLevel", "doupiTitle",
+        "uid", "nickname", "avatarId", "fluumiLevel", "fluumiTitle",
         "totalXp", "weeklyXp", "weekKey", "currentStreak", "longestStreak",
         "totalReadingsCompleted", "totalCardsReviewed", "totalConversations",
         "overtakeCount", "isPublic", "updatedAt"
@@ -301,8 +301,8 @@
         "nickname": { "type": "string", "minLength": 1, "maxLength": 60 },
         "avatarId": { "type": "string", "maxLength": 40 },
         "photoURL": { "type": "string", "maxLength": 500 },
-        "doupiLevel": { "type": "integer" },
-        "doupiTitle": { "type": "string", "maxLength": 60 },
+        "fluumiLevel": { "type": "integer" },
+        "fluumiTitle": { "type": "string", "maxLength": 60 },
         "totalXp": { "type": "integer" },
         "weeklyXp": { "type": "integer" },
         "weekKey": { "type": "string", "maxLength": 16 },
@@ -315,7 +315,7 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": [
-        "uid", "groupId", "nickname", "avatarId", "doupiLevel", "doupiTitle",
+        "uid", "groupId", "nickname", "avatarId", "fluumiLevel", "fluumiTitle",
         "totalXp", "weeklyXp", "weekKey", "currentStreak", "totalReadingsCompleted",
         "totalCardsReviewed", "totalConversations", "role", "joinedAt", "updatedAt"
       ]

@@ -181,7 +181,7 @@ export async function summarizeConversation(body: Body) {
     const transcriptText = Array.isArray(transcript)
       ? transcript
           .map((t: { role?: string; text?: string }) =>
-            `${t.role === "user" ? "Student" : "Doupi"}: ${String(t.text || "")}`
+            `${t.role === "user" ? "Student" : "Fluumi"}: ${String(t.text || "")}`
           )
           .join("\n")
           .slice(0, 12000)
@@ -194,7 +194,7 @@ export async function summarizeConversation(body: Body) {
         corrections: [],
         improvements: ["Nossa conversa foi curtinha dessa vez — sem problema nenhum."],
         nextSuggestions: [
-          "Quando quiser, converse com o Doupi por uns 3 minutinhos (5+ falas) para valer XP e manter seu ritmo.",
+          "Quando quiser, converse com o Fluumi por uns 3 minutinhos (5+ falas) para valer XP e manter seu ritmo.",
         ],
         summaryText:
           "Nossa conversa foi curtinha dessa vez, e está tudo bem! Quando você quiser, a gente bate um papo mais longo, sem pressa nenhuma.",
@@ -203,7 +203,7 @@ export async function summarizeConversation(body: Body) {
       };
     }
 
-    const prompt = `Analyze this English voice conversation between a Brazilian learner (declared level: ${userLevel}) and Doupi (their warm, friendly little blob companion who teaches English gently and playfully).
+    const prompt = `Analyze this English voice conversation between a Brazilian learner (declared level: ${userLevel}) and Fluumi (their warm, friendly little blob companion who teaches English gently and playfully).
 Mode: ${mode === "lesson" ? `Based on reading "${lessonTitle}"` : "Free conversation"}
 Duration: ${safeDuration} seconds
 User turns: ${userTurns}
@@ -212,16 +212,16 @@ Target vocabulary from deck/lesson: ${Array.isArray(targetVocab) ? targetVocab.s
 Transcript:
 ${transcriptText}
 
-Produce a helpful summary in Brazilian Portuguese keeping Doupi's voice (warm, kind, gently playful and encouraging, never demeaning or pressuring):
+Produce a helpful summary in Brazilian Portuguese keeping Fluumi's voice (warm, kind, gently playful and encouraging, never demeaning or pressuring):
 - "topics": 1 to 4 short topics discussed (in Portuguese).
 - "practicedVocabulary": up to 10 English words/expressions the student actively used or practiced.
 - "corrections": up to 5 most important, high-impact language corrections from the student's speech (each with "original" in English, "corrected" in natural English, and "explanationPt" concisely in Brazilian Portuguese).
 - "improvements": 2 to 3 constructive points to improve (in Portuguese, kind companion tone).
 - "nextSuggestions": 2 to 3 concrete suggestions for the next conversation (in Portuguese).
-- "summaryText": a concise 2-3 sentence note from Doupi in Portuguese capturing what was discussed and celebrating the effort — warm and gentle, especially if the call was super short.`;
+- "summaryText": a concise 2-3 sentence note from Fluumi in Portuguese capturing what was discussed and celebrating the effort — warm and gentle, especially if the call was super short.`;
 
     const parsed = (await chatJson({
-      system: "You are Doupi, a warm and friendly companion summarizing a voice English conversation for a Brazilian learner.",
+      system: "You are Fluumi, a warm and friendly companion summarizing a voice English conversation for a Brazilian learner.",
       user: prompt,
       schemaName: "conversation_summary",
       schema: {
@@ -284,21 +284,21 @@ export async function recommend(body: Body) {
     } = body ?? {};
 
     const effectiveLevel = level === "unknown" ? estimatedLevel || "B1" : level;
-    const prompt = `You are Doupi, a warm, friendly little blob companion who helps a Brazilian learner practice English gently. Suggest the single best next little activity for your friend right now.
+    const prompt = `You are Fluumi, a warm, friendly little blob companion who helps a Brazilian learner practice English gently. Suggest the single best next little activity for your friend right now.
 - Level: ${effectiveLevel}
 - Interests: ${Array.isArray(interests) ? interests.join(", ") : "geral"}
 - Pending FSRS cards due: ${dueCardsCount}
 - Last lesson: ${lastLesson ? `"${(lastLesson as { title?: string }).title}" (readingDone=${(lastLesson as { readingCompleted?: boolean }).readingCompleted}, vocabDone=${(lastLesson as { vocabPracticed?: boolean }).vocabPracticed}, voiceDone=${(lastLesson as { conversationCompleted?: boolean }).conversationCompleted})` : "None yet"}
 - Recent conversation notes: ${Array.isArray(recentSummaries) ? recentSummaries.slice(0, 2).join(" | ") : "None"}
 
-Respond in Brazilian Portuguese with Doupi's warm, gentle and encouraging tone (never pressuring):
+Respond in Brazilian Portuguese with Fluumi's warm, gentle and encouraging tone (never pressuring):
 - "actionType": "reading" | "vocab" | "conversation"
 - "headline": short kind action headline (max 8 words, e.g. "Que tal uma historinha curtinha?")
 - "reason": 1 reassuring sentence explaining why this is a lovely next step right now
 - "suggestedTopic": a fresh, specific English topic idea if they pick reading or free conversation.`;
 
     return await chatJson({
-      system: "You are Doupi, a warm and friendly English companion for Brazilian learners.",
+      system: "You are Fluumi, a warm and friendly English companion for Brazilian learners.",
       user: prompt,
       schemaName: "training_recommendation",
       schema: {

@@ -1,6 +1,6 @@
 import { Award, Bell, CheckCheck, Flame, TrendingUp, Trophy, X, Zap } from 'lucide-react';
 import { STREAK_MILESTONES } from '../lib/gamification';
-import { DoupiBlob } from './DoupiBlob';
+import { FluumiBlob } from './FluumiBlob';
 import type { AppNotification, XpRewardToast } from '../types';
 
 interface XpToastBannerProps {
@@ -85,7 +85,7 @@ export function CelebrationModal({
               Olha você crescendo!
             </h2>
             <div className="relative mx-auto w-36 h-36 rounded-[28px] overflow-hidden border-2 border-[#16130F] bg-[#FF8FC7] shadow-lg flex items-end justify-center">
-              <DoupiBlob variant="pink" mood="happy" className="w-32 translate-y-2" />
+              <FluumiBlob variant="pink" mood="happy" className="w-32 translate-y-2" />
             </div>
             <div className="space-y-1.5">
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#DAAF37]/15 border border-[#DAAF37]/40 text-[#DAAF37] text-xs font-semibold uppercase tracking-wider">
@@ -105,7 +105,7 @@ export function CelebrationModal({
               Você passou à frente!
             </h2>
             <div className="relative mx-auto w-32 h-32 rounded-[28px] overflow-hidden border-2 border-[#16130F] bg-[#8A9A4B] flex items-end justify-center">
-              <DoupiBlob variant="olive" mood="happy" className="w-28 translate-y-2" />
+              <FluumiBlob variant="olive" mood="happy" className="w-28 translate-y-2" />
             </div>
             <div className="space-y-1.5">
               <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#FFC043]">
@@ -118,7 +118,7 @@ export function CelebrationModal({
                 ranking da comunidade!
               </p>
               <p className="text-xs text-zinc-400 italic">
-                Um passinho de cada vez — o Doupi está orgulhoso de você.
+                Um passinho de cada vez — o Fluumi está orgulhoso de você.
               </p>
             </div>
           </>
@@ -135,7 +135,7 @@ export function CelebrationModal({
                 {toast.streakUpdatedTo} DIAS SEGUIDOS
               </div>
               <p className="text-sm text-zinc-300">
-                Mais um marco no seu ritmo, do seu jeitinho. O Doupi comemora com você!
+                Mais um marco no seu ritmo, do seu jeitinho. O Fluumi comemora com você!
               </p>
             </div>
           </>
@@ -264,7 +264,7 @@ export function NotificationsDrawer({
           {notifications.length === 0 ? (
             <div className="py-16 text-center space-y-3">
               <span className="w-16 h-16 rounded-[20px] bg-[#FF8FC7] border-2 border-[#16130F] inline-flex items-end justify-center overflow-hidden mx-auto">
-                <DoupiBlob variant="pink" mood="calm" className="w-14 h-14 translate-y-1" />
+                <FluumiBlob variant="pink" mood="calm" className="w-14 h-14 translate-y-1" />
               </span>
               <p className="text-sm font-semibold text-white">Tudo calmo por aqui</p>
               <p className="text-xs text-zinc-400 max-w-xs mx-auto">

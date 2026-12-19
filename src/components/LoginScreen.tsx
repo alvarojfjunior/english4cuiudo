@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BookOpen, Flame, Heart, Layers, Mic, Trophy, Users } from 'lucide-react';
 import { getGoogleSignInErrorMessage, signInWithGoogle } from '../lib/firebase';
-import { DoupiBlob, DoupiWordmark } from './DoupiBlob';
+import { FluumiBlob, FluumiWordmark } from './FluumiBlob';
 
 interface LoginScreenProps {
   isDark?: boolean;
@@ -11,8 +11,8 @@ interface LoginScreenProps {
 
 const HIGHLIGHTS = [
   { icon: BookOpen, text: 'Historinhas curtinhas, feitas para o seu nível e os seus interesses' },
-  { icon: Layers, text: 'Palavrinhas guardadas — o Doupi te ajuda a lembrá-las na hora certa' },
-  { icon: Mic, text: 'Conversas ao vivo com o Doupi, sem pressa e sem vergonha de errar' },
+  { icon: Layers, text: 'Palavrinhas guardadas — o Fluumi te ajuda a lembrá-las na hora certa' },
+  { icon: Mic, text: 'Conversas ao vivo com o Fluumi, sem pressa e sem vergonha de errar' },
   { icon: Flame, text: 'Um pouquinho por dia: seu ritmo vira hábito, dia após dia' },
   { icon: Users, text: 'Grupinhos para aprender junto de quem você gosta' },
   { icon: Trophy, text: 'Medalhas gentis para celebrar cada passinho seu' },
@@ -43,10 +43,10 @@ export function LoginScreen({ initialError }: LoginScreenProps) {
     <div className="min-h-screen bg-[#0B0B0B] text-white flex flex-col">
       <header className="w-full max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <span className="w-10 h-10 rounded-2xl bg-[#FF8FC7] border-2 border-[#16130F] inline-flex items-end justify-center overflow-hidden shrink-0">
-            <DoupiBlob variant="pink" className="w-8 h-8 translate-y-1" />
+          <span className="w-10 h-10 rounded-2xl bg-[#FF8FC7] border-2 border-[#16130F] inline-flex items-center justify-center shrink-0">
+            <FluumiBlob variant="pink" className="h-[72%] w-[72%]" />
           </span>
-          <DoupiWordmark className="text-3xl text-white" />
+          <FluumiWordmark className="text-3xl text-white" />
         </div>
         <span className="text-xs font-bold text-black border-2 border-[#16130F] bg-[#FFFBF2] rounded-full px-4 py-2 hidden sm:inline-flex items-center gap-1.5">
           <Heart className="w-3.5 h-3.5 text-[#D6337F] fill-[#D6337F]" />
@@ -63,11 +63,11 @@ export function LoginScreen({ initialError }: LoginScreenProps) {
             </div>
 
             <h1 className="font-display font-black text-5xl sm:text-6xl lg:text-7xl leading-[0.95] text-white">
-              Inglês sem pressa, conversando com o Doupi.
+              Inglês sem pressa, conversando com o Fluumi.
             </h1>
 
             <p className="text-base sm:text-lg text-zinc-300 max-w-xl leading-relaxed">
-              Eu sou o <span className="text-white font-bold">Doupi</span> — um blob pequeno com um
+              Eu sou o <span className="text-white font-bold">Fluumi</span> — um blob pequeno com um
               grande plano: te acompanhar com historinhas curtinhas, palavrinhas guardadas com
               carinho e conversas ao vivo,{' '}
               <span className="text-white font-semibold">sempre no seu ritmo</span>.
@@ -96,7 +96,7 @@ export function LoginScreen({ initialError }: LoginScreenProps) {
               )}
 
               <p className="text-sm font-medium text-zinc-400 italic">
-                “Um passinho de cada vez.” — Doupi
+                “Um passinho de cada vez.” — Fluumi
               </p>
             </div>
 
@@ -115,13 +115,15 @@ export function LoginScreen({ initialError }: LoginScreenProps) {
             </div>
           </div>
 
-          {/* Right visual: Doupi and friends, “here when you need us” */}
+          {/* Right visual: Fluumi and friends, “here when you need us” */}
           <div className="lg:col-span-6">
-            <div className="doupi-card-forest relative overflow-hidden p-6 sm:p-8">
-              <div className="flex items-end justify-center pt-6 sm:pt-10 pb-2">
-                <DoupiBlob variant="olive" className="w-36 sm:w-48 shrink-0" />
-                <DoupiBlob variant="blue" className="w-28 sm:w-36 -ml-8 sm:-ml-10 shrink-0" />
-                <DoupiBlob
+            <div className="fluumi-card-forest relative overflow-hidden p-6 sm:p-8">
+              <span aria-hidden="true" className="absolute right-6 top-6 h-3 w-3 rounded-full border-2 border-[#16130F] bg-[#FF8FC7]" />
+              <span aria-hidden="true" className="absolute left-6 top-10 h-2.5 w-2.5 rounded-full border-2 border-[#16130F] bg-[#8A9A4B]" />
+              <div className="flex items-end justify-center pb-2 pt-4 sm:pt-6">
+                <FluumiBlob variant="olive" className="w-36 sm:w-48 shrink-0" />
+                <FluumiBlob variant="blue" className="w-28 sm:w-36 -ml-8 sm:-ml-10 shrink-0" />
+                <FluumiBlob
                   variant="pink"
                   mood="happy"
                   className="w-20 sm:w-24 -ml-10 sm:-ml-14 mb-0 shrink-0 relative z-10"

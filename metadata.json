@@ -1,6 +1,6 @@
 {
-  "name": "Doupi",
-  "description": "O Doupi te acompanha no inglês: historinhas curtinhas, palavras guardadas com repetição espaçada e conversas ao vivo — sempre no seu ritmo.",
+  "name": "Fluumi",
+  "description": "O Fluumi te acompanha no inglês: historinhas curtinhas, palavras guardadas com repetição espaçada e conversas ao vivo — sempre no seu ritmo.",
   "requestFramePermissions": ["microphone"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_AI_API"]
 }

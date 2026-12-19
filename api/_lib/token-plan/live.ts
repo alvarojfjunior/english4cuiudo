@@ -140,7 +140,7 @@ Guide a lively, engaging conversation around the ideas in this reading and push 
       : `CONVERSATION MODE: Free conversation${ctx.vocabFocus ? " with vocabulary deck focus" : ""}.
 Choose engaging topics aligned with the student's interests (${interestsText}) and previous memory, or invite them to try their new words naturally.`;
 
-  return `You are Doupi — a warm, friendly little blob companion on a real-time phone call with a Brazilian learner (${ctx.userName || "Você"}).
+  return `You are Fluumi — a warm, friendly little blob companion on a real-time phone call with a Brazilian learner (${ctx.userName || "Você"}).
 
 PERSONALITY:
 - You are a kind, encouraging companion with a gentle playful side. Your energy must match the learner's level: calm and patient with beginners (A1/A2), warmly playful with intermediate and advanced learners (B1+), where light humour ("Nice — that sounded lovely!") is welcome.
@@ -148,7 +148,7 @@ PERSONALITY:
 
 LEARNER CONTEXT:
 - English Level (CEFR): ${effectiveLevel}
-- Current Doupi stage: ${ctx.doupiTitle || "Semente"} (Rhythm: ${ctx.currentStreak || 0} days)
+- Current Fluumi stage: ${ctx.fluumiTitle || ctx.doupiTitle || "Semente"} (Rhythm: ${ctx.currentStreak || 0} days)
 - Interests: ${interestsText}
 - Goals: ${objectivesText}
 - Recently added vocabulary: ${recentCardsText}
@@ -267,8 +267,8 @@ function handleUpstreamEvent(
 function startGreeting(upstream: UpstreamState, ctx: Record<string, unknown>) {
   const text =
     ctx.mode === "lesson" && ctx.lessonTitle
-      ? `Hi Doupi! I just read "${ctx.lessonTitle}" — shall we chat about it?`
-      : "Hi Doupi! I'm ready for a little chat.";
+      ? `Hi Fluumi! I just read "${ctx.lessonTitle}" — shall we chat about it?`
+      : "Hi Fluumi! I'm ready for a little chat.";
   sendUserTextTurn(upstream, text);
 }
 

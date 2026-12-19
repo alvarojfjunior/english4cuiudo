@@ -59,7 +59,7 @@ import {
   getPlayerNickname,
   getUserTimezone,
 } from './lib/gamification';
-import { DoupiBlob, DoupiWordmark, UserAvatar } from './components/DoupiBlob';
+import { FluumiBlob, FluumiWordmark, UserAvatar } from './components/FluumiBlob';
 import {
   acceptGroupDuel,
   createCompetitionGroup,
@@ -197,7 +197,7 @@ function AppContent() {
           uid: user.uid,
           displayName: user.displayName || 'Você',
           nickname: (user.displayName || 'Você').split(' ')[0].slice(0, 60),
-          avatarId: 'doupi_pink',
+          avatarId: 'fluumi_pink',
           email: user.email || '',
           photoURL: user.photoURL || undefined,
           level: 'B1',
@@ -213,8 +213,8 @@ function AppContent() {
           totalXp: 0,
           weeklyXp: 0,
           weekKey: getIsoWeekKey(new Date(), tz),
-          doupiLevel: 1,
-          doupiTitle: 'Semente',
+          fluumiLevel: 1,
+          fluumiTitle: 'Semente',
           currentStreak: 0,
           longestStreak: 0,
           timezone: tz,
@@ -642,7 +642,7 @@ function AppContent() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `doupi-dados-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `fluumi-dados-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -658,11 +658,11 @@ function AppContent() {
       <div className="min-h-screen flex items-center justify-center bg-[#0B0B0B] text-zinc-300">
         <div className="flex flex-col items-center gap-3">
           <span className="w-20 h-20 rounded-[24px] bg-[#FF8FC7] border-2 border-[#16130F] inline-flex items-end justify-center overflow-hidden">
-            <DoupiBlob variant="pink" className="w-16 h-16 translate-y-1.5" />
+            <FluumiBlob variant="pink" className="w-16 h-16 translate-y-1.5" />
           </span>
           <div className="flex items-center gap-2 text-sm font-medium">
             <Loader2 className="w-4 h-4 animate-spin text-[#FF8A00]" />
-            <span>Preparando o seu cantinho com o Doupi…</span>
+            <span>Preparando o seu cantinho com o Fluumi…</span>
           </div>
         </div>
       </div>
@@ -711,14 +711,14 @@ function AppContent() {
             }}
             className="flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <span className="w-8 h-8 rounded-xl bg-[#FF8FC7] border-2 border-[#16130F] inline-flex items-end justify-center overflow-hidden shrink-0">
-              <DoupiBlob variant="pink" className="w-6 h-6 translate-y-0.5" />
+            <span className="w-8 h-8 rounded-xl bg-[#FF8FC7] border-2 border-[#16130F] inline-flex items-center justify-center shrink-0">
+              <FluumiBlob variant="pink" className="h-[72%] w-[72%]" />
             </span>
-            <DoupiWordmark className="text-2xl text-white" />
+            <FluumiWordmark className="text-[22px] text-white sm:text-2xl" />
           </button>
 
           {/* Desktop nav links */}
-          <nav className="hidden md:flex items-center gap-6 text-sm font-semibold">
+          <nav className="hidden md:flex items-center gap-1.5 text-sm font-semibold">
             {desktopNavItems.map((item) => {
               const active = tab === item.id;
               return (
@@ -732,8 +732,10 @@ function AppContent() {
                       setVoiceAutoStartMode(null);
                     }
                   }}
-                  className={`py-1 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                    active ? 'text-[#FF8A00]' : 'text-zinc-400 hover:text-white'
+                  className={`whitespace-nowrap shrink-0 rounded-full px-3 py-1.5 transition-colors cursor-pointer ${
+                    active
+                      ? 'border border-[#FF8A00]/40 bg-[#FF8A00]/12 font-bold text-[#FF8A00]'
+                      : 'text-zinc-400 hover:text-white'
                   }`}
                 >
                   {item.label}
@@ -754,7 +756,7 @@ function AppContent() {
               }}
               aria-label={profile.theme === 'light' ? 'Usar tema escuro' : 'Usar tema claro'}
               title={profile.theme === 'light' ? 'Tema escuro' : 'Tema claro'}
-              className="min-h-[38px] min-w-[38px] inline-flex items-center justify-center rounded-xl text-zinc-300 hover:text-white hover:bg-white/5 cursor-pointer"
+              className="hidden min-h-[38px] min-w-[38px] items-center justify-center rounded-xl text-zinc-300 hover:text-white hover:bg-white/5 cursor-pointer sm:inline-flex"
             >
               {profile.theme === 'light' ? (
                 <Moon className="w-[18px] h-[18px]" />
@@ -815,7 +817,7 @@ function AppContent() {
               className="min-h-[38px] px-3 sm:px-4 py-1.5 rounded-full bg-[#FF8A00] hover:bg-[#e67c00] border-2 border-[#16130F] text-black text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
             >
               <Mic className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Falar com o Doupi</span>
+              <span className="hidden sm:inline">Falar com o Fluumi</span>
               <span className="sm:hidden">Falar</span>
             </button>
           </div>
@@ -973,8 +975,14 @@ function AppContent() {
                 active ? 'text-[#FF8A00]' : 'text-zinc-500 hover:text-zinc-300'
               }`}
             >
-              <Icon className="w-5 h-5" />
-              <span className="text-[11px] font-semibold tracking-tight">
+              <span
+                className={`inline-flex h-7 w-11 items-center justify-center rounded-full transition-colors ${
+                  active ? 'border-2 border-[#16130F] bg-[#FF8FC7] text-black' : ''
+                }`}
+              >
+                <Icon className="w-5 h-5" />
+              </span>
+              <span className={`text-[11px] tracking-tight ${active ? 'font-bold' : 'font-semibold'}`}>
                 {item.label}
               </span>
             </button>

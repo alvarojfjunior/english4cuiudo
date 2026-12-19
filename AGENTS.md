@@ -1,7 +1,7 @@
-# AGENTS.md — Doupi (infra ainda em english4cuiudo)
+# AGENTS.md — Fluumi (infra ainda em english4cuiudo)
 
-App de inglês **Doupi** (rebrand completo: sem marca/tema do nome antigo; mascote blob,
-paleta creme/taupe/rosa/oliva em `src/index.css` + `src/components/DoupiBlob.tsx`).
+App de inglês **Fluumi** (rebrand completo: sem marca/tema do nome antigo; mascote blob,
+paleta creme/taupe/rosa/oliva em `src/index.css` + `src/components/FluumiBlob.tsx`).
 Mecânica de prática inalterada (historinhas, palavras FSRS, voz ao vivo,
 XP/ritmo, comunidade/grupos). Os identificadores de infra abaixo (domínio, projeto Firebase,
 paths na VPS) continuam os mesmos até uma migração de domínio/projeto ser feita.

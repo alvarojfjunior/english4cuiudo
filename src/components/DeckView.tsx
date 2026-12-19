@@ -26,8 +26,8 @@ import {
   scheduleVocabCard,
   type FsrsRatingKey,
 } from '../lib/fsrs';
-import { DOUPI_QUOTES, XP_CONFIG } from '../lib/gamification';
-import { DoupiBlob } from './DoupiBlob';
+import { FLUUMI_QUOTES, XP_CONFIG } from '../lib/gamification';
+import { FluumiBlob } from './FluumiBlob';
 import type { TutorVoice, VocabCard } from '../types';
 
 interface DeckViewProps {
@@ -269,7 +269,7 @@ export function DeckView({
             Suas palavras guardadas
           </h1>
           <p className="text-sm text-zinc-400">
-            O Doupi te lembra de cada palavrinha na hora certa, com repetição espaçada · XP de revisão hoje:{' '}
+            O Fluumi te lembra de cada palavrinha na hora certa, com repetição espaçada · XP de revisão hoje:{' '}
             <span className="text-[#FFC043] font-bold tabular-nums">
               {cardXpToday}/{XP_CONFIG.CARD_DAILY_XP_CAP} XP hoje
             </span>
@@ -366,14 +366,14 @@ export function DeckView({
           ) : mode === 'spaced' && !currentSpacedCard ? (
             <div className="bg-[#1A1A1D] border border-[#DAAF37]/40 rounded-3xl p-8 text-center space-y-4">
               <span className="w-20 h-20 rounded-[24px] bg-[#FF8FC7] border-2 border-[#16130F] inline-flex items-end justify-center overflow-hidden mx-auto">
-                <DoupiBlob variant="pink" mood="happy" className="w-16 h-16 translate-y-1.5" />
+                <FluumiBlob variant="pink" mood="happy" className="w-16 h-16 translate-y-1.5" />
               </span>
               <div className="space-y-1">
                 <h2 className="font-display text-3xl tracking-wide text-white">
                   Tudo revisitado!
                 </h2>
                 <p className="text-sm text-zinc-300 max-w-md mx-auto">
-                  "{DOUPI_QUOTES.deckDone[0]}"
+                  "{FLUUMI_QUOTES.deckDone[0]}"
                 </p>
               </div>
               <button
@@ -530,7 +530,7 @@ export function DeckView({
                                 key: 'again',
                                 label: 'Errei',
                                 style:
-                                  'border-red-500/40 bg-red-500/15 text-red-300 hover:bg-red-500/25',
+                                  'border-red-500/40 bg-red-500/10 text-red-600 dark:text-red-300 hover:bg-red-500/20',
                               },
                               {
                                 key: 'hard',
@@ -548,7 +548,7 @@ export function DeckView({
                                 key: 'easy',
                                 label: 'Fácil',
                                 style:
-                                  'border-emerald-500/40 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25',
+                                  'border-emerald-600/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20',
                               },
                             ] as const
                           ).map((btn) => (

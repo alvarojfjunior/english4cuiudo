@@ -29,13 +29,13 @@ import {
   AVATAR_OPTIONS,
   computeEffectiveWeeklyXp,
   DEFAULT_NOTIFICATION_PREFS,
-  DOUPI_LEVELS,
+  FLUUMI_LEVELS,
   getIsoWeekKey,
   getLevelInfoForXp,
   getPlayerNickname,
   getUserTimezone,
 } from '../lib/gamification';
-import { DoupiBlob, UserAvatar } from './DoupiBlob';
+import { FluumiBlob, UserAvatar } from './FluumiBlob';
 import { DEFAULT_TUTOR_VOICE } from '../lib/tutorVoice';
 import {
   LEVEL_LABELS,
@@ -84,7 +84,7 @@ export function ProfileView({
   onDeleteAccountData,
 }: ProfileViewProps) {
   const [nickname, setNickname] = useState(getPlayerNickname(profile));
-  const [avatarId, setAvatarId] = useState(profile.avatarId || 'doupi_pink');
+  const [avatarId, setAvatarId] = useState(profile.avatarId || 'fluumi_pink');
   const [displayName, setDisplayName] = useState(profile.displayName);
   const [level, setLevel] = useState<UserLevelChoice>(profile.level);
   const [interests, setInterests] = useState<string[]>(profile.interests);
@@ -188,7 +188,7 @@ export function ProfileView({
             <div>
               <div className="text-xs font-bold uppercase tracking-wider text-[#DAAF37] flex items-center gap-1.5">
                 <span className="w-5 h-5 rounded-md bg-[#FF8FC7] border border-[#16130F] inline-flex items-end justify-center overflow-hidden">
-                  <DoupiBlob variant="pink" className="w-4 h-4 translate-y-px" />
+                  <FluumiBlob variant="pink" className="w-4 h-4 translate-y-px" />
                 </span>
                 {levelInfo.current.title} · Etapa {levelInfo.current.level}
               </div>
@@ -257,7 +257,7 @@ export function ProfileView({
           Sua jornada
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-          {DOUPI_LEVELS.map((lvl) => {
+          {FLUUMI_LEVELS.map((lvl) => {
             const reached = (profile.totalXp || 0) >= lvl.minXp;
             const isCurrent = levelInfo.current.level === lvl.level;
             return (
@@ -321,7 +321,7 @@ export function ProfileView({
         {/* Avatar Picker */}
         <div className="space-y-2">
           <label className="block text-xs font-semibold text-zinc-400">
-            Seu Doupi
+            Seu Fluumi
           </label>
           <div className="flex flex-wrap gap-3">
             {AVATAR_OPTIONS.map((opt) => (
@@ -336,10 +336,10 @@ export function ProfileView({
                 }`}
               >
                 <span className="w-12 h-12 rounded-xl border-2 border-[#16130F] inline-flex items-end justify-center overflow-hidden" style={{ backgroundColor: '#FFF6E3' }}>
-                  <DoupiBlob variant={opt.variant} className="w-10 h-10 translate-y-1" />
+                  <FluumiBlob variant={opt.variant} className="w-10 h-10 translate-y-1" />
                 </span>
                 <span className="text-[10px] font-semibold text-zinc-300 truncate w-full text-center">
-                  {opt.label.replace('Doupi ', '')}
+                  {opt.label.replace('Fluumi ', '')}
                 </span>
               </button>
             ))}
@@ -410,7 +410,7 @@ export function ProfileView({
               <div>
                 <div className="text-xs font-bold text-white">Comunidade pública</div>
                 <div className="text-[11px] text-zinc-400">
-                  Aparecer no ranking da comunidade Doupi
+                  Aparecer no ranking da comunidade Fluumi
                 </div>
               </div>
               <button
@@ -430,7 +430,7 @@ export function ProfileView({
           <div className="p-4 rounded-2xl bg-[#0B0B0B] border border-white/10 space-y-2.5">
             <div className="flex items-center gap-2 text-sm font-bold text-white">
               <Bell className="w-4 h-4 text-[#FF8A00]" />
-              Avisos do Doupi
+              Avisos do Fluumi
             </div>
             {(
               [
@@ -617,7 +617,7 @@ export function ProfileView({
               className="text-xs font-semibold text-zinc-400 inline-flex items-center gap-1.5"
             >
               <Gauge className="w-4 h-4 text-[#FF8A00]" />
-              Velocidade da voz do Doupi — {tutorSpeed.toFixed(2)}x · {tutorSpeedLabel(tutorSpeed)}
+              Velocidade da voz do Fluumi — {tutorSpeed.toFixed(2)}x · {tutorSpeedLabel(tutorSpeed)}
             </label>
             <button
               type="button"
@@ -677,7 +677,7 @@ export function ProfileView({
 
         <div className="space-y-2">
           <label className="block text-xs font-semibold text-zinc-400">
-            Voz do Doupi e narração
+            Voz do Fluumi e narração
           </label>
           <div className="min-h-[46px] text-left px-3.5 py-2 rounded-xl border border-[#FF8A00]/60 bg-[#FF8A00]/8">
             <div className="text-sm font-bold text-white">{TUTOR_VOICES[0].label}</div>

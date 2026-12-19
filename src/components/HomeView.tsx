@@ -17,7 +17,7 @@ import { isCardDue } from '../lib/fsrs';
 import {
   computeEffectiveWeeklyXp,
   DAILY_MISSIONS,
-  DOUPI_QUOTES,
+  FLUUMI_QUOTES,
   getDateKeyInTz,
   getIsoWeekKey,
   getLevelInfoForXp,
@@ -25,7 +25,7 @@ import {
   getUserTimezone,
   XP_CONFIG,
 } from '../lib/gamification';
-import { DoupiBlob, UserAvatar } from './DoupiBlob';
+import { FluumiBlob, UserAvatar } from './FluumiBlob';
 import type { GroupBundle } from '../lib/gamificationService';
 import {
   LEVEL_LABELS,
@@ -123,7 +123,7 @@ export function HomeView({
       sourceList.push({
         uid: profile.uid,
         nickname: getPlayerNickname(profile),
-        avatarId: profile.avatarId || 'doupi_pink',
+        avatarId: profile.avatarId || 'fluumi_pink',
         photoURL: profile.photoURL,
         score: myWeeklyXp,
       });
@@ -152,7 +152,7 @@ export function HomeView({
   }, [profile.level, profile.estimatedLevel]);
 
   useEffect(() => {
-    const cacheKey = `doupi_rec_${profile.uid}_${dueCount}_${lessons.length}_${conversations.length}`;
+    const cacheKey = `fluumi_rec_${profile.uid}_${dueCount}_${lessons.length}_${conversations.length}`;
     const cached = sessionStorage.getItem(cacheKey);
     if (cached) {
       try {
@@ -198,14 +198,14 @@ export function HomeView({
 
   const greetingPhrase = useMemo(() => {
     if (rankingSnapshot.aboveName && rankingSnapshot.xpAhead) {
-      return DOUPI_QUOTES.overtakePrompt(rankingSnapshot.aboveName, rankingSnapshot.xpAhead);
+      return FLUUMI_QUOTES.overtakePrompt(rankingSnapshot.aboveName, rankingSnapshot.xpAhead);
     }
     if ((profile.currentStreak || 0) >= 3) {
-      return DOUPI_QUOTES.streakAlive[
-        (profile.currentStreak || 0) % DOUPI_QUOTES.streakAlive.length
+      return FLUUMI_QUOTES.streakAlive[
+        (profile.currentStreak || 0) % FLUUMI_QUOTES.streakAlive.length
       ];
     }
-    return DOUPI_QUOTES.homeGreetings[0];
+    return FLUUMI_QUOTES.homeGreetings[0];
   }, [rankingSnapshot.aboveName, rankingSnapshot.xpAhead, profile.currentStreak]);
 
   const missionProgress = {
@@ -221,7 +221,7 @@ export function HomeView({
     dueCount > 0
       ? {
           headline: 'Que tal revisitar suas palavrinhas?',
-          reason: `${dueCount} ${dueCount === 1 ? 'palavra esperando' : 'palavras esperando'} por você — poucos minutinhos e o Doupi guarda tudo na memória.`,
+          reason: `${dueCount} ${dueCount === 1 ? 'palavra esperando' : 'palavras esperando'} por você — poucos minutinhos e o Fluumi guarda tudo na memória.`,
           ctaLabel: 'Revisitar agora',
           action: onOpenDeck,
         }
@@ -233,9 +233,9 @@ export function HomeView({
             action: () => onOpenLesson(lastLesson.id),
           }
         : {
-            headline: 'Que tal uma conversinha com o Doupi?',
-            reason: 'Falar um pouquinho em voz alta fixa o que você lê e revisa. O Doupi se ajusta ao seu nível.',
-            ctaLabel: 'Falar com o Doupi',
+            headline: 'Que tal uma conversinha com o Fluumi?',
+            reason: 'Falar um pouquinho em voz alta fixa o que você lê e revisa. O Fluumi se ajusta ao seu nível.',
+            ctaLabel: 'Falar com o Fluumi',
             action: () => onStartVoice('free'),
           };
 
@@ -285,7 +285,7 @@ export function HomeView({
         </button>
       </section>
 
-      {/* Rhythm + XP + Doupi stage card */}
+      {/* Rhythm + XP + Fluumi stage card */}
       <section className="bg-[#1A1A1D] border border-white/10 rounded-3xl p-5 space-y-5">
         <div className="grid grid-cols-2 gap-3">
           <button
@@ -329,8 +329,8 @@ export function HomeView({
         <div className="space-y-2.5">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <span className="w-9 h-9 rounded-xl bg-[#FF8FC7] border-2 border-[#16130F] inline-flex items-end justify-center overflow-hidden shrink-0">
-                <DoupiBlob variant="pink" className="w-7 h-7 translate-y-0.5" />
+              <span className="w-9 h-9 rounded-xl bg-[#FF8FC7] border-2 border-[#16130F] inline-flex items-center justify-center shrink-0">
+                <FluumiBlob variant="pink" className="h-[72%] w-[72%]" />
               </span>
               <span className="font-display text-2xl tracking-wide text-white">
                 {levelInfo.current.title}
@@ -438,11 +438,11 @@ export function HomeView({
       </section>
 
       {/* Next step — one clear, friendly primary action */}
-      <section className="doupi-card-pink p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <section className="fluumi-card-pink p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1.5 min-w-0">
           <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-black/70">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>Doupi sugere</span>
+            <span>Fluumi sugere</span>
           </div>
           <h2 className="font-display text-2xl font-extrabold text-black leading-tight">
             {recommendation ? recommendation.headline : nextStep.headline}
@@ -461,7 +461,7 @@ export function HomeView({
             ? recommendation.actionType === 'vocab'
               ? 'Revisar palavrinhas'
               : recommendation.actionType === 'conversation'
-                ? 'Conversar com o Doupi'
+                ? 'Conversar com o Fluumi'
                 : 'Abrir a historinha'
             : nextStep.ctaLabel}
           <ArrowRight className="w-4 h-4" />
@@ -530,7 +530,7 @@ export function HomeView({
         >
           <div className="flex items-center justify-between">
             <span className="w-12 h-12 rounded-2xl bg-[#93A9BC] border-2 border-[#16130F] inline-flex items-end justify-center overflow-hidden">
-              <DoupiBlob variant="blue" mood="happy" className="w-10 h-10 translate-y-1" />
+              <FluumiBlob variant="blue" mood="happy" className="w-10 h-10 translate-y-1" />
             </span>
             <Award className="w-6 h-6 text-[#DAAF37]" />
           </div>

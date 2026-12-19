@@ -107,7 +107,7 @@ async function createServer() {
   wss.on("connection", handleLiveConnection);
 
   server.listen(PORT, "0.0.0.0", () => {
-    console.log(`Doupi server running on http://0.0.0.0:${PORT}`);
+    console.log(`Fluumi server running on http://0.0.0.0:${PORT}`);
   });
 }
 

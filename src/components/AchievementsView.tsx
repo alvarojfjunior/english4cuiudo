@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Award, Check, Lock, X } from 'lucide-react';
 import { ACHIEVEMENTS, getAchievementProgressValue } from '../lib/gamification';
-import { DoupiBlob } from './DoupiBlob';
+import { FluumiBlob } from './FluumiBlob';
 import type { AchievementRecord, UserProfile } from '../types';
 
 interface AchievementsViewProps {
@@ -58,7 +58,7 @@ export function AchievementsView({
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <span className="w-11 h-11 rounded-xl bg-[#FF8FC7] border-2 border-[#16130F] inline-flex items-end justify-center overflow-hidden shrink-0">
-              <DoupiBlob variant="pink" mood="happy" className="w-9 h-9 translate-y-0.5" />
+              <FluumiBlob variant="pink" mood="happy" className="w-9 h-9 translate-y-0.5" />
             </span>
             <div>
               <h2 className="font-display text-2xl tracking-wide text-white">Suas medalhas</h2>

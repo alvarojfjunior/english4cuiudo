@@ -31,8 +31,8 @@ import {
   tutorSpeedLabel,
 } from '../lib/tutorVoice';
 import { isCardDue } from '../lib/fsrs';
-import { DOUPI_QUOTES, getPlayerNickname, XP_CONFIG } from '../lib/gamification';
-import { DoupiBlob } from './DoupiBlob';
+import { FLUUMI_QUOTES, getPlayerNickname, XP_CONFIG } from '../lib/gamification';
+import { FluumiBlob } from './FluumiBlob';
 import { soundEngine } from '../lib/sound';
 import type {
   CefrLevel,
@@ -410,7 +410,7 @@ export function VoiceCallView({
               objectives: profile.objectives,
               voiceName: profile.preferredVoice,
               speechRate: tutorSpeed,
-              doupiTitle: profile.doupiTitle || 'Semente',
+              fluumiTitle: profile.fluumiTitle || 'Semente',
               currentStreak: profile.currentStreak ?? 0,
               mode,
               vocabFocus: isVocabFocus,
@@ -569,11 +569,11 @@ export function VoiceCallView({
   if (phase === 'connecting' || phase === 'active') {
     const statusText =
       phase === 'connecting'
-        ? 'Chamando o Doupi…'
+        ? 'Chamando o Fluumi…'
         : muted
         ? 'Microfone silenciado'
         : tutorSpeaking
-        ? 'Doupi falando'
+        ? 'Fluumi falando'
         : userSpeaking
         ? 'Ouvindo você…'
         : 'Conectado · pode falar';
@@ -588,23 +588,23 @@ export function VoiceCallView({
                 ? `Conversa da lição · ${selectedLesson.level}`
                 : vocabFocus
                 ? 'Praticando palavrinhas por voz'
-                : 'Conversando com o Doupi'}
+                : 'Conversando com o Fluumi'}
             </div>
             <h2 className="text-base font-bold truncate text-white">
-              {selectedLesson ? selectedLesson.title : 'Doupi'}
+              {selectedLesson ? selectedLesson.title : 'Fluumi'}
             </h2>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
             <div
               className="flex items-center gap-1 px-1.5 py-1 rounded-xl bg-[#1A1A1D] border border-white/10"
-              title="Velocidade da voz do Doupi"
+              title="Velocidade da voz do Fluumi"
             >
               <button
                 type="button"
                 onClick={() => applyTutorSpeed(tutorSpeed - 0.15)}
                 disabled={phase !== 'active' || tutorSpeed <= TUTOR_SPEED_MIN}
-                aria-label="Diminuir a velocidade da voz do Doupi"
+                aria-label="Diminuir a velocidade da voz do Fluumi"
                 className="min-h-[32px] min-w-[32px] inline-flex items-center justify-center rounded-lg text-zinc-300 hover:text-[#FF8A00] disabled:opacity-40 cursor-pointer"
               >
                 <Minus className="w-4 h-4" />
@@ -617,7 +617,7 @@ export function VoiceCallView({
                 type="button"
                 onClick={() => applyTutorSpeed(tutorSpeed + 0.15)}
                 disabled={phase !== 'active' || tutorSpeed >= TUTOR_SPEED_MAX}
-                aria-label="Aumentar a velocidade da voz do Doupi"
+                aria-label="Aumentar a velocidade da voz do Fluumi"
                 className="min-h-[32px] min-w-[32px] inline-flex items-center justify-center rounded-lg text-zinc-300 hover:text-[#FF8A00] disabled:opacity-40 cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
@@ -629,7 +629,7 @@ export function VoiceCallView({
           </div>
         </div>
 
-        {/* Center Doupi avatar & audio wave */}
+        {/* Center Fluumi avatar & audio wave */}
         <div className="max-w-2xl w-full mx-auto flex-1 flex flex-col items-center justify-center gap-5 min-h-0 py-3">
           <div className="relative flex items-center justify-center">
             <div
@@ -642,7 +642,7 @@ export function VoiceCallView({
               }`}
             >
               <span className="w-full h-full rounded-full bg-[#FF8FC7] border-2 border-[#16130F] inline-flex items-end justify-center overflow-hidden">
-                <DoupiBlob
+                <FluumiBlob
                   variant="pink"
                   mood={tutorSpeaking ? 'open' : 'calm'}
                   className="w-[85%] translate-y-2"
@@ -694,13 +694,13 @@ export function VoiceCallView({
                   }`}
                 >
                   <span className="text-[11px] text-zinc-400 mb-0.5">
-                    {entry.role === 'user' ? 'Você' : 'Doupi'}
+                    {entry.role === 'user' ? 'Você' : 'Fluumi'}
                   </span>
                   <div
                     className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-sm leading-relaxed ${
                       entry.role === 'user'
-                        ? 'bg-[#FF8A00] text-black font-medium'
-                        : 'bg-[#0B0B0B] border border-white/10 text-zinc-100'
+                        ? 'border-2 border-[#16130F] bg-[#FF8A00] font-medium text-black'
+                        : 'border-2 border-[#16130F] bg-[#FFFBF2] text-[#16130F]'
                     }`}
                   >
                     {entry.text}
@@ -828,7 +828,7 @@ export function VoiceCallView({
         <Loader2 className="w-8 h-8 animate-spin text-[#FF8A00]" />
         <div className="space-y-1">
           <h2 className="text-lg font-bold text-white">
-            O Doupi está organizando nossa conversa…
+            O Fluumi está organizando nossa conversa…
           </h2>
           <p className="text-sm text-zinc-400">
             Separando as palavrinhas praticadas e os ajustes gentis para você.
@@ -850,7 +850,7 @@ export function VoiceCallView({
               {summaryToShow.lessonTitle ? ` · ${summaryToShow.lessonTitle}` : ''}
             </div>
             <h1 className="font-display text-3xl text-white">
-              O que o Doupi achou
+              O que o Fluumi achou
             </h1>
           </div>
           <button
@@ -968,7 +968,7 @@ export function VoiceCallView({
     <div className="space-y-8 pb-8">
       <div className="bg-[#1A1A1D] border border-white/10 rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-5">
         <span className="w-24 h-24 rounded-[24px] bg-[#FF8FC7] border-2 border-[#16130F] inline-flex items-end justify-center overflow-hidden shrink-0">
-          <DoupiBlob variant="pink" mood="happy" className="w-20 h-20 translate-y-1.5" />
+          <FluumiBlob variant="pink" mood="happy" className="w-20 h-20 translate-y-1.5" />
         </span>
         <div className="space-y-1.5 text-center sm:text-left">
           <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#FFC043]">
@@ -976,10 +976,10 @@ export function VoiceCallView({
             +{XP_CONFIG.CONVERSATION_ELIGIBLE} XP (mínimo 3 min + 5 falas)
           </div>
           <h1 className="font-display text-3xl sm:text-4xl text-white">
-            Conversar com o Doupi
+            Conversar com o Fluumi
           </h1>
           <p className="text-sm text-zinc-400">
-            "{DOUPI_QUOTES.voiceLobby[0]}"
+            "{FLUUMI_QUOTES.voiceLobby[0]}"
           </p>
         </div>
       </div>
@@ -999,7 +999,7 @@ export function VoiceCallView({
           <div className="space-y-1 min-w-0">
             <h2 className="text-base font-bold text-white inline-flex items-center gap-2">
               <Gauge className="w-4 h-4 text-[#FF8A00]" />
-              Velocidade da voz do Doupi
+              Velocidade da voz do Fluumi
             </h2>
             <p className="text-sm text-zinc-400 leading-relaxed">
               Para o seu nível{' '}
@@ -1035,7 +1035,7 @@ export function VoiceCallView({
             step={0.05}
             value={tutorSpeed}
             onChange={(e) => setTutorSpeed(clampTutorSpeed(Number(e.target.value)))}
-            aria-label="Velocidade da voz do Doupi"
+            aria-label="Velocidade da voz do Fluumi"
             className="flex-1 accent-[#FF8A00] cursor-pointer"
           />
           <span className="text-sm font-bold tabular-nums text-[#FFC043] min-w-[96px] text-right">
@@ -1081,7 +1081,7 @@ export function VoiceCallView({
             </div>
             <h2 className="text-lg font-bold text-white">Uma conversa livre</h2>
             <p className="text-sm text-zinc-400 leading-relaxed">
-              O Doupi puxa papo sobre o que você gosta e se ajusta ao seu nível em tempo real.
+              O Fluumi puxa papo sobre o que você gosta e se ajusta ao seu nível em tempo real.
             </p>
           </div>
           <button

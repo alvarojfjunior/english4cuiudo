@@ -281,15 +281,21 @@ export async function getUserProfile(uid: string): Promise<UserProfile | null> {
     const snap = await getDoc(doc(db, 'users', uid));
     if (!snap.exists()) return null;
     const data = snap.data() as UserProfile;
-    // Legacy profiles (pre-Doupi) stored stage/overtake counters under old keys.
+    // Legacy profiles (pre-Fluumi) stored stage/overtake counters under old keys.
     const legacy = data as unknown as Record<string, unknown>;
-    const doupiLevel = data.doupiLevel ?? (legacy['cuiudoLevel'] as number | undefined);
-    const doupiTitle = data.doupiTitle ?? (legacy['cuiudoTitle'] as string | undefined);
+    const fluumiLevel =
+      data.fluumiLevel ??
+      (legacy['doupiLevel'] as number | undefined) ??
+      (legacy['cuiudoLevel'] as number | undefined);
+    const fluumiTitle =
+      data.fluumiTitle ??
+      (legacy['doupiTitle'] as string | undefined) ??
+      (legacy['cuiudoTitle'] as string | undefined);
     const overtakeCount = data.overtakeCount ?? (legacy['mogCount'] as number | undefined);
     return {
       ...data,
-      doupiLevel,
-      doupiTitle,
+      fluumiLevel,
+      fluumiTitle,
       overtakeCount,
       preferredVoice: normalizeTutorVoice(data.preferredVoice),
     };
@@ -308,7 +314,7 @@ export async function createUserProfile(profile: Omit<UserProfile, 'createdAt' |
       uid: profile.uid,
       displayName: profile.displayName.slice(0, 120) || 'Você',
       nickname: defaultNickname,
-      avatarId: (profile.avatarId || 'doupi_pink').slice(0, 40),
+      avatarId: (profile.avatarId || 'fluumi_pink').slice(0, 40),
       email: profile.email.slice(0, 200),
       photoURL: profile.photoURL ? profile.photoURL.slice(0, 500) : undefined,
       level: profile.level,
@@ -331,8 +337,8 @@ export async function createUserProfile(profile: Omit<UserProfile, 'createdAt' |
       totalXp: Math.max(0, Math.floor(profile.totalXp ?? 0)),
       weeklyXp: Math.max(0, Math.floor(profile.weeklyXp ?? 0)),
       weekKey,
-      doupiLevel: Math.min(7, Math.max(1, Math.floor(profile.doupiLevel ?? 1))),
-      doupiTitle: (profile.doupiTitle || 'Semente').slice(0, 60),
+      fluumiLevel: Math.min(7, Math.max(1, Math.floor(profile.fluumiLevel ?? 1))),
+      fluumiTitle: (profile.fluumiTitle || 'Semente').slice(0, 60),
       currentStreak: Math.max(0, Math.floor(profile.currentStreak ?? 0)),
       longestStreak: Math.max(0, Math.floor(profile.longestStreak ?? 0)),
       timezone: tz.slice(0, 80),
@@ -448,8 +454,8 @@ export async function updateUserProgress(
       | 'totalXp'
       | 'weeklyXp'
       | 'weekKey'
-      | 'doupiLevel'
-      | 'doupiTitle'
+      | 'fluumiLevel'
+      | 'fluumiTitle'
       | 'currentStreak'
       | 'longestStreak'
       | 'lastQualifyingDate'
@@ -488,11 +494,11 @@ export async function updateUserProgress(
     if (updates.weekKey !== undefined) {
       sanitized.weekKey = updates.weekKey.slice(0, 16);
     }
-    if (updates.doupiLevel !== undefined) {
-      sanitized.doupiLevel = Math.min(7, Math.max(1, Math.floor(updates.doupiLevel)));
+    if (updates.fluumiLevel !== undefined) {
+      sanitized.fluumiLevel = Math.min(7, Math.max(1, Math.floor(updates.fluumiLevel)));
     }
-    if (updates.doupiTitle !== undefined) {
-      sanitized.doupiTitle = updates.doupiTitle.slice(0, 60);
+    if (updates.fluumiTitle !== undefined) {
+      sanitized.fluumiTitle = updates.fluumiTitle.slice(0, 60);
     }
     if (updates.currentStreak !== undefined) {
       sanitized.currentStreak = Math.max(0, Math.floor(updates.currentStreak));

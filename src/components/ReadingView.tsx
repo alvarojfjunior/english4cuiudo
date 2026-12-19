@@ -403,7 +403,7 @@ export function ReadingView({
               Criar uma historinha nova
             </h2>
             <p className="text-xs sm:text-sm text-zinc-400">
-              Deixe em branco para o Doupi escolher um tema com a sua cara, ou digite um assunto.
+              Deixe em branco para o Fluumi escolher um tema com a sua cara, ou digite um assunto.
             </p>
           </div>
 

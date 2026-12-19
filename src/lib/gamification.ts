@@ -3,14 +3,14 @@ import type {
   NotificationPrefs,
   UserProfile,
 } from '../types';
-import type { DoupiVariant } from '../components/DoupiBlob';
+import type { FluumiVariant } from '../components/FluumiBlob';
 
-export const AVATAR_OPTIONS: { id: string; label: string; variant: DoupiVariant }[] = [
-  { id: 'doupi_pink', label: 'Doupi rosa', variant: 'pink' },
-  { id: 'doupi_olive', label: 'Doupi verde', variant: 'olive' },
-  { id: 'doupi_blue', label: 'Doupi azul', variant: 'blue' },
-  { id: 'doupi_forest', label: 'Doupi floresta', variant: 'forest' },
-  { id: 'doupi_cream', label: 'Doupi creme', variant: 'cream' },
+export const AVATAR_OPTIONS: { id: string; label: string; variant: FluumiVariant }[] = [
+  { id: 'fluumi_pink', label: 'Fluumi rosa', variant: 'pink' },
+  { id: 'fluumi_olive', label: 'Fluumi verde', variant: 'olive' },
+  { id: 'fluumi_blue', label: 'Fluumi azul', variant: 'blue' },
+  { id: 'fluumi_forest', label: 'Fluumi floresta', variant: 'forest' },
+  { id: 'fluumi_cream', label: 'Fluumi creme', variant: 'cream' },
 ];
 
 // Centralized XP & Anti-Farming Rules
@@ -26,7 +26,7 @@ export const XP_CONFIG = {
   WEEKLY_CHALLENGE_DEFAULT: 50,
 } as const;
 
-export interface DoupiLevelDef {
+export interface FluumiLevelDef {
   level: number;
   title: string;
   minXp: number;
@@ -36,7 +36,7 @@ export interface DoupiLevelDef {
   evolutionMessage: string;
 }
 
-export const DOUPI_LEVELS: DoupiLevelDef[] = [
+export const FLUUMI_LEVELS: FluumiLevelDef[] = [
   {
     level: 1,
     title: 'Semente',
@@ -44,7 +44,7 @@ export const DOUPI_LEVELS: DoupiLevelDef[] = [
     maxXp: 149,
     badgeCode: '01',
     accentColor: '#6E8AA0',
-    evolutionMessage: 'Bem-vindo! Você plantou a primeira palavrinha. O Doupi vai cuidar dela com você.',
+    evolutionMessage: 'Bem-vindo! Você plantou a primeira palavrinha. O Fluumi vai cuidar dela com você.',
   },
   {
     level: 2,
@@ -66,12 +66,12 @@ export const DOUPI_LEVELS: DoupiLevelDef[] = [
   },
   {
     level: 4,
-    title: 'Doupi',
+    title: 'Fluumi',
     minXp: 900,
     maxXp: 1799,
     badgeCode: '04',
     accentColor: '#F273AC',
-    evolutionMessage: 'Você já conversa de verdade! O Doupi tem orgulho dessa fase.',
+    evolutionMessage: 'Você já conversa de verdade! O Fluumi tem orgulho dessa fase.',
   },
   {
     level: 5,
@@ -103,20 +103,20 @@ export const DOUPI_LEVELS: DoupiLevelDef[] = [
 ];
 
 export function getLevelInfoForXp(totalXp: number): {
-  current: DoupiLevelDef;
-  next: DoupiLevelDef | null;
+  current: FluumiLevelDef;
+  next: FluumiLevelDef | null;
   xpIntoLevel: number;
   xpNeededForNext: number;
   progressPercent: number;
 } {
   const safeXp = Math.max(0, Math.floor(totalXp));
-  let current = DOUPI_LEVELS[0];
-  for (const lvl of DOUPI_LEVELS) {
+  let current = FLUUMI_LEVELS[0];
+  for (const lvl of FLUUMI_LEVELS) {
     if (safeXp >= lvl.minXp) {
       current = lvl;
     }
   }
-  const next = DOUPI_LEVELS.find((l) => l.level === current.level + 1) || null;
+  const next = FLUUMI_LEVELS.find((l) => l.level === current.level + 1) || null;
   if (!next) {
     return {
       current,
@@ -164,7 +164,7 @@ export const DAILY_MISSIONS: DailyMissionDef[] = [
   {
     id: 'voice',
     title: 'Uma conversinha',
-    description: 'Converse com o Doupi por 3+ min (5+ falas)',
+    description: 'Converse com o Fluumi por 3+ min (5+ falas)',
     target: 1,
     xp: XP_CONFIG.DAILY_MISSION,
   },
@@ -199,7 +199,7 @@ export const WEEKLY_CHALLENGES: WeeklyChallengeDef[] = [
   {
     id: 'wc_voice_3',
     title: 'Conversas que ficam',
-    description: 'Faça 3 conversas com o Doupi nesta semana',
+    description: 'Faça 3 conversas com o Fluumi nesta semana',
     metric: 'conversations',
     target: 3,
     xpReward: 70,
@@ -315,7 +315,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   {
     id: 'voice_5',
     name: 'Voz solta',
-    description: 'Complete 5 conversas com o Doupi.',
+    description: 'Complete 5 conversas com o Fluumi.',
     category: 'voice',
     rarity: 'rara',
     xpReward: 60,
@@ -354,12 +354,12 @@ export const DEFAULT_NOTIFICATION_PREFS: NotificationPrefs = {
   levelUp: true,
 };
 
-export const DOUPI_QUOTES = {
+export const FLUUMI_QUOTES = {
   homeGreetings: [
     'Oi! Que bom te ver por aqui.',
     'Pronto para uma conversinha em inglês?',
     'Um passinho de cada vez — e você já está indo bem.',
-    'O Doupi guardou umas palavrinhas para você.',
+    'O Fluumi guardou umas palavrinhas para você.',
   ],
   streakAlive: [
     'Sua sequência está viva. Um dia de cada vez.',
@@ -373,7 +373,7 @@ export const DOUPI_QUOTES = {
     'Muito bem! Mais umas palavrinhas guardadas.',
   ],
   voiceLobby: [
-    'Oi! Eu sou o Doupi. Vamos conversar sem pressa nenhuma?',
+    'Oi! Eu sou o Fluumi. Vamos conversar sem pressa nenhuma?',
     'Pode errar à vontade aqui comigo. É assim que a gente aprende.',
   ],
   deckDone: [

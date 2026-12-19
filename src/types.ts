@@ -30,7 +30,7 @@ export const TUTOR_VOICES: { id: TutorVoice; label: string; description: string 
   {
     id: 'longanlufeng',
     label: 'Long An Lu Feng',
-    description: 'A voz do Doupi em inglês — clara, calma e acolhedora (Token Plan)',
+    description: 'A voz do Fluumi em inglês — clara, calma e acolhedora (Token Plan)',
   },
 ];
 
@@ -44,7 +44,7 @@ export const LEVEL_LABELS: Record<UserLevelChoice, { code: string; title: string
   unknown: {
     code: '?',
     title: 'Não sei identificar meu nível',
-    subtitle: 'O Doupi ajusta as historinhas e as conversas conforme você pratica',
+    subtitle: 'O Fluumi ajusta as historinhas e as conversas conforme você pratica',
   },
 };
 
@@ -81,8 +81,8 @@ export interface UserProfile {
   totalXp?: number;
   weeklyXp?: number;
   weekKey?: string;
-  doupiLevel?: number;
-  doupiTitle?: string;
+  fluumiLevel?: number;
+  fluumiTitle?: string;
   currentStreak?: number;
   longestStreak?: number;
   lastQualifyingDate?: string;
@@ -243,8 +243,8 @@ export interface LeaderboardEntry {
   nickname: string;
   avatarId: string;
   photoURL?: string;
-  doupiLevel: number;
-  doupiTitle: string;
+  fluumiLevel: number;
+  fluumiTitle: string;
   totalXp: number;
   weeklyXp: number;
   weekKey: string;
@@ -275,8 +275,8 @@ export interface GroupMember {
   nickname: string;
   avatarId: string;
   photoURL?: string;
-  doupiLevel: number;
-  doupiTitle: string;
+  fluumiLevel: number;
+  fluumiTitle: string;
   totalXp: number;
   weeklyXp: number;
   weekKey: string;

@@ -196,7 +196,7 @@ export function StreakModal({ open, profile, activities, onClose }: StreakModalP
             Como manter o ritmo
           </div>
           <p className="text-xs text-zinc-400 leading-relaxed">
-            Leia uma historinha, revise 5 palavrinhas ou converse com o Doupi por 3+ min (5+ falas) no dia. Só abrir o app não conta — mas um minutinho de prática já vale muito!
+            Leia uma historinha, revise 5 palavrinhas ou converse com o Fluumi por 3+ min (5+ falas) no dia. Só abrir o app não conta — mas um minutinho de prática já vale muito!
           </p>
         </div>
       </div>

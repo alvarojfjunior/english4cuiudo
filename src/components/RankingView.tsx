@@ -15,14 +15,14 @@ import {
 } from 'lucide-react';
 import {
   computeEffectiveWeeklyXp,
-  DOUPI_QUOTES,
+  FLUUMI_QUOTES,
   getIsoWeekKey,
   getPlayerNickname,
   getUserTimezone,
   getWeekDateKeys,
   WEEKLY_CHALLENGES,
 } from '../lib/gamification';
-import { DoupiBlob, UserAvatar } from './DoupiBlob';
+import { FluumiBlob, UserAvatar } from './FluumiBlob';
 import type { GroupBundle } from '../lib/gamificationService';
 import type {
   CompetitionGroup,
@@ -58,8 +58,8 @@ interface RankedPlayer {
   nickname: string;
   avatarId: string;
   photoURL?: string;
-  doupiTitle: string;
-  doupiLevel: number;
+  fluumiTitle: string;
+  fluumiLevel: number;
   score: number;
   currentStreak: number;
 }
@@ -86,9 +86,9 @@ function PodiumStage({
   const third = players[2];
 
   const slots = [
-    { player: second, place: 2, height: 'h-24', accent: 'border-zinc-400/50 text-zinc-200', pedestalBg: 'bg-zinc-800/70' },
-    { player: first, place: 1, height: 'h-32', accent: 'border-[#DAAF37] text-[#DAAF37]', pedestalBg: 'bg-[#DAAF37]/15 border-[#DAAF37]/50' },
-    { player: third, place: 3, height: 'h-20', accent: 'border-[#CD7F32]/60 text-[#E6A364]', pedestalBg: 'bg-[#CD7F32]/15' },
+    { player: second, place: 2, height: 'h-24', accent: 'border-[#93A9BC]', pedestalBg: 'border-[#93A9BC]/50 bg-[#93A9BC]/25' },
+    { player: first, place: 1, height: 'h-32', accent: 'border-[#FF8FC7]', pedestalBg: 'border-[#FF8FC7]/60 bg-[#FF8FC7]/25' },
+    { player: third, place: 3, height: 'h-20', accent: 'border-[#8A9A4B]', pedestalBg: 'border-[#8A9A4B]/50 bg-[#8A9A4B]/25' },
   ];
 
   return (
@@ -103,7 +103,7 @@ function PodiumStage({
             <div key={player.uid} className="flex flex-col items-center text-center">
               <div className="relative mb-2">
                 {place === 1 && (
-                  <Crown className="w-6 h-6 text-[#DAAF37] fill-[#DAAF37]/30 mx-auto mb-1" />
+                  <Crown className="mx-auto mb-1 h-6 w-6 fill-[#FF8FC7]/40 text-[#E7549C]" />
                 )}
                 <UserAvatar
                   avatarId={player.avatarId}
@@ -113,10 +113,10 @@ function PodiumStage({
                   }`}
                 />
                 <span
-                  className={`absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center border ${
+                  className={`absolute -bottom-1.5 left-1/2 flex h-6 w-6 -translate-x-1/2 items-center justify-center rounded-full text-xs font-black ${
                     place === 1
-                      ? 'bg-[#DAAF37] text-black border-[#DAAF37]'
-                      : 'bg-[#1A1A1D] text-white border-white/20'
+                      ? 'border-2 border-[#16130F] bg-[#FF8FC7] text-black'
+                      : 'border-2 border-[#16130F] bg-[#FFFBF2] text-black'
                   }`}
                 >
                   {place}
@@ -128,7 +128,7 @@ function PodiumStage({
                 {isMe ? ' (Você)' : ''}
               </div>
               <div className="text-[11px] text-zinc-400 truncate max-w-full">
-                {player.doupiTitle}
+                {player.fluumiTitle}
               </div>
               <div className="text-xs font-bold text-[#FFC043] tabular-nums mt-0.5 mb-2">
                 {player.score.toLocaleString('pt-BR')} {scoreLabel}
@@ -197,8 +197,8 @@ export function RankingView({
       nickname: e.nickname,
       avatarId: e.avatarId,
       photoURL: e.photoURL,
-      doupiTitle: e.doupiTitle,
-      doupiLevel: e.doupiLevel,
+      fluumiTitle: e.fluumiTitle,
+      fluumiLevel: e.fluumiLevel,
       score: scoreMode === 'weekly' ? (e.weekKey === currentWeekKey ? e.weeklyXp : 0) : e.totalXp,
       currentStreak: e.currentStreak,
     }));
@@ -207,16 +207,16 @@ export function RankingView({
       list.push({
         uid: profile.uid,
         nickname: getPlayerNickname(profile),
-        avatarId: profile.avatarId || 'doupi_pink',
+        avatarId: profile.avatarId || 'fluumi_pink',
         photoURL: profile.photoURL,
-        doupiTitle: profile.doupiTitle || 'Semente',
-        doupiLevel: profile.doupiLevel || 1,
+        fluumiTitle: profile.fluumiTitle || 'Semente',
+        fluumiLevel: profile.fluumiLevel || 1,
         score: scoreMode === 'weekly' ? myWeekly : profile.totalXp || 0,
         currentStreak: profile.currentStreak || 0,
       });
     }
 
-    list.sort((a, b) => b.score - a.score || b.doupiLevel - a.doupiLevel);
+    list.sort((a, b) => b.score - a.score || b.fluumiLevel - a.fluumiLevel);
     return list;
   }, [publicLeaderboard, profile, scoreMode, currentWeekKey]);
 
@@ -227,12 +227,12 @@ export function RankingView({
       nickname: m.nickname,
       avatarId: m.avatarId,
       photoURL: m.photoURL,
-      doupiTitle: m.doupiTitle,
-      doupiLevel: m.doupiLevel,
+      fluumiTitle: m.fluumiTitle,
+      fluumiLevel: m.fluumiLevel,
       score: scoreMode === 'weekly' ? (m.weekKey === currentWeekKey ? m.weeklyXp : 0) : m.totalXp,
       currentStreak: m.currentStreak,
     }));
-    list.sort((a, b) => b.score - a.score || b.doupiLevel - a.doupiLevel);
+    list.sort((a, b) => b.score - a.score || b.fluumiLevel - a.fluumiLevel);
     return list;
   }, [activeBundle, scoreMode, currentWeekKey]);
 
@@ -418,7 +418,7 @@ export function RankingView({
               {!activeBundle && (
                 <div className="bg-[#1A1A1D] border border-white/10 rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6 text-center sm:text-left">
                   <span className="w-28 h-28 rounded-[24px] bg-[#FF8FC7] border-2 border-[#16130F] inline-flex items-end justify-center overflow-hidden shrink-0">
-                    <DoupiBlob variant="pink" mood="happy" className="w-24 h-24 translate-y-2" />
+                    <FluumiBlob variant="pink" mood="happy" className="w-24 h-24 translate-y-2" />
                   </span>
                   <div className="space-y-2 flex-1">
                     <div className="text-xs font-bold uppercase tracking-wider text-[#FF8A00]">
@@ -428,7 +428,7 @@ export function RankingView({
                       Você ainda não está em nenhum grupo
                     </h2>
                     <p className="text-sm text-zinc-400 leading-relaxed">
-                      "{DOUPI_QUOTES.emptyRanking}"
+                      "{FLUUMI_QUOTES.emptyRanking}"
                     </p>
                     <div className="pt-2 flex flex-wrap justify-center sm:justify-start gap-2.5">
                       <button
@@ -547,14 +547,14 @@ export function RankingView({
                 )}
               </div>
 
-              {/* Gentle overtake nudge from the Doupi */}
+              {/* Gentle overtake nudge from the Fluumi */}
               {xpAhead !== null && abovePlayer && (
                 <div className="p-3.5 rounded-2xl bg-[#1A1A1D] border border-[#FF8A00]/40 flex items-center gap-3">
-                  <span className="w-10 h-10 rounded-xl bg-[#FF8FC7] border-2 border-[#16130F] inline-flex items-end justify-center overflow-hidden shrink-0">
-                    <DoupiBlob variant="pink" className="w-8 h-8 translate-y-1" />
+                  <span className="w-10 h-10 rounded-xl bg-[#FF8FC7] border-2 border-[#16130F] inline-flex items-center justify-center shrink-0">
+                    <FluumiBlob variant="pink" className="h-[72%] w-[72%]" />
                   </span>
                   <p className="text-xs sm:text-sm font-medium text-white">
-                    {DOUPI_QUOTES.overtakePrompt(abovePlayer.nickname, xpAhead)}
+                    {FLUUMI_QUOTES.overtakePrompt(abovePlayer.nickname, xpAhead)}
                   </p>
                 </div>
               )}
@@ -603,7 +603,7 @@ export function RankingView({
                                 {isMe ? ' (Você)' : ''}
                               </div>
                               <div className="text-[11px] text-zinc-400 flex items-center gap-2">
-                                <span className="truncate">{player.doupiTitle}</span>
+                                <span className="truncate">{player.fluumiTitle}</span>
                                 {player.currentStreak > 0 && (
                                   <span className="inline-flex items-center gap-0.5 text-[#FF8A00] tabular-nums shrink-0">
                                     <Flame className="w-3 h-3 fill-current" />

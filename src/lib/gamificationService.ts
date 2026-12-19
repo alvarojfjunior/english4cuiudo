@@ -63,13 +63,20 @@ export interface GamificationWorkspaceData {
   groups: GroupBundle[];
 }
 
-// Documents written before the Doupi rebrand use the old stage/overtake keys.
+// Documents written before the Fluumi rebrand use the old stage/overtake keys.
 function normalizeLegacyStageFields(data: Record<string, unknown>): Record<string, unknown> {
   return {
     ...data,
-    doupiLevel: (data['doupiLevel'] as number | undefined) ?? (data['cuiudoLevel'] as number | undefined) ?? 1,
-    doupiTitle:
-      (data['doupiTitle'] as string | undefined) ?? (data['cuiudoTitle'] as string | undefined) ?? 'Semente',
+    fluumiLevel:
+      (data['fluumiLevel'] as number | undefined) ??
+      (data['doupiLevel'] as number | undefined) ??
+      (data['cuiudoLevel'] as number | undefined) ??
+      1,
+    fluumiTitle:
+      (data['fluumiTitle'] as string | undefined) ??
+      (data['doupiTitle'] as string | undefined) ??
+      (data['cuiudoTitle'] as string | undefined) ??
+      'Semente',
     overtakeCount:
       (data['overtakeCount'] as number | undefined) ?? (data['mogCount'] as number | undefined) ?? 0,
   };
@@ -96,9 +103,9 @@ function buildLeaderboardPayload(profile: UserProfile, weekKey: string) {
   const payload: Record<string, unknown> = {
     uid: profile.uid,
     nickname: getPlayerNickname(profile).slice(0, 60) || 'Você',
-    avatarId: (profile.avatarId || 'doupi_pink').slice(0, 40),
-    doupiLevel: Math.min(7, Math.max(1, profile.doupiLevel || 1)),
-    doupiTitle: (profile.doupiTitle || 'Semente').slice(0, 60),
+    avatarId: (profile.avatarId || 'fluumi_pink').slice(0, 40),
+    fluumiLevel: Math.min(7, Math.max(1, profile.fluumiLevel || 1)),
+    fluumiTitle: (profile.fluumiTitle || 'Semente').slice(0, 60),
     totalXp: Math.max(0, Math.floor(profile.totalXp || 0)),
     weeklyXp: computeEffectiveWeeklyXp(profile, weekKey),
     weekKey: weekKey.slice(0, 16),
@@ -147,9 +154,9 @@ export async function syncPublicLeaderboardAndGroups(profile: UserProfile): Prom
         if (!snap.exists()) return;
         const memberUpdate: Record<string, unknown> = {
           nickname: getPlayerNickname(profile).slice(0, 60) || 'Você',
-          avatarId: (profile.avatarId || 'doupi_pink').slice(0, 40),
-          doupiLevel: Math.min(7, Math.max(1, profile.doupiLevel || 1)),
-          doupiTitle: (profile.doupiTitle || 'Semente').slice(0, 60),
+          avatarId: (profile.avatarId || 'fluumi_pink').slice(0, 40),
+          fluumiLevel: Math.min(7, Math.max(1, profile.fluumiLevel || 1)),
+          fluumiTitle: (profile.fluumiTitle || 'Semente').slice(0, 60),
           totalXp: Math.max(0, Math.floor(profile.totalXp || 0)),
           weeklyXp: computeEffectiveWeeklyXp(profile, currentWeekKey),
           weekKey: currentWeekKey.slice(0, 16),
@@ -187,7 +194,7 @@ export async function syncUserGamificationProfile(rawProfile: UserProfile): Prom
   if (!rawProfile.nickname) {
     prefUpdates.nickname = (rawProfile.displayName || 'Você').split(' ')[0].slice(0, 60);
   }
-  if (!rawProfile.avatarId) prefUpdates.avatarId = 'doupi_pink';
+  if (!rawProfile.avatarId) prefUpdates.avatarId = 'fluumi_pink';
   if (rawProfile.soundEnabled === undefined) prefUpdates.soundEnabled = true;
   if (rawProfile.soundVolume === undefined) prefUpdates.soundVolume = 0.6;
   if (!rawProfile.notificationPrefs) prefUpdates.notificationPrefs = DEFAULT_NOTIFICATION_PREFS;
@@ -200,9 +207,9 @@ export async function syncUserGamificationProfile(rawProfile: UserProfile): Prom
     progressUpdates.weeklyXp = effectiveWeeklyXp;
     progressUpdates.weekKey = currentWeekKey;
   }
-  if (rawProfile.doupiLevel !== levelInfo.current.level) {
-    progressUpdates.doupiLevel = levelInfo.current.level;
-    progressUpdates.doupiTitle = levelInfo.current.title;
+  if (rawProfile.fluumiLevel !== levelInfo.current.level) {
+    progressUpdates.fluumiLevel = levelInfo.current.level;
+    progressUpdates.fluumiTitle = levelInfo.current.title;
   }
   if (rawProfile.currentStreak === undefined || rawProfile.currentStreak !== effectiveStreak) {
     progressUpdates.currentStreak = effectiveStreak;
@@ -229,8 +236,8 @@ export async function syncUserGamificationProfile(rawProfile: UserProfile): Prom
     totalXp: progressUpdates.totalXp ?? rawProfile.totalXp ?? 0,
     weeklyXp: progressUpdates.weeklyXp ?? effectiveWeeklyXp,
     weekKey: progressUpdates.weekKey ?? currentWeekKey,
-    doupiLevel: progressUpdates.doupiLevel ?? levelInfo.current.level,
-    doupiTitle: progressUpdates.doupiTitle ?? levelInfo.current.title,
+    fluumiLevel: progressUpdates.fluumiLevel ?? levelInfo.current.level,
+    fluumiTitle: progressUpdates.fluumiTitle ?? levelInfo.current.title,
     currentStreak: progressUpdates.currentStreak ?? effectiveStreak,
     longestStreak: progressUpdates.longestStreak ?? rawProfile.longestStreak ?? 0,
     overtakeCount: progressUpdates.overtakeCount ?? rawProfile.overtakeCount ?? 0,
@@ -495,14 +502,14 @@ export async function processLearningActivity(params: {
         `cv_${action.conversationId}`.slice(0, 120),
         'conversation',
         XP_CONFIG.CONVERSATION_ELIGIBLE,
-        'Conversa com o Doupi',
+        'Conversa com o Fluumi',
         todayKey,
         currentWeekKey
       );
       if (ev) {
         newXpEvents.push(ev);
         xpDelta += ev.amount;
-        reasonParts.push('Conversa com o Doupi');
+        reasonParts.push('Conversa com o Fluumi');
       }
     }
   }
@@ -579,7 +586,7 @@ export async function processLearningActivity(params: {
           profile,
           'streak',
           `Marco de ${nextStreak} dias!`,
-          `Você completou ${nextStreak} dias seguidos no seu ritmo. O Doupi está orgulhoso de você!`
+          `Você completou ${nextStreak} dias seguidos no seu ritmo. O Fluumi está orgulhoso de você!`
         );
         if (n) newNotifications.push(n);
       }
@@ -836,8 +843,8 @@ export async function processLearningActivity(params: {
     totalXp: nextTotalXp,
     weeklyXp: nextWeeklyXp,
     weekKey: currentWeekKey,
-    doupiLevel: nextLevelInfo.current.level,
-    doupiTitle: nextLevelInfo.current.title,
+    fluumiLevel: nextLevelInfo.current.level,
+    fluumiTitle: nextLevelInfo.current.title,
     currentStreak: nextStreak,
     longestStreak: nextLongestStreak,
     overtakeCount: nextOvertakeCount,
@@ -931,9 +938,9 @@ export async function createCompetitionGroup(
     uid: profile.uid,
     groupId,
     nickname: getPlayerNickname(profile).slice(0, 60) || 'Você',
-    avatarId: (profile.avatarId || 'doupi_pink').slice(0, 40),
-    doupiLevel: Math.min(7, Math.max(1, profile.doupiLevel || 1)),
-    doupiTitle: (profile.doupiTitle || 'Semente').slice(0, 60),
+    avatarId: (profile.avatarId || 'fluumi_pink').slice(0, 40),
+    fluumiLevel: Math.min(7, Math.max(1, profile.fluumiLevel || 1)),
+    fluumiTitle: (profile.fluumiTitle || 'Semente').slice(0, 60),
     totalXp: Math.max(0, Math.floor(profile.totalXp || 0)),
     weeklyXp: computeEffectiveWeeklyXp(profile, currentWeekKey),
     weekKey: currentWeekKey,
@@ -1010,9 +1017,9 @@ export async function joinGroupByInviteCode(
     uid: profile.uid,
     groupId,
     nickname: getPlayerNickname(profile).slice(0, 60) || 'Você',
-    avatarId: (profile.avatarId || 'doupi_pink').slice(0, 40),
-    doupiLevel: Math.min(7, Math.max(1, profile.doupiLevel || 1)),
-    doupiTitle: (profile.doupiTitle || 'Semente').slice(0, 60),
+    avatarId: (profile.avatarId || 'fluumi_pink').slice(0, 40),
+    fluumiLevel: Math.min(7, Math.max(1, profile.fluumiLevel || 1)),
+    fluumiTitle: (profile.fluumiTitle || 'Semente').slice(0, 60),
     totalXp: Math.max(0, Math.floor(profile.totalXp || 0)),
     weeklyXp: computeEffectiveWeeklyXp(profile, currentWeekKey),
     weekKey: currentWeekKey,
@@ -1214,16 +1221,16 @@ export async function syncActiveGroupDuels(
       totalXp: nextTotalXp,
       weeklyXp: nextWeeklyXp,
       weekKey: currentWeekKey,
-      doupiLevel: lvlInfo.current.level,
-      doupiTitle: lvlInfo.current.title,
+      fluumiLevel: lvlInfo.current.level,
+      fluumiTitle: lvlInfo.current.title,
     });
     const updatedProfile: UserProfile = {
       ...profile,
       totalXp: nextTotalXp,
       weeklyXp: nextWeeklyXp,
       weekKey: currentWeekKey,
-      doupiLevel: lvlInfo.current.level,
-      doupiTitle: lvlInfo.current.title,
+      fluumiLevel: lvlInfo.current.level,
+      fluumiTitle: lvlInfo.current.title,
     };
     await syncPublicLeaderboardAndGroups(updatedProfile);
   }

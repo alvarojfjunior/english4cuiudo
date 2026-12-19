@@ -21,7 +21,7 @@ export class ErrorBoundary extends React.Component<
 
   render() {
     if (this.state.hasError) {
-      let friendly = 'Algo não saiu como esperado. Recarregue a página para continuar — o Doupi te espera aqui.';
+      let friendly = 'Algo não saiu como esperado. Recarregue a página para continuar — o Fluumi te espera aqui.';
       if (
         this.state.message.includes('PERMISSION_DENIED') ||
         this.state.message.includes('Missing or insufficient permissions')

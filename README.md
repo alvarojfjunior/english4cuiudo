@@ -2,11 +2,11 @@
 <img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
 </div>
 
-# Doupi
+# Fluumi
 
-**Doupi** é o app de inglês com um amigo blob por perto: historinhas curtinhas no seu nível,
+**Fluumi** é o app de inglês com um amigo blob por perto: historinhas curtinhas no seu nível,
 palavrinhas guardadas com repetição espaçada (FSRS) e conversas ao vivo — sempre no seu ritmo,
-sem pressa e sem pressão. Tema creme/rosa/verde-oliva com o mascote Doupi; a mecânica de prática
+sem pressa e sem pressão. Tema creme/rosa/verde-oliva com o mascote Fluumi; a mecânica de prática
 (leituras, deck FSRS, voz ao vivo, XP/ritmo, ranking e grupos) continua a mesma.
 
 This contains everything you need to run your app locally.

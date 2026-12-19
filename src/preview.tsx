@@ -14,7 +14,7 @@ const profile: UserProfile = {
   uid: 'u1',
   displayName: 'Marina Duarte',
   nickname: 'Marina',
-  avatarId: 'doupi_pink',
+  avatarId: 'fluumi_pink',
   email: 'marina@exemplo.com',
   level: 'B1',
   interests: ['Viagens e turismo', 'Filmes e séries'],
@@ -29,8 +29,8 @@ const profile: UserProfile = {
   totalXp: 2450,
   weeklyXp: 320,
   weekKey: '2026-W51',
-  doupiLevel: 5,
-  doupiTitle: 'Confiante',
+  fluumiLevel: 5,
+  fluumiTitle: 'Confiante',
   currentStreak: 9,
   longestStreak: 21,
   timezone: 'America/Sao_Paulo',
@@ -92,9 +92,9 @@ const lesson: Lesson = {
 };
 
 const leaderboard: LeaderboardEntry[] = [
-  { uid: 'u2', nickname: 'Rafa', avatarId: 'doupi_blue', doupiLevel: 6, doupiTitle: 'Fluente', totalXp: 3100, weeklyXp: 410, weekKey: '2026-W51', currentStreak: 12, longestStreak: 20, totalReadingsCompleted: 15, totalCardsReviewed: 300, totalConversations: 9, overtakeCount: 5, isPublic: true },
-  { uid: 'u1', nickname: 'Marina', avatarId: 'doupi_pink', doupiLevel: 5, doupiTitle: 'Confiante', totalXp: 2450, weeklyXp: 320, weekKey: '2026-W51', currentStreak: 9, longestStreak: 21, totalReadingsCompleted: 12, totalCardsReviewed: 240, totalConversations: 7, overtakeCount: 4, isPublic: true },
-  { uid: 'u3', nickname: 'Lu', avatarId: 'doupi_olive', doupiLevel: 4, doupiTitle: 'Doupi', totalXp: 1900, weeklyXp: 210, weekKey: '2026-W51', currentStreak: 5, longestStreak: 11, totalReadingsCompleted: 8, totalCardsReviewed: 140, totalConversations: 4, overtakeCount: 1, isPublic: true },
+  { uid: 'u2', nickname: 'Rafa', avatarId: 'fluumi_blue', fluumiLevel: 6, fluumiTitle: 'Fluente', totalXp: 3100, weeklyXp: 410, weekKey: '2026-W51', currentStreak: 12, longestStreak: 20, totalReadingsCompleted: 15, totalCardsReviewed: 300, totalConversations: 9, overtakeCount: 5, isPublic: true },
+  { uid: 'u1', nickname: 'Marina', avatarId: 'fluumi_pink', fluumiLevel: 5, fluumiTitle: 'Confiante', totalXp: 2450, weeklyXp: 320, weekKey: '2026-W51', currentStreak: 9, longestStreak: 21, totalReadingsCompleted: 12, totalCardsReviewed: 240, totalConversations: 7, overtakeCount: 4, isPublic: true },
+  { uid: 'u3', nickname: 'Lu', avatarId: 'fluumi_olive', fluumiLevel: 4, fluumiTitle: 'Fluumi', totalXp: 1900, weeklyXp: 210, weekKey: '2026-W51', currentStreak: 5, longestStreak: 11, totalReadingsCompleted: 8, totalCardsReviewed: 140, totalConversations: 4, overtakeCount: 1, isPublic: true },
 ];
 
 const noop = async () => undefined as never;

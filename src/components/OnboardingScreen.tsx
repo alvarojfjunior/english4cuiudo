@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, Gauge, Loader2, Plus, Volume2 } from 'lucide-react';
 import { playTutorSample } from '../lib/api';
-import { DoupiBlob, DoupiWordmark } from './DoupiBlob';
+import { FluumiBlob, FluumiWordmark } from './FluumiBlob';
 import {
   clampTutorSpeed,
   LEVEL_TUTOR_PRESETS,
@@ -113,7 +113,7 @@ export function OnboardingScreen({ userName, onComplete }: OnboardingScreenProps
     <div className="min-h-screen bg-[#0B0B0B] text-white py-8 px-4 sm:px-6 flex flex-col items-center justify-center">
       <div className="w-full max-w-2xl bg-[#1A1A1D] border border-white/10 rounded-3xl p-6 sm:p-8 space-y-6">
         <div className="flex items-center justify-between text-xs text-zinc-400">
-          <DoupiWordmark className="text-2xl text-white" />
+          <FluumiWordmark className="text-2xl text-white" />
           <span className="tabular-nums font-semibold">Etapa {step} de 3</span>
         </div>
 
@@ -128,11 +128,11 @@ export function OnboardingScreen({ userName, onComplete }: OnboardingScreenProps
           <div className="space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center gap-4">
               <span className="w-20 h-20 rounded-[22px] bg-[#FF8FC7] border-2 border-[#16130F] inline-flex items-end justify-center overflow-hidden shrink-0">
-                <DoupiBlob variant="pink" className="w-16 h-16 translate-y-1.5" />
+                <FluumiBlob variant="pink" className="w-16 h-16 translate-y-1.5" />
               </span>
               <div className="space-y-1">
                 <h1 className="font-display text-3xl text-white">
-                  Oi! Eu sou o Doupi.
+                  Oi! Eu sou o Fluumi.
                 </h1>
                 <p className="text-sm text-zinc-300">
                   Vou te acompanhar com historinhas, palavras e conversas — sempre no seu ritmo, do
@@ -143,7 +143,7 @@ export function OnboardingScreen({ userName, onComplete }: OnboardingScreenProps
 
             <div className="space-y-1.5">
               <label className="block text-xs font-semibold text-zinc-400">
-                Como o Doupi pode te chamar?
+                Como o Fluumi pode te chamar?
               </label>
               <input
                 type="text"
@@ -261,7 +261,7 @@ export function OnboardingScreen({ userName, onComplete }: OnboardingScreenProps
                 Objetivos e ritmo da voz
               </h1>
               <p className="text-sm text-zinc-400">
-                Defina sua meta e escolha a velocidade da voz do Doupi nas conversas e narrações.
+                Defina sua meta e escolha a velocidade da voz do Fluumi nas conversas e narrações.
                 Você pode mudar quando quiser, inclusive durante a conversa.
               </p>
             </div>
@@ -307,7 +307,7 @@ export function OnboardingScreen({ userName, onComplete }: OnboardingScreenProps
                   className="text-xs font-semibold text-zinc-400 inline-flex items-center gap-1.5"
                 >
                   <Gauge className="w-4 h-4 text-[#FF8A00]" />
-                  Velocidade da voz do Doupi — {tutorSpeed.toFixed(2)}x · {tutorSpeedLabel(tutorSpeed)}
+                  Velocidade da voz do Fluumi — {tutorSpeed.toFixed(2)}x · {tutorSpeedLabel(tutorSpeed)}
                 </label>
                 <button
                   type="button"
@@ -400,7 +400,7 @@ export function OnboardingScreen({ userName, onComplete }: OnboardingScreenProps
               className="min-h-[46px] px-6 py-2 rounded-xl bg-[#FF8A00] hover:bg-[#e67c00] text-black text-sm font-bold inline-flex items-center gap-2 transition-colors disabled:opacity-60 cursor-pointer"
             >
               <Check className="w-4 h-4" />
-              {saving ? 'Salvando...' : 'Começar com o Doupi'}
+              {saving ? 'Salvando...' : 'Começar com o Fluumi'}
             </button>
           )}
         </div>
