@@ -292,11 +292,16 @@ export async function getUserProfile(uid: string): Promise<UserProfile | null> {
       (legacy['doupiTitle'] as string | undefined) ??
       (legacy['cuiudoTitle'] as string | undefined);
     const overtakeCount = data.overtakeCount ?? (legacy['mogCount'] as number | undefined);
+    const theme =
+      data.theme === 'light' || data.theme === 'dark' || data.theme === 'system'
+        ? data.theme
+        : 'light';
     return {
       ...data,
       fluumiLevel,
       fluumiTitle,
       overtakeCount,
+      theme,
       preferredVoice: normalizeTutorVoice(data.preferredVoice),
     };
   } catch (error) {

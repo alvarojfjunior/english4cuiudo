@@ -51,17 +51,13 @@
     font-family: var(--font-sans);
     background-color: var(--color-surface);
     color: var(--color-ink);
-    color-scheme: dark;
+    color-scheme: light;
     -webkit-tap-highlight-color: transparent;
     overflow-x: clip;
   }
 
-  html.light {
-    color-scheme: light;
-  }
-
   /* Escuro (opcional): carvão quente com derivados AA — nunca verde. */
-  html:not(.light) {
+  html.dark {
     --color-surface: #2b1f24;
     --color-card: #382630;
     --color-inset: #312129;

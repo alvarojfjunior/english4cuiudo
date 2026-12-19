@@ -195,6 +195,13 @@ export async function syncUserGamificationProfile(rawProfile: UserProfile): Prom
   if (!rawProfile.notificationPrefs) prefUpdates.notificationPrefs = DEFAULT_NOTIFICATION_PREFS;
   if (rawProfile.publicLeaderboardOptIn === undefined) prefUpdates.publicLeaderboardOptIn = true;
   if (rawProfile.timezone !== tz) prefUpdates.timezone = tz;
+  if (
+    rawProfile.theme !== 'light' &&
+    rawProfile.theme !== 'dark' &&
+    rawProfile.theme !== 'system'
+  ) {
+    prefUpdates.theme = 'light';
+  }
 
   const progressUpdates: Parameters<typeof updateUserProgress>[1] = {};
   if (rawProfile.totalXp === undefined) progressUpdates.totalXp = 0;

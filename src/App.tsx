@@ -157,10 +157,11 @@ function AppContent() {
       root.classList.add('light');
       return;
     }
+    const theme = profile.theme ?? 'light';
     const prefersLight =
-      window.matchMedia?.('(prefers-color-scheme: light)').matches ?? false;
+      window.matchMedia?.('(prefers-color-scheme: light)').matches ?? true;
     const effectiveLight =
-      profile.theme === 'light' || (profile.theme === 'system' && prefersLight);
+      theme === 'light' || (theme === 'system' && prefersLight);
     root.classList.toggle('light', effectiveLight);
     root.classList.toggle('dark', !effectiveLight);
   }, [profile?.theme]);
