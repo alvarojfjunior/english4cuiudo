@@ -328,7 +328,8 @@ service cloud.firestore {
         'overtakeCount', 'isPublic', 'updatedAt'
       ])
       && data.keys().hasOnly([
-        'uid', 'nickname', 'avatarId', 'photoURL', 'fluumiLevel', 'fluumiTitle', 'cuiudoLevel', 'cuiudoTitle',
+        'uid', 'nickname', 'avatarId', 'photoURL', 'fluumiLevel', 'fluumiTitle',
+        'cuiudoLevel', 'cuiudoTitle', 'doupiLevel', 'doupiTitle',
         'totalXp', 'weeklyXp', 'weekKey', 'currentStreak', 'longestStreak',
         'totalReadingsCompleted', 'totalCardsReviewed', 'totalConversations',
         'overtakeCount', 'mogCount', 'isPublic', 'updatedAt'
@@ -339,6 +340,10 @@ service cloud.firestore {
       && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500))
       && data.fluumiLevel is int && data.fluumiLevel >= 1 && data.fluumiLevel <= 7
       && data.fluumiTitle is string && data.fluumiTitle.size() >= 1 && data.fluumiTitle.size() <= 60
+      && (!('cuiudoLevel' in data) || (data.cuiudoLevel is int && data.cuiudoLevel >= 1 && data.cuiudoLevel <= 7))
+      && (!('cuiudoTitle' in data) || (data.cuiudoTitle is string && data.cuiudoTitle.size() <= 60))
+      && (!('doupiLevel' in data) || (data.doupiLevel is int && data.doupiLevel >= 1 && data.doupiLevel <= 7))
+      && (!('doupiTitle' in data) || (data.doupiTitle is string && data.doupiTitle.size() <= 60))
       && data.totalXp is int && data.totalXp >= 0 && data.totalXp <= 10000000
       && data.weeklyXp is int && data.weeklyXp >= 0 && data.weeklyXp <= 1000000
       && data.weekKey is string && data.weekKey.size() >= 6 && data.weekKey.size() <= 16
@@ -676,7 +681,8 @@ service cloud.firestore {
         && incoming().uid == existing().uid
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly([
-          'nickname', 'avatarId', 'photoURL', 'fluumiLevel', 'fluumiTitle', 'cuiudoLevel', 'cuiudoTitle',
+          'nickname', 'avatarId', 'photoURL', 'fluumiLevel', 'fluumiTitle',
+          'cuiudoLevel', 'cuiudoTitle', 'doupiLevel', 'doupiTitle',
           'totalXp', 'weeklyXp', 'weekKey', 'currentStreak', 'longestStreak',
           'totalReadingsCompleted', 'totalCardsReviewed', 'totalConversations',
           'overtakeCount', 'mogCount', 'isPublic', 'updatedAt'

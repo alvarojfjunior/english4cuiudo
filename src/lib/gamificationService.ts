@@ -131,14 +131,9 @@ export async function syncPublicLeaderboardAndGroups(profile: UserProfile): Prom
   const payload = buildLeaderboardPayload(profile, currentWeekKey);
 
   try {
-    const existing = await getDoc(lbRef);
-    if (existing.exists()) {
-      const updatePayload = { ...payload };
-      delete updatePayload.uid;
-      await updateDoc(lbRef, updatePayload);
-    } else {
-      await setDoc(lbRef, payload);
-    }
+    // Substitui o documento inteiro para descartar chaves legadas (doupi/cuiudo/mog)
+    // que quebrariam hasOnly nas rules ao fazer merge parcial com updateDoc.
+    await setDoc(lbRef, payload);
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, `leaderboard/${profile.uid}`);
   }
