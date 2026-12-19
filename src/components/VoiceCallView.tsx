@@ -21,6 +21,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { generateConversationSummary, playTutorSample } from '../lib/api';
+import { auth } from '../lib/firebase';
 import {
   clampTutorSpeed,
   effectiveLevelKey,
@@ -383,8 +384,14 @@ export function VoiceCallView({
       outputCtxRef.current = outputCtx;
       nextStartTimeRef.current = outputCtx.currentTime;
 
+      const idToken = await auth.currentUser?.getIdToken();
+      if (!idToken) {
+        throw new Error('Faça login para usar a IA.');
+      }
       const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const ws = new WebSocket(`${protocol}//${window.location.host}/api/live`);
+      const ws = new WebSocket(
+        `${protocol}//${window.location.host}/api/live?token=${encodeURIComponent(idToken)}`,
+      );
       wsRef.current = ws;
 
       const dueWords = cards

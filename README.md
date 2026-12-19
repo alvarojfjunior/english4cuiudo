@@ -44,7 +44,7 @@ project via the `VITE_FIREBASE_*` variables in `.env` (see `.env.example`);
 4. **Authentication → Settings → Authorized domains:** confirm `localhost`
    is listed (projects you own include it by default; add `127.0.0.1` only
    if you really open the app via that host) **and every production host**
-   the app is served from — currently `english4cuiudo.lexify.tech`
+   the app is served from — currently `fluumi.lexify.tech`
    (the old `english-for-cuiudo.vercel.app` is legacy; see Deploy below).
    Without this, sign-in fails with `auth/unauthorized-domain` — no code
    can bypass Firebase's check. You can list/add domains from the CLI
@@ -52,7 +52,7 @@ project via the `VITE_FIREBASE_*` variables in `.env` (see `.env.example`);
 
    ```bash
    npm run firebase:domain                                  # list current domains
-   npm run firebase:domain -- --add english4cuiudo.lexify.tech
+   npm run firebase:domain -- --add fluumi.lexify.tech
    ```
 5. **Firestore Database:** create the database (production mode is fine —
    the shipped `firestore.rules` becomes the security boundary, step 6).
@@ -75,7 +75,7 @@ needs `TOKEN_PLAN_API_KEY` for `/api/*` and `/api/live`.
 ## Deploy (produção)
 
 **Produção não é mais na Vercel.** Desde 16/12/2026 o app roda em
-**https://english4cuiudo.lexify.tech**, numa VPS Oracle própria
+**https://fluumi.lexify.tech**, numa VPS Oracle própria
 (`live-server`, conta `fariasmariliammo`, 137.131.129.22), sem Docker:
 Node 24 + Caddy (HTTPS automático) via systemd. O `vercel.json` e as
 funções em `api/` são legado da época da Vercel — não usar pra deploy.
@@ -102,7 +102,7 @@ ssh vps-tvmr 'sudo rm -rf /opt/english4cuiudo/dist /opt/english4cuiudo/server.cj
   && sudo cp /tmp/e4c-upload/server.cjs /opt/english4cuiudo/server.cjs \
   && sudo chown -R e4c:e4c /opt/english4cuiudo \
   && sudo systemctl restart english4cuiudo'
-curl https://english4cuiudo.lexify.tech/api/health   # {"ok":true,"hasKey":true}
+curl https://fluumi.lexify.tech/api/health   # {"ok":true,"hasKey":true}
 ```
 
 Segredos: `TOKEN_PLAN_API_KEY` fica **só** no `/opt/english4cuiudo/.env`
