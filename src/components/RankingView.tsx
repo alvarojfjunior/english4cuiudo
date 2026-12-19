@@ -15,15 +15,14 @@ import {
 } from 'lucide-react';
 import {
   computeEffectiveWeeklyXp,
-  CUIUDO_MEDIA,
-  getAvatarUrl,
+  DOUPI_QUOTES,
   getIsoWeekKey,
   getPlayerNickname,
   getUserTimezone,
   getWeekDateKeys,
-  PROFESSOR_QUOTES,
   WEEKLY_CHALLENGES,
 } from '../lib/gamification';
+import { DoupiBlob, UserAvatar } from './DoupiBlob';
 import type { GroupBundle } from '../lib/gamificationService';
 import type {
   CompetitionGroup,
@@ -59,15 +58,15 @@ interface RankedPlayer {
   nickname: string;
   avatarId: string;
   photoURL?: string;
-  cuiudoTitle: string;
-  cuiudoLevel: number;
+  doupiTitle: string;
+  doupiLevel: number;
   score: number;
   currentStreak: number;
 }
 
 const DUEL_TYPE_LABELS: Record<GroupDuel['goalType'], string> = {
-  readings: 'Leituras',
-  cards: 'Flashcards',
+  readings: 'Historinhas',
+  cards: 'Palavras revisadas',
   conversations: 'Conversas',
   xp: 'XP na semana',
 };
@@ -106,11 +105,10 @@ function PodiumStage({
                 {place === 1 && (
                   <Crown className="w-6 h-6 text-[#DAAF37] fill-[#DAAF37]/30 mx-auto mb-1" />
                 )}
-                <img
-                  src={getAvatarUrl(player.avatarId, player.photoURL)}
-                  alt={player.nickname}
-                  referrerPolicy="no-referrer"
-                  className={`rounded-full object-cover border-2 ${accent} ${
+                <UserAvatar
+                  avatarId={player.avatarId}
+                  photoURL={player.photoURL}
+                  className={`rounded-full border-2 ${accent} ${
                     place === 1 ? 'w-16 h-16 sm:w-20 sm:h-20' : 'w-12 h-12 sm:w-14 sm:h-14'
                   }`}
                 />
@@ -130,7 +128,7 @@ function PodiumStage({
                 {isMe ? ' (Você)' : ''}
               </div>
               <div className="text-[11px] text-zinc-400 truncate max-w-full">
-                {player.cuiudoTitle}
+                {player.doupiTitle}
               </div>
               <div className="text-xs font-bold text-[#FFC043] tabular-nums mt-0.5 mb-2">
                 {player.score.toLocaleString('pt-BR')} {scoreLabel}
@@ -199,8 +197,8 @@ export function RankingView({
       nickname: e.nickname,
       avatarId: e.avatarId,
       photoURL: e.photoURL,
-      cuiudoTitle: e.cuiudoTitle,
-      cuiudoLevel: e.cuiudoLevel,
+      doupiTitle: e.doupiTitle,
+      doupiLevel: e.doupiLevel,
       score: scoreMode === 'weekly' ? (e.weekKey === currentWeekKey ? e.weeklyXp : 0) : e.totalXp,
       currentStreak: e.currentStreak,
     }));
@@ -209,16 +207,16 @@ export function RankingView({
       list.push({
         uid: profile.uid,
         nickname: getPlayerNickname(profile),
-        avatarId: profile.avatarId || 'cuiudo_bust',
+        avatarId: profile.avatarId || 'doupi_pink',
         photoURL: profile.photoURL,
-        cuiudoTitle: profile.cuiudoTitle || 'Recruta',
-        cuiudoLevel: profile.cuiudoLevel || 1,
+        doupiTitle: profile.doupiTitle || 'Semente',
+        doupiLevel: profile.doupiLevel || 1,
         score: scoreMode === 'weekly' ? myWeekly : profile.totalXp || 0,
         currentStreak: profile.currentStreak || 0,
       });
     }
 
-    list.sort((a, b) => b.score - a.score || b.cuiudoLevel - a.cuiudoLevel);
+    list.sort((a, b) => b.score - a.score || b.doupiLevel - a.doupiLevel);
     return list;
   }, [publicLeaderboard, profile, scoreMode, currentWeekKey]);
 
@@ -229,12 +227,12 @@ export function RankingView({
       nickname: m.nickname,
       avatarId: m.avatarId,
       photoURL: m.photoURL,
-      cuiudoTitle: m.cuiudoTitle,
-      cuiudoLevel: m.cuiudoLevel,
+      doupiTitle: m.doupiTitle,
+      doupiLevel: m.doupiLevel,
       score: scoreMode === 'weekly' ? (m.weekKey === currentWeekKey ? m.weeklyXp : 0) : m.totalXp,
       currentStreak: m.currentStreak,
     }));
-    list.sort((a, b) => b.score - a.score || b.cuiudoLevel - a.cuiudoLevel);
+    list.sort((a, b) => b.score - a.score || b.doupiLevel - a.doupiLevel);
     return list;
   }, [activeBundle, scoreMode, currentWeekKey]);
 
@@ -242,7 +240,7 @@ export function RankingView({
   const myIndex = currentList.findIndex((p) => p.uid === profile.uid);
   const myRank = myIndex >= 0 ? myIndex + 1 : null;
   const abovePlayer = myIndex > 0 ? currentList[myIndex - 1] : null;
-  const xpToMog =
+  const xpAhead =
     abovePlayer && myIndex >= 0
       ? Math.max(1, abovePlayer.score - currentList[myIndex].score + 1)
       : null;
@@ -310,7 +308,7 @@ export function RankingView({
       await onCreateDuel(activeBundle.group.id, duelGoalType, duelTarget, 50);
       setShowCreateDuel(false);
     } catch (err) {
-      setModalError(err instanceof Error ? err.message : 'Erro ao criar duelo.');
+      setModalError(err instanceof Error ? err.message : 'Erro ao criar o desafio.');
     } finally {
       setModalLoading(false);
     }
@@ -322,10 +320,10 @@ export function RankingView({
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-3xl sm:text-4xl tracking-wide text-white">
-            RANKING DOS CUIUDOS
+            Sua comunidade
           </h1>
           <p className="text-sm text-zinc-400">
-            Temporada semanal · Pratique inglês de verdade para subir e mogar os concorrentes.
+            Uma semana de passinhos de cada vez — sem corrida, só acompanhando quem você gosta.
           </p>
         </div>
 
@@ -419,20 +417,18 @@ export function RankingView({
 
               {!activeBundle && (
                 <div className="bg-[#1A1A1D] border border-white/10 rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6 text-center sm:text-left">
-                  <img
-                    src={CUIUDO_MEDIA.pointing}
-                    alt="Professor Cuiudo"
-                    className="w-28 h-28 rounded-2xl object-cover border border-[#FF8A00]/50 shrink-0"
-                  />
+                  <span className="w-28 h-28 rounded-[24px] bg-[#FF8FC7] border-2 border-[#16130F] inline-flex items-end justify-center overflow-hidden shrink-0">
+                    <DoupiBlob variant="pink" mood="happy" className="w-24 h-24 translate-y-2" />
+                  </span>
                   <div className="space-y-2 flex-1">
                     <div className="text-xs font-bold uppercase tracking-wider text-[#FF8A00]">
-                      Arena de Amigos
+                      Um grupinho só seu
                     </div>
                     <h2 className="text-lg font-bold text-white">
-                      Você ainda não está em nenhum grupo privado
+                      Você ainda não está em nenhum grupo
                     </h2>
                     <p className="text-sm text-zinc-400 leading-relaxed">
-                      "{PROFESSOR_QUOTES.emptyRanking}"
+                      "{DOUPI_QUOTES.emptyRanking}"
                     </p>
                     <div className="pt-2 flex flex-wrap justify-center sm:justify-start gap-2.5">
                       <button
@@ -551,16 +547,14 @@ export function RankingView({
                 )}
               </div>
 
-              {/* Professor Cuiudo Overtake Nudge */}
-              {xpToMog !== null && abovePlayer && (
+              {/* Gentle overtake nudge from the Doupi */}
+              {xpAhead !== null && abovePlayer && (
                 <div className="p-3.5 rounded-2xl bg-[#1A1A1D] border border-[#FF8A00]/40 flex items-center gap-3">
-                  <img
-                    src={CUIUDO_MEDIA.avatarBust}
-                    alt="Professor Cuiudo"
-                    className="w-10 h-10 rounded-xl object-cover shrink-0"
-                  />
+                  <span className="w-10 h-10 rounded-xl bg-[#FF8FC7] border-2 border-[#16130F] inline-flex items-end justify-center overflow-hidden shrink-0">
+                    <DoupiBlob variant="pink" className="w-8 h-8 translate-y-1" />
+                  </span>
                   <p className="text-xs sm:text-sm font-medium text-white">
-                    {PROFESSOR_QUOTES.overtakePrompt(abovePlayer.nickname, xpToMog)}
+                    {DOUPI_QUOTES.overtakePrompt(abovePlayer.nickname, xpAhead)}
                   </p>
                 </div>
               )}
@@ -598,11 +592,10 @@ export function RankingView({
                             >
                               {pos}
                             </span>
-                            <img
-                              src={getAvatarUrl(player.avatarId, player.photoURL)}
-                              alt={player.nickname}
-                              referrerPolicy="no-referrer"
-                              className="w-9 h-9 rounded-full object-cover border border-white/15 shrink-0"
+                            <UserAvatar
+                              avatarId={player.avatarId}
+                              photoURL={player.photoURL}
+                              className="w-9 h-9 rounded-full border-2 border-[#16130F] shrink-0"
                             />
                             <div className="min-w-0">
                               <div className="text-sm font-bold text-white truncate">
@@ -610,7 +603,7 @@ export function RankingView({
                                 {isMe ? ' (Você)' : ''}
                               </div>
                               <div className="text-[11px] text-zinc-400 flex items-center gap-2">
-                                <span className="truncate">{player.cuiudoTitle}</span>
+                                <span className="truncate">{player.doupiTitle}</span>
                                 {player.currentStreak > 0 && (
                                   <span className="inline-flex items-center gap-0.5 text-[#FF8A00] tabular-nums shrink-0">
                                     <Flame className="w-3 h-3 fill-current" />
@@ -632,18 +625,18 @@ export function RankingView({
                 </div>
               )}
 
-              {/* Group Recent Events Feed (MOGOU, level_up, duel_won) */}
+              {/* Group recent events feed */}
               {subTab === 'group' && activeBundle && activeBundle.events.length > 0 && (
                 <section className="space-y-2.5">
                   <h3 className="text-sm font-bold text-zinc-300 uppercase tracking-wider">
-                    Movimentações da arena
+                    Movimentações do grupo
                   </h3>
                   <div className="bg-[#1A1A1D] border border-white/10 rounded-2xl divide-y divide-white/5">
                     {activeBundle.events.slice(0, 8).map((ev) => (
                       <div key={ev.id} className="px-4 py-3 flex items-center gap-3 text-xs">
                         <Swords
                           className={`w-4 h-4 shrink-0 ${
-                            ev.type === 'mog'
+                            ev.type === 'passed'
                               ? 'text-[#FF8A00]'
                               : ev.type === 'duel_won'
                               ? 'text-[#DAAF37]'
@@ -668,7 +661,7 @@ export function RankingView({
           <section className="space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="font-display text-2xl tracking-wide text-white">
-                DESAFIO DA SEMANA
+Desafios da semana
               </h2>
               <span className="text-xs font-semibold text-zinc-400 tabular-nums">
                 {currentWeekKey}
@@ -730,10 +723,10 @@ export function RankingView({
             <div className="flex items-center justify-between gap-3">
               <div>
                 <h2 className="font-display text-2xl tracking-wide text-white">
-                  DUELOS 1V1 NO GRUPO
+                  Desafios em dupla
                 </h2>
                 <p className="text-xs text-zinc-400">
-                  Desafie um amigo do grupo nesta semana e leve o bônus de vencedor.
+                  Combine um desafio com alguém do grupo nesta semana — quem concluir primeiro leva o bônus.
                 </p>
               </div>
               {activeBundle && (
@@ -746,7 +739,7 @@ export function RankingView({
                   className="min-h-[40px] px-4 py-2 rounded-xl bg-[#FF8A00] hover:bg-[#e67c00] text-black text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Swords className="w-4 h-4" />
-                  Lançar duelo
+                  Criar desafio
                 </button>
               )}
             </div>
@@ -755,20 +748,20 @@ export function RankingView({
               <div className="p-6 rounded-2xl bg-[#1A1A1D] border border-white/10 text-center space-y-2">
                 <Trophy className="w-7 h-7 text-[#FF8A00] mx-auto" />
                 <p className="text-sm font-semibold text-white">
-                  Entre ou crie um grupo para duelar 1v1
+                  Entre ou crie um grupo para fazer desafios em dupla
                 </p>
                 <p className="text-xs text-zinc-400">
-                  Duelos semanais ficam visíveis para os membros do seu grupo privado.
+                  Os desafios da semana ficam visíveis para os membros do seu grupo.
                 </p>
               </div>
             ) : activeBundle.duels.length === 0 ? (
               <div className="p-6 rounded-2xl bg-[#1A1A1D] border border-white/10 text-center space-y-2">
                 <Swords className="w-7 h-7 text-[#FF8A00] mx-auto" />
                 <p className="text-sm font-semibold text-white">
-                  Nenhum duelo aberto em {activeBundle.group.name}
+                  Nenhum desafio aberto em {activeBundle.group.name}
                 </p>
                 <p className="text-xs text-zinc-400">
-                  Lance um desafio para ver quem completa primeiro nesta semana!
+                  Crie um desafio e veja quem completa primeiro nesta semana!
                 </p>
               </div>
             ) : (
@@ -835,7 +828,7 @@ export function RankingView({
                           onClick={() => void onAcceptDuel(activeBundle.group.id, duel.id)}
                           className="min-h-[40px] px-4 py-1.5 rounded-xl bg-[#FF8A00] hover:bg-[#e67c00] text-black text-xs font-bold cursor-pointer"
                         >
-                          Aceitar duelo agora
+                          Aceitar o desafio
                         </button>
                       )}
                     </div>
@@ -859,7 +852,7 @@ export function RankingView({
             className="w-full sm:max-w-md bg-[#1A1A1D] border-t sm:border border-white/10 rounded-t-3xl sm:rounded-3xl p-6 space-y-4"
           >
             <div className="flex items-center justify-between">
-              <h2 className="font-display text-2xl text-white">CRIAR GRUPO</h2>
+              <h2 className="font-display text-2xl text-white">Criar um grupinho</h2>
               <button
                 type="button"
                 onClick={() => setShowCreateGroup(false)}
@@ -879,7 +872,7 @@ export function RankingView({
                   maxLength={80}
                   value={groupName}
                   onChange={(e) => setGroupName(e.target.value)}
-                  placeholder="Ex.: Cuiudos da Firma, Tropa do Inglês"
+                  placeholder="Ex.: Amigos do café, Família, Time do trabalho"
                   className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-[#0B0B0B] border border-white/10 text-sm text-white focus:outline-none focus:border-[#FF8A00]"
                 />
               </div>
@@ -903,7 +896,7 @@ export function RankingView({
               disabled={modalLoading}
               className="w-full min-h-[46px] rounded-xl bg-[#FF8A00] hover:bg-[#e67c00] text-black text-sm font-bold disabled:opacity-60 cursor-pointer"
             >
-              {modalLoading ? 'Criando arena...' : 'Criar grupo e gerar código'}
+              {modalLoading ? 'Criando seu grupo…' : 'Criar grupo e gerar código'}
             </button>
           </form>
         </div>
@@ -921,7 +914,7 @@ export function RankingView({
             className="w-full sm:max-w-md bg-[#1A1A1D] border-t sm:border border-white/10 rounded-t-3xl sm:rounded-3xl p-6 space-y-4"
           >
             <div className="flex items-center justify-between">
-              <h2 className="font-display text-2xl text-white">ENTRAR EM GRUPO</h2>
+              <h2 className="font-display text-2xl text-white">Entrar em um grupo</h2>
               <button
                 type="button"
                 onClick={() => setShowJoinGroup(false)}
@@ -968,7 +961,7 @@ export function RankingView({
             className="w-full sm:max-w-md bg-[#1A1A1D] border-t sm:border border-white/10 rounded-t-3xl sm:rounded-3xl p-6 space-y-4"
           >
             <div className="flex items-center justify-between">
-              <h2 className="font-display text-2xl text-white">LANÇAR DUELO 1V1</h2>
+              <h2 className="font-display text-2xl text-white">Novo desafio em dupla</h2>
               <button
                 type="button"
                 onClick={() => setShowCreateDuel(false)}
@@ -981,13 +974,13 @@ export function RankingView({
             <div className="space-y-3">
               <div>
                 <label className="block text-xs font-semibold text-zinc-400 mb-1.5">
-                  Tipo de disputa
+                  Tipo de desafio
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   {(
                     [
-                      { id: 'readings', label: 'Leituras', defaultTarget: 3 },
-                      { id: 'cards', label: 'Flashcards', defaultTarget: 25 },
+                      { id: 'readings', label: 'Historinhas', defaultTarget: 3 },
+                      { id: 'cards', label: 'Palavras revisadas', defaultTarget: 25 },
                       { id: 'conversations', label: 'Conversas', defaultTarget: 2 },
                       { id: 'xp', label: 'XP na semana', defaultTarget: 150 },
                     ] as const
@@ -1033,7 +1026,7 @@ export function RankingView({
               disabled={modalLoading}
               className="w-full min-h-[46px] rounded-xl bg-[#FF8A00] hover:bg-[#e67c00] text-black text-sm font-bold disabled:opacity-60 cursor-pointer"
             >
-              {modalLoading ? 'Publicando...' : 'Abrir desafio (+50 XP pro vencedor)'}
+              {modalLoading ? 'Publicando...' : 'Criar desafio (+50 XP para quem concluir)'}
             </button>
           </form>
         </div>

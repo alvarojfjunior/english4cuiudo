@@ -107,7 +107,7 @@ async function createServer() {
   wss.on("connection", handleLiveConnection);
 
   server.listen(PORT, "0.0.0.0", () => {
-    console.log(`ENGLISH 4 CUIUDO server running on http://0.0.0.0:${PORT}`);
+    console.log(`Doupi server running on http://0.0.0.0:${PORT}`);
   });
 }
 

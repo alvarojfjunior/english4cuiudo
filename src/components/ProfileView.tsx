@@ -3,15 +3,14 @@ import {
   Award,
   Bell,
   Check,
-  Crown,
   Download,
   Flame,
   Gauge,
   Loader2,
   LogOut,
   Plus,
-  Swords,
   Trash2,
+  TrendingUp,
   Volume2,
   VolumeX,
   Zap,
@@ -29,14 +28,14 @@ import {
 import {
   AVATAR_OPTIONS,
   computeEffectiveWeeklyXp,
-  CUIUDO_LEVELS,
   DEFAULT_NOTIFICATION_PREFS,
-  getAvatarUrl,
+  DOUPI_LEVELS,
   getIsoWeekKey,
   getLevelInfoForXp,
   getPlayerNickname,
   getUserTimezone,
 } from '../lib/gamification';
+import { DoupiBlob, UserAvatar } from './DoupiBlob';
 import { DEFAULT_TUTOR_VOICE } from '../lib/tutorVoice';
 import {
   LEVEL_LABELS,
@@ -85,7 +84,7 @@ export function ProfileView({
   onDeleteAccountData,
 }: ProfileViewProps) {
   const [nickname, setNickname] = useState(getPlayerNickname(profile));
-  const [avatarId, setAvatarId] = useState(profile.avatarId || 'cuiudo_bust');
+  const [avatarId, setAvatarId] = useState(profile.avatarId || 'doupi_pink');
   const [displayName, setDisplayName] = useState(profile.displayName);
   const [level, setLevel] = useState<UserLevelChoice>(profile.level);
   const [interests, setInterests] = useState<string[]>(profile.interests);
@@ -177,20 +176,21 @@ export function ProfileView({
 
   return (
     <div className="space-y-8 pb-10 max-w-4xl">
-      {/* Player Sheet ("Ficha do Jogador") */}
+      {/* Profile header */}
       <section className="bg-[#1A1A1D] border border-white/10 rounded-3xl p-5 sm:p-7 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <img
-              src={getAvatarUrl(avatarId, profile.photoURL)}
-              alt={nickname}
-              referrerPolicy="no-referrer"
-              className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-[#FF8A00]"
+            <UserAvatar
+              avatarId={avatarId}
+              photoURL={profile.photoURL}
+              className="w-16 h-16 sm:w-20 sm:h-20 rounded-[22px] border-2 border-[#16130F] shrink-0"
             />
             <div>
               <div className="text-xs font-bold uppercase tracking-wider text-[#DAAF37] flex items-center gap-1.5">
-                <Crown className="w-3.5 h-3.5" />
-                {levelInfo.current.title} · Nível {levelInfo.current.level}
+                <span className="w-5 h-5 rounded-md bg-[#FF8FC7] border border-[#16130F] inline-flex items-end justify-center overflow-hidden">
+                  <DoupiBlob variant="pink" className="w-4 h-4 translate-y-px" />
+                </span>
+                {levelInfo.current.title} · Etapa {levelInfo.current.level}
               </div>
               <h1 className="font-display text-3xl sm:text-4xl tracking-wide text-white">
                 {getPlayerNickname(profile)}
@@ -233,7 +233,7 @@ export function ProfileView({
           <div className="p-3.5 rounded-2xl bg-[#0B0B0B] border border-white/10">
             <div className="text-[11px] text-zinc-400 flex items-center gap-1">
               <Flame className="w-3.5 h-3.5 text-[#FF8A00]" />
-              Streak / Recorde
+              Ritmo / Recorde
             </div>
             <div className="text-xl font-bold text-white tabular-nums mt-1">
               {profile.currentStreak || 0}d / {profile.longestStreak || 0}d
@@ -241,11 +241,11 @@ export function ProfileView({
           </div>
           <div className="p-3.5 rounded-2xl bg-[#0B0B0B] border border-white/10">
             <div className="text-[11px] text-zinc-400 flex items-center gap-1">
-              <Swords className="w-3.5 h-3.5 text-[#DAAF37]" />
-              MOGs feitos
+              <TrendingUp className="w-3.5 h-3.5 text-[#DAAF37]" />
+              Ultrapassagens
             </div>
             <div className="text-xl font-bold text-white tabular-nums mt-1">
-              {profile.mogCount || 0}
+              {profile.overtakeCount || 0}
             </div>
           </div>
         </div>
@@ -257,7 +257,7 @@ export function ProfileView({
           Sua jornada
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-          {CUIUDO_LEVELS.map((lvl) => {
+          {DOUPI_LEVELS.map((lvl) => {
             const reached = (profile.totalXp || 0) >= lvl.minXp;
             const isCurrent = levelInfo.current.level === lvl.level;
             return (
@@ -293,7 +293,7 @@ export function ProfileView({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <label className="block text-xs font-semibold text-zinc-400">
-              Apelido no Ranking
+              Apelido na comunidade
             </label>
             <input
               type="text"
@@ -321,7 +321,7 @@ export function ProfileView({
         {/* Avatar Picker */}
         <div className="space-y-2">
           <label className="block text-xs font-semibold text-zinc-400">
-            Avatar do jogador
+            Seu Doupi
           </label>
           <div className="flex flex-wrap gap-3">
             {AVATAR_OPTIONS.map((opt) => (
@@ -335,13 +335,11 @@ export function ProfileView({
                     : 'border-white/10 bg-[#0B0B0B] hover:border-white/25'
                 }`}
               >
-                <img
-                  src={opt.image}
-                  alt={opt.label}
-                  className="w-12 h-12 rounded-xl object-cover"
-                />
+                <span className="w-12 h-12 rounded-xl border-2 border-[#16130F] inline-flex items-end justify-center overflow-hidden" style={{ backgroundColor: '#FFF6E3' }}>
+                  <DoupiBlob variant={opt.variant} className="w-10 h-10 translate-y-1" />
+                </span>
                 <span className="text-[10px] font-semibold text-zinc-300 truncate w-full text-center">
-                  {opt.label.split(' ')[0]}
+                  {opt.label.replace('Doupi ', '')}
                 </span>
               </button>
             ))}
@@ -410,9 +408,9 @@ export function ProfileView({
 
             <div className="pt-2 border-t border-white/10 flex items-center justify-between gap-3">
               <div>
-                <div className="text-xs font-bold text-white">Ranking Geral Público</div>
+                <div className="text-xs font-bold text-white">Comunidade pública</div>
                 <div className="text-[11px] text-zinc-400">
-                  Aparecer no ranking global dos Cuiudos
+                  Aparecer no ranking da comunidade Doupi
                 </div>
               </div>
               <button
@@ -432,14 +430,14 @@ export function ProfileView({
           <div className="p-4 rounded-2xl bg-[#0B0B0B] border border-white/10 space-y-2.5">
             <div className="flex items-center gap-2 text-sm font-bold text-white">
               <Bell className="w-4 h-4 text-[#FF8A00]" />
-              Notificações na arena
+              Avisos do Doupi
             </div>
             {(
               [
-                { key: 'overtaken', label: 'Alertas de ultrapassagem (MOG)' },
-                { key: 'challenges', label: 'Desafios semanais e duelos' },
+                { key: 'overtaken', label: 'Quando alguém passa você no ranking' },
+                { key: 'challenges', label: 'Desafios da semana e em dupla' },
                 { key: 'achievements', label: 'Medalhas desbloqueadas' },
-                { key: 'streak', label: 'Marcos de streak' },
+                { key: 'streak', label: 'Marcos de ritmo' },
                 { key: 'levelUp', label: 'Subida de nível' },
               ] as const
             ).map((item) => {
@@ -619,7 +617,7 @@ export function ProfileView({
               className="text-xs font-semibold text-zinc-400 inline-flex items-center gap-1.5"
             >
               <Gauge className="w-4 h-4 text-[#FF8A00]" />
-              Velocidade da voz do tutor — {tutorSpeed.toFixed(2)}x · {tutorSpeedLabel(tutorSpeed)}
+              Velocidade da voz do Doupi — {tutorSpeed.toFixed(2)}x · {tutorSpeedLabel(tutorSpeed)}
             </label>
             <button
               type="button"
@@ -671,7 +669,7 @@ export function ProfileView({
               {LEVEL_TUTOR_PRESETS[effectiveLevelKey(profile.level, profile.estimatedLevel)].speechRate.toFixed(2)}x)
             </button>
             <span className="text-[11px] text-zinc-500">
-              Vale para chamadas ao vivo, narração das leituras e pronúncia dos flashcards. É
+              Vale para conversas ao vivo, narração das historinhas e pronúncia das palavras. É
               diferente do volume dos efeitos sonoros acima.
             </span>
           </div>
@@ -679,7 +677,7 @@ export function ProfileView({
 
         <div className="space-y-2">
           <label className="block text-xs font-semibold text-zinc-400">
-            Voz do Professor Cuiudo e narração
+            Voz do Doupi e narração
           </label>
           <div className="min-h-[46px] text-left px-3.5 py-2 rounded-xl border border-[#FF8A00]/60 bg-[#FF8A00]/8">
             <div className="text-sm font-bold text-white">{TUTOR_VOICES[0].label}</div>
@@ -702,7 +700,7 @@ export function ProfileView({
             disabled={saving}
             className="min-h-[46px] px-6 py-2 rounded-xl bg-[#FF8A00] hover:bg-[#e67c00] text-black text-sm font-bold transition-colors disabled:opacity-60 cursor-pointer"
           >
-            {saving ? 'Salvando...' : 'Salvar ficha'}
+            {saving ? 'Salvando...' : 'Salvar alterações'}
           </button>
         </div>
       </section>
@@ -743,7 +741,7 @@ export function ProfileView({
           ) : (
             <div className="p-4 rounded-xl bg-red-950/30 border border-red-900 space-y-3">
               <p className="text-sm text-red-300">
-                Tem certeza? Isso excluirá permanentemente suas leituras, deck FSRS, conversas, XP e histórico.
+                Tem certeza? Isso excluirá permanentemente suas historinhas, palavras guardadas, conversas, XP e histórico.
               </p>
               <div className="flex gap-2">
                 <button

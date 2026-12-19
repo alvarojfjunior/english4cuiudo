@@ -31,7 +31,8 @@ import {
   tutorSpeedLabel,
 } from '../lib/tutorVoice';
 import { isCardDue } from '../lib/fsrs';
-import { CUIUDO_MEDIA, getPlayerNickname, PROFESSOR_QUOTES, XP_CONFIG } from '../lib/gamification';
+import { DOUPI_QUOTES, getPlayerNickname, XP_CONFIG } from '../lib/gamification';
+import { DoupiBlob } from './DoupiBlob';
 import { soundEngine } from '../lib/sound';
 import type {
   CefrLevel,
@@ -409,7 +410,7 @@ export function VoiceCallView({
               objectives: profile.objectives,
               voiceName: profile.preferredVoice,
               speechRate: tutorSpeed,
-              cuiudoTitle: profile.cuiudoTitle || 'Recruta',
+              doupiTitle: profile.doupiTitle || 'Semente',
               currentStreak: profile.currentStreak ?? 0,
               mode,
               vocabFocus: isVocabFocus,
@@ -485,7 +486,7 @@ export function VoiceCallView({
           ? 'Permissão de microfone negada. Libere o acesso ao microfone no navegador para conversar por voz.'
           : err instanceof Error
           ? err.message
-          : 'Não foi possível iniciar a chamada de voz.'
+          : 'Não foi possível iniciar a conversa.'
       );
     }
   }
@@ -547,7 +548,7 @@ export function VoiceCallView({
       setCallError(
         err instanceof Error
           ? err.message
-          : 'Chamada encerrada, mas não foi possível gerar o resumo.'
+          : 'Conversa encerrada, mas não foi possível gerar o resumo.'
       );
       setPhase('lobby');
     }
@@ -568,14 +569,14 @@ export function VoiceCallView({
   if (phase === 'connecting' || phase === 'active') {
     const statusText =
       phase === 'connecting'
-        ? 'Conectando com o Professor Cuiudo...'
+        ? 'Chamando o Doupi…'
         : muted
         ? 'Microfone silenciado'
         : tutorSpeaking
-        ? 'Professor Cuiudo falando'
+        ? 'Doupi falando'
         : userSpeaking
-        ? 'Ouvindo você...'
-        : 'Conectado · Pode falar';
+        ? 'Ouvindo você…'
+        : 'Conectado · pode falar';
 
     return (
       <div className="fixed inset-0 z-50 bg-[#0B0B0B] text-white flex flex-col justify-between p-5 sm:p-8">
@@ -586,24 +587,24 @@ export function VoiceCallView({
               {callMode === 'lesson' && selectedLesson
                 ? `Conversa da lição · ${selectedLesson.level}`
                 : vocabFocus
-                ? 'Revisão de vocabulário por voz'
-                : 'Conversando com o Professor Cuiudo'}
+                ? 'Praticando palavrinhas por voz'
+                : 'Conversando com o Doupi'}
             </div>
             <h2 className="text-base font-bold truncate text-white">
-              {selectedLesson ? selectedLesson.title : 'Professor Cuiudo'}
+              {selectedLesson ? selectedLesson.title : 'Doupi'}
             </h2>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
             <div
               className="flex items-center gap-1 px-1.5 py-1 rounded-xl bg-[#1A1A1D] border border-white/10"
-              title="Velocidade da voz do tutor"
+              title="Velocidade da voz do Doupi"
             >
               <button
                 type="button"
                 onClick={() => applyTutorSpeed(tutorSpeed - 0.15)}
                 disabled={phase !== 'active' || tutorSpeed <= TUTOR_SPEED_MIN}
-                aria-label="Diminuir velocidade do tutor"
+                aria-label="Diminuir a velocidade da voz do Doupi"
                 className="min-h-[32px] min-w-[32px] inline-flex items-center justify-center rounded-lg text-zinc-300 hover:text-[#FF8A00] disabled:opacity-40 cursor-pointer"
               >
                 <Minus className="w-4 h-4" />
@@ -616,7 +617,7 @@ export function VoiceCallView({
                 type="button"
                 onClick={() => applyTutorSpeed(tutorSpeed + 0.15)}
                 disabled={phase !== 'active' || tutorSpeed >= TUTOR_SPEED_MAX}
-                aria-label="Aumentar velocidade do tutor"
+                aria-label="Aumentar a velocidade da voz do Doupi"
                 className="min-h-[32px] min-w-[32px] inline-flex items-center justify-center rounded-lg text-zinc-300 hover:text-[#FF8A00] disabled:opacity-40 cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
@@ -628,7 +629,7 @@ export function VoiceCallView({
           </div>
         </div>
 
-        {/* Center Professor Cuiudo Avatar & Audio Wave */}
+        {/* Center Doupi avatar & audio wave */}
         <div className="max-w-2xl w-full mx-auto flex-1 flex flex-col items-center justify-center gap-5 min-h-0 py-3">
           <div className="relative flex items-center justify-center">
             <div
@@ -640,15 +641,17 @@ export function VoiceCallView({
                   : 'bg-white/15'
               }`}
             >
-              <img
-                src={CUIUDO_MEDIA.headset}
-                alt="Professor Cuiudo"
-                className="w-full h-full rounded-full object-cover bg-[#1A1A1D]"
-              />
+              <span className="w-full h-full rounded-full bg-[#FF8FC7] border-2 border-[#16130F] inline-flex items-end justify-center overflow-hidden">
+                <DoupiBlob
+                  variant="pink"
+                  mood={tutorSpeaking ? 'open' : 'calm'}
+                  className="w-[85%] translate-y-2"
+                />
+              </span>
             </div>
           </div>
 
-          {/* Pulsing Orange Audio Wave Bars */}
+          {/* Pulsing pink audio wave bars */}
           <div className="flex items-center justify-center gap-1.5 h-8" aria-hidden="true">
             {[0, 1, 2, 3, 4, 5, 6, 7].map((bar) => (
               <span
@@ -691,7 +694,7 @@ export function VoiceCallView({
                   }`}
                 >
                   <span className="text-[11px] text-zinc-400 mb-0.5">
-                    {entry.role === 'user' ? 'Você' : 'Professor Cuiudo'}
+                    {entry.role === 'user' ? 'Você' : 'Doupi'}
                   </span>
                   <div
                     className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-sm leading-relaxed ${
@@ -806,7 +809,7 @@ export function VoiceCallView({
             <button
               type="button"
               onClick={() => void handleEndCall()}
-              aria-label="Encerrar chamada"
+              aria-label="Encerrar conversa"
               className="h-14 px-7 rounded-full bg-red-600 hover:bg-red-700 text-white font-bold text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
               <PhoneOff className="w-5 h-5" />
@@ -825,10 +828,10 @@ export function VoiceCallView({
         <Loader2 className="w-8 h-8 animate-spin text-[#FF8A00]" />
         <div className="space-y-1">
           <h2 className="text-lg font-bold text-white">
-            Professor Cuiudo analisando seu papo...
+            O Doupi está organizando nossa conversa…
           </h2>
           <p className="text-sm text-zinc-400">
-            Organizando vocabulário praticado, correções e veredito do treino.
+            Separando as palavrinhas praticadas e os ajustes gentis para você.
           </p>
         </div>
       </div>
@@ -847,7 +850,7 @@ export function VoiceCallView({
               {summaryToShow.lessonTitle ? ` · ${summaryToShow.lessonTitle}` : ''}
             </div>
             <h1 className="font-display text-3xl text-white">
-              Feedback do professor
+              O que o Doupi achou
             </h1>
           </div>
           <button
@@ -875,8 +878,8 @@ export function VoiceCallView({
             <Zap className="w-5 h-5 text-[#FF8A00] shrink-0" />
             <span>
               {lastWasEligible
-                ? `Conversa elegível! Você garantiu +${XP_CONFIG.CONVERSATION_ELIGIBLE} XP e contou para a missão Papo Reto.`
-                : 'Sessão salva no histórico! Para valer XP e streak, converse por pelo menos 3 minutos com 5+ falas.'}
+                ? `Que conversa boa! Você garantiu +${XP_CONFIG.CONVERSATION_ELIGIBLE} XP e completou o momentinho de conversar.`
+                : 'Conversa salva! Para valer XP e manter seu ritmo, converse por pelo menos 3 minutos com 5+ falas.'}
             </span>
           </div>
         )}
@@ -945,7 +948,7 @@ export function VoiceCallView({
             {summaryToShow.nextSuggestions.length > 0 && (
               <div className="space-y-2">
                 <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-400">
-                  Próximas séries
+                  Próximos passinhos
                 </h2>
                 <ul className="space-y-1.5 text-sm text-zinc-300 list-disc pl-4">
                   {summaryToShow.nextSuggestions.map((sug, idx) => (
@@ -964,21 +967,19 @@ export function VoiceCallView({
   return (
     <div className="space-y-8 pb-8">
       <div className="bg-[#1A1A1D] border border-white/10 rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-5">
-        <img
-          src={CUIUDO_MEDIA.headset}
-          alt="Professor Cuiudo"
-          className="w-24 h-24 rounded-2xl object-cover border border-white/10 shrink-0"
-        />
+        <span className="w-24 h-24 rounded-[24px] bg-[#FF8FC7] border-2 border-[#16130F] inline-flex items-end justify-center overflow-hidden shrink-0">
+          <DoupiBlob variant="pink" mood="happy" className="w-20 h-20 translate-y-1.5" />
+        </span>
         <div className="space-y-1.5 text-center sm:text-left">
           <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#FFC043]">
             <Zap className="w-3.5 h-3.5 fill-current" />
             +{XP_CONFIG.CONVERSATION_ELIGIBLE} XP (mínimo 3 min + 5 falas)
           </div>
           <h1 className="font-display text-3xl sm:text-4xl text-white">
-            Conversar com o professor
+            Conversar com o Doupi
           </h1>
           <p className="text-sm text-zinc-400">
-            "{PROFESSOR_QUOTES.voiceLobby[0]}"
+            "{DOUPI_QUOTES.voiceLobby[0]}"
           </p>
         </div>
       </div>
@@ -998,7 +999,7 @@ export function VoiceCallView({
           <div className="space-y-1 min-w-0">
             <h2 className="text-base font-bold text-white inline-flex items-center gap-2">
               <Gauge className="w-4 h-4 text-[#FF8A00]" />
-              Velocidade da voz do tutor
+              Velocidade da voz do Doupi
             </h2>
             <p className="text-sm text-zinc-400 leading-relaxed">
               Para o seu nível{' '}
@@ -1008,7 +1009,7 @@ export function VoiceCallView({
               começamos em{' '}
               {LEVEL_TUTOR_PRESETS[effectiveLevelKey(profile.level, profile.estimatedLevel)].speechRate.toFixed(2)}x
               {profile.tutorSpeed === undefined ? ' (padrão do nível)' : ''}. Você pode mudar
-              agora ou durante a chamada, sem desligar.
+              agora ou durante a conversa, sem precisar desligar.
             </p>
           </div>
           <button
@@ -1034,7 +1035,7 @@ export function VoiceCallView({
             step={0.05}
             value={tutorSpeed}
             onChange={(e) => setTutorSpeed(clampTutorSpeed(Number(e.target.value)))}
-            aria-label="Velocidade da voz do tutor"
+            aria-label="Velocidade da voz do Doupi"
             className="flex-1 accent-[#FF8A00] cursor-pointer"
           />
           <span className="text-sm font-bold tabular-nums text-[#FFC043] min-w-[96px] text-right">
@@ -1078,9 +1079,9 @@ export function VoiceCallView({
             <div className="w-11 h-11 rounded-xl bg-[#FF8A00]/15 text-[#FF8A00] flex items-center justify-center">
               <Phone className="w-5 h-5" />
             </div>
-            <h2 className="text-lg font-bold text-white">Papo reto personalizado</h2>
+            <h2 className="text-lg font-bold text-white">Uma conversa livre</h2>
             <p className="text-sm text-zinc-400 leading-relaxed">
-              O Professor Cuiudo puxa conversa sobre seus interesses e calibra seu nível em tempo real.
+              O Doupi puxa papo sobre o que você gosta e se ajusta ao seu nível em tempo real.
             </p>
           </div>
           <button
@@ -1089,7 +1090,7 @@ export function VoiceCallView({
             className="w-full min-h-[48px] px-5 py-2.5 rounded-xl bg-[#FF8A00] hover:bg-[#e67c00] text-black text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
           >
             <Mic className="w-4 h-4" />
-            Iniciar ligação agora
+            Começar a conversar
           </button>
         </div>
 
@@ -1098,9 +1099,9 @@ export function VoiceCallView({
             <div className="w-11 h-11 rounded-xl bg-[#0B0B0B] border border-white/10 text-[#FFC043] flex items-center justify-center">
               <Layers className="w-5 h-5" />
             </div>
-            <h2 className="text-lg font-bold text-white">Treinar vocabulário falando</h2>
+            <h2 className="text-lg font-bold text-white">Praticar palavrinhas falando</h2>
             <p className="text-sm text-zinc-400 leading-relaxed">
-              Diálogo focado nas palavras pendentes e difíceis do seu deck FSRS ({dueCount} pendentes).
+              Um papo leve com as palavras que estão esperando por você ({dueCount} para revisitar).
             </p>
           </div>
           <button
@@ -1109,7 +1110,7 @@ export function VoiceCallView({
             className="w-full min-h-[48px] px-5 py-2.5 rounded-xl border border-white/15 bg-[#0B0B0B] hover:border-[#FF8A00] text-white text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
           >
             <Mic className="w-4 h-4 text-[#FF8A00]" />
-            Conversar com foco no deck
+            Conversar praticando palavras
           </button>
         </div>
       </div>
@@ -1117,7 +1118,7 @@ export function VoiceCallView({
       {/* Lesson-based conversation */}
       {lessons.length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-base font-bold text-white">Conversar sobre uma leitura</h2>
+          <h2 className="text-base font-bold text-white">Conversar sobre uma historinha</h2>
           <div className="bg-[#1A1A1D] border border-white/10 rounded-3xl divide-y divide-white/5 overflow-hidden">
             {lessons.slice(0, 5).map((lesson) => (
               <button

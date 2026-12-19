@@ -72,7 +72,7 @@ export function StreakModal({ open, profile, activities, onClose }: StreakModalP
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-2xl tracking-wide text-white">SEU STREAK</h2>
+          <h2 className="font-display text-2xl tracking-wide text-white">Seu ritmo</h2>
           <button
             type="button"
             onClick={onClose}
@@ -193,10 +193,10 @@ export function StreakModal({ open, profile, activities, onClose }: StreakModalP
         {/* Qualifying Rules */}
         <div className="p-4 rounded-2xl bg-[#0B0B0B] border border-white/10 space-y-1.5">
           <div className="text-xs font-semibold text-[#FFC043] uppercase tracking-wider">
-            Como manter a sequência viva
+            Como manter o ritmo
           </div>
           <p className="text-xs text-zinc-400 leading-relaxed">
-            Conclua 1 leitura, revise 5 flashcards ou faça 1 conversa válida (3+ min e 5+ falas) no dia. Só abrir o app não conta!
+            Leia uma historinha, revise 5 palavrinhas ou converse com o Doupi por 3+ min (5+ falas) no dia. Só abrir o app não conta — mas um minutinho de prática já vale muito!
           </p>
         </div>
       </div>

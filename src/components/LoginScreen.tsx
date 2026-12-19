@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Award, BookOpen, Flame, Layers, Mic, Swords, Trophy } from 'lucide-react';
+import { BookOpen, Flame, Heart, Layers, Mic, Trophy, Users } from 'lucide-react';
 import { getGoogleSignInErrorMessage, signInWithGoogle } from '../lib/firebase';
-import { CUIUDO_MEDIA } from '../lib/gamification';
+import { DoupiBlob, DoupiWordmark } from './DoupiBlob';
 
 interface LoginScreenProps {
   isDark?: boolean;
@@ -10,12 +10,12 @@ interface LoginScreenProps {
 }
 
 const HIGHLIGHTS = [
-  { icon: Flame, text: 'Streak diário e treino consistente sem enrolação' },
-  { icon: Trophy, text: 'XP, 7 níveis de evolução e Ranking dos Cuiudos' },
-  { icon: Swords, text: 'Grupos privados para mogar seus amigos' },
-  { icon: BookOpen, text: 'Leituras com IA + tradução contextual e narração' },
-  { icon: Layers, text: 'Deck único inteligente com repetição espaçada FSRS' },
-  { icon: Mic, text: 'Conversação por voz em tempo real com Professor Cuiudo' },
+  { icon: BookOpen, text: 'Historinhas curtinhas, feitas para o seu nível e os seus interesses' },
+  { icon: Layers, text: 'Palavrinhas guardadas — o Doupi te ajuda a lembrá-las na hora certa' },
+  { icon: Mic, text: 'Conversas ao vivo com o Doupi, sem pressa e sem vergonha de errar' },
+  { icon: Flame, text: 'Um pouquinho por dia: seu ritmo vira hábito, dia após dia' },
+  { icon: Users, text: 'Grupinhos para aprender junto de quem você gosta' },
+  { icon: Trophy, text: 'Medalhas gentis para celebrar cada passinho seu' },
 ];
 
 export function LoginScreen({ initialError }: LoginScreenProps) {
@@ -41,40 +41,36 @@ export function LoginScreen({ initialError }: LoginScreenProps) {
 
   return (
     <div className="min-h-screen bg-[#0B0B0B] text-white flex flex-col">
-      <header className="w-full max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <img
-            src={CUIUDO_MEDIA.avatarBust}
-            alt="Professor Cuiudo"
-            className="w-8 h-8 rounded-lg object-cover border border-white/15"
-          />
-          <span className="font-logo text-2xl text-white">
-            ENGLISH<span className="text-[#FF8A00]">4</span>CUIUDO
+      <header className="w-full max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <span className="w-10 h-10 rounded-2xl bg-[#FF8FC7] border-2 border-[#16130F] inline-flex items-end justify-center overflow-hidden shrink-0">
+            <DoupiBlob variant="pink" className="w-8 h-8 translate-y-1" />
           </span>
+          <DoupiWordmark className="text-3xl text-white" />
         </div>
-        <span className="text-xs font-semibold text-zinc-400 hidden sm:inline">
-          Arena de Treinamento em Inglês
+        <span className="text-xs font-bold text-black border-2 border-[#16130F] bg-[#FFFBF2] rounded-full px-4 py-2 hidden sm:inline-flex items-center gap-1.5">
+          <Heart className="w-3.5 h-3.5 text-[#D6337F] fill-[#D6337F]" />
+          Um amigo para o seu inglês
         </span>
       </header>
 
       <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-8 lg:py-12 flex items-center">
         <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          {/* Left Copy & CTA */}
-          <div className="lg:col-span-6 space-y-6">
-            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#FF8A00]">
-              <Award className="w-4 h-4 text-[#DAAF37]" />
-              Com o Professor Cuiudo
+          {/* Left copy & CTA */}
+          <div className="lg:col-span-6 space-y-7">
+            <div className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.14em] bg-[#FF8FC7] text-black border-2 border-[#16130F] rounded-full px-4 py-2">
+              Historinhas · Palavras · Conversas
             </div>
 
-            <h1 className="font-display text-5xl sm:text-6xl lg:text-7xl leading-[0.95] tracking-wide text-white">
-              ENGLISH <span className="text-[#FF8A00]">4</span> CUIUDO
+            <h1 className="font-display font-black text-5xl sm:text-6xl lg:text-7xl leading-[0.95] text-white">
+              Inglês sem pressa, conversando com o Doupi.
             </h1>
 
             <p className="text-base sm:text-lg text-zinc-300 max-w-xl leading-relaxed">
-              Aprenda inglês de verdade, evolua do nível{' '}
-              <span className="text-white font-semibold">Recruta</span> até{' '}
-              <span className="text-[#DAAF37] font-semibold">Cuiudo Lendário</span> e mogue
-              seus concorrentes no ranking.
+              Eu sou o <span className="text-white font-bold">Doupi</span> — um blob pequeno com um
+              grande plano: te acompanhar com historinhas curtinhas, palavrinhas guardadas com
+              carinho e conversas ao vivo,{' '}
+              <span className="text-white font-semibold">sempre no seu ritmo</span>.
             </p>
 
             <div className="pt-1 space-y-3 max-w-sm">
@@ -82,25 +78,25 @@ export function LoginScreen({ initialError }: LoginScreenProps) {
                 type="button"
                 onClick={handleLogin}
                 disabled={loading}
-                className="w-full min-h-[52px] px-6 py-3.5 rounded-2xl bg-[#FF8A00] hover:bg-[#e67c00] text-black font-bold text-sm sm:text-base flex items-center justify-center gap-3 transition-colors disabled:opacity-60 cursor-pointer"
+                className="w-full min-h-[56px] px-6 py-3.5 rounded-full bg-[#FFFBF2] border-2 border-[#16130F] text-black font-bold text-sm sm:text-base flex items-center justify-center gap-3 transition-transform hover:-translate-y-0.5 disabled:opacity-60 cursor-pointer"
               >
                 <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                   <path
-                    fill="currentColor"
-                    d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27c3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10c5.35 0 9.25-3.67 9.25-9.09c0-1.15-.15-1.81-.15-1.81Z"
+                    fill="#4285F4"
+                    d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27 3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10 5.35 0 9.25-3.67 9.25-9.09 0-1.15-.15-1.81-.15-1.81Z"
                   />
                 </svg>
-                {loading ? 'Entrando na arena...' : 'Entrar com Google'}
+                {loading ? 'Chegando aí…' : 'Continuar com Google'}
               </button>
 
               {error && (
-                <p className="text-sm text-red-400" role="alert">
+                <p className="text-sm text-red-500 font-medium" role="alert">
                   {error}
                 </p>
               )}
 
-              <p className="text-xs text-zinc-500">
-                "Fala, cuiudinho. Menos desculpa, mais inglês." — Professor Cuiudo
+              <p className="text-sm font-medium text-zinc-400 italic">
+                “Um passinho de cada vez.” — Doupi
               </p>
             </div>
 
@@ -109,34 +105,45 @@ export function LoginScreen({ initialError }: LoginScreenProps) {
                 const Icon = item.icon;
                 return (
                   <div key={item.text} className="flex items-start gap-2.5 text-xs text-zinc-300">
-                    <Icon className="w-4 h-4 text-[#FF8A00] shrink-0 mt-0.5" />
-                    <span>{item.text}</span>
+                    <span className="w-6 h-6 rounded-full bg-[#FF8FC7] border-2 border-[#16130F] inline-flex items-center justify-center shrink-0 mt-0.5">
+                      <Icon className="w-3.5 h-3.5 text-black" />
+                    </span>
+                    <span className="pt-1">{item.text}</span>
                   </div>
                 );
               })}
             </div>
           </div>
 
-          {/* Right Professor Cuiudo Hero Visual */}
+          {/* Right visual: Doupi and friends, “here when you need us” */}
           <div className="lg:col-span-6">
-            <div className="relative rounded-3xl overflow-hidden bg-[#1A1A1D] border border-white/10">
-              <img
-                src={CUIUDO_MEDIA.hero}
-                alt="Professor Cuiudo"
-                className="w-full h-[360px] sm:h-[460px] object-cover object-top"
-              />
-              <div className="p-5 sm:p-6 bg-[#1A1A1D] border-t border-white/10 flex items-center justify-between gap-4">
-                <div>
-                  <div className="text-xs font-bold uppercase tracking-wider text-[#FFC043]">
-                    Mestre da Jornada
-                  </div>
-                  <div className="text-base font-bold text-white mt-0.5">
-                    Professor Cuiudo
-                  </div>
-                </div>
-                <span className="text-xs font-semibold text-zinc-400 text-right">
-                  Leitura · Deck FSRS · Voz ao vivo
-                </span>
+            <div className="doupi-card-forest relative overflow-hidden p-6 sm:p-8">
+              <div className="flex items-end justify-center pt-6 sm:pt-10 pb-2">
+                <DoupiBlob variant="olive" className="w-36 sm:w-48 shrink-0" />
+                <DoupiBlob variant="blue" className="w-28 sm:w-36 -ml-8 sm:-ml-10 shrink-0" />
+                <DoupiBlob
+                  variant="pink"
+                  mood="happy"
+                  className="w-20 sm:w-24 -ml-10 sm:-ml-14 mb-0 shrink-0 relative z-10"
+                />
+              </div>
+
+              <div className="text-center space-y-3 pt-4 pb-2">
+                <h2 className="font-display font-black text-4xl sm:text-5xl leading-[1.02] text-[#FFFBF2]">
+                  Estou aqui quando você precisar
+                </h2>
+                <p className="text-sm sm:text-base text-[#FFFBF2]/80 max-w-sm mx-auto leading-relaxed">
+                  De manhã, na pausa do almoço ou na volta para casa — é só chamar. Sem prova, sem
+                  nota, sem pressa.
+                </p>
+                <button
+                  type="button"
+                  onClick={handleLogin}
+                  disabled={loading}
+                  className="mt-2 min-h-[48px] px-8 py-2.5 rounded-full bg-[#FF8FC7] border-2 border-[#16130F] text-black text-sm font-black inline-flex items-center justify-center gap-2 transition-transform hover:-translate-y-0.5 disabled:opacity-60 cursor-pointer"
+                >
+                  {loading ? 'Chegando aí…' : 'Vem conversar comigo'}
+                </button>
               </div>
             </div>
           </div>

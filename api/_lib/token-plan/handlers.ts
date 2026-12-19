@@ -181,7 +181,7 @@ export async function summarizeConversation(body: Body) {
     const transcriptText = Array.isArray(transcript)
       ? transcript
           .map((t: { role?: string; text?: string }) =>
-            `${t.role === "user" ? "Student" : "Professor Cuiudo"}: ${String(t.text || "")}`
+            `${t.role === "user" ? "Student" : "Doupi"}: ${String(t.text || "")}`
           )
           .join("\n")
           .slice(0, 12000)
@@ -189,21 +189,21 @@ export async function summarizeConversation(body: Body) {
 
     if (!transcriptText.trim()) {
       return {
-        topics: [lessonTitle || "Aquecimento rápido"],
+        topics: [lessonTitle || "Um oi rapidinho"],
         practicedVocabulary: [],
         corrections: [],
-        improvements: ["Sessão encerrada antes de registrar falas suficientes para análise."],
+        improvements: ["Nossa conversa foi curtinha dessa vez — sem problema nenhum."],
         nextSuggestions: [
-          "Fale pelo menos 5 frases em 3 minutos na próxima chamada para garantir XP e streak.",
+          "Quando quiser, converse com o Doupi por uns 3 minutinhos (5+ falas) para valer XP e manter seu ritmo.",
         ],
         summaryText:
-          "Papo reto: você desligou antes mesmo de suar a camisa. Volta lá e manda pelo menos 3 minutos de conversa!",
+          "Nossa conversa foi curtinha dessa vez, e está tudo bem! Quando você quiser, a gente bate um papo mais longo, sem pressa nenhuma.",
         eligibleForXp: false,
         userTurns,
       };
     }
 
-    const prompt = `Analyze this English voice training call between a Brazilian learner (declared level: ${userLevel}) and Professor Cuiudo (their confident, funny, direct, athletic goat English coach).
+    const prompt = `Analyze this English voice conversation between a Brazilian learner (declared level: ${userLevel}) and Doupi (their warm, friendly little blob companion who teaches English gently and playfully).
 Mode: ${mode === "lesson" ? `Based on reading "${lessonTitle}"` : "Free conversation"}
 Duration: ${safeDuration} seconds
 User turns: ${userTurns}
@@ -212,16 +212,16 @@ Target vocabulary from deck/lesson: ${Array.isArray(targetVocab) ? targetVocab.s
 Transcript:
 ${transcriptText}
 
-Produce a helpful summary in Brazilian Portuguese keeping Professor Cuiudo's voice (confident, funny, direct, motivating like a gym coach, never demeaning):
+Produce a helpful summary in Brazilian Portuguese keeping Doupi's voice (warm, kind, gently playful and encouraging, never demeaning or pressuring):
 - "topics": 1 to 4 short topics discussed (in Portuguese).
 - "practicedVocabulary": up to 10 English words/expressions the student actively used or practiced.
 - "corrections": up to 5 most important, high-impact language corrections from the student's speech (each with "original" in English, "corrected" in natural English, and "explanationPt" concisely in Brazilian Portuguese).
-- "improvements": 2 to 3 constructive points to improve (in Portuguese, direct coach tone).
-- "nextSuggestions": 2 to 3 concrete suggestions for the next training session (in Portuguese).
-- "summaryText": a concise 2-3 sentence verdict from Professor Cuiudo in Portuguese capturing what was discussed, praising real effort, or teasing lightly if the call was super short.`;
+- "improvements": 2 to 3 constructive points to improve (in Portuguese, kind companion tone).
+- "nextSuggestions": 2 to 3 concrete suggestions for the next conversation (in Portuguese).
+- "summaryText": a concise 2-3 sentence note from Doupi in Portuguese capturing what was discussed and celebrating the effort — warm and gentle, especially if the call was super short.`;
 
     const parsed = (await chatJson({
-      system: "You are Professor Cuiudo summarizing a voice English lesson for a Brazilian student.",
+      system: "You are Doupi, a warm and friendly companion summarizing a voice English conversation for a Brazilian learner.",
       user: prompt,
       schemaName: "conversation_summary",
       schema: {
@@ -284,21 +284,21 @@ export async function recommend(body: Body) {
     } = body ?? {};
 
     const effectiveLevel = level === "unknown" ? estimatedLevel || "B1" : level;
-    const prompt = `You are Professor Cuiudo, a charismatic, funny, competitive muscular goat English coach. Suggest the single best next English training activity for your student right now.
+    const prompt = `You are Doupi, a warm, friendly little blob companion who helps a Brazilian learner practice English gently. Suggest the single best next little activity for your friend right now.
 - Level: ${effectiveLevel}
 - Interests: ${Array.isArray(interests) ? interests.join(", ") : "geral"}
 - Pending FSRS cards due: ${dueCardsCount}
 - Last lesson: ${lastLesson ? `"${(lastLesson as { title?: string }).title}" (readingDone=${(lastLesson as { readingCompleted?: boolean }).readingCompleted}, vocabDone=${(lastLesson as { vocabPracticed?: boolean }).vocabPracticed}, voiceDone=${(lastLesson as { conversationCompleted?: boolean }).conversationCompleted})` : "None yet"}
 - Recent conversation notes: ${Array.isArray(recentSummaries) ? recentSummaries.slice(0, 2).join(" | ") : "None"}
 
-Respond in Brazilian Portuguese with Professor Cuiudo's direct, punchy, witty coach tone (never insulting):
+Respond in Brazilian Portuguese with Doupi's warm, gentle and encouraging tone (never pressuring):
 - "actionType": "reading" | "vocab" | "conversation"
-- "headline": short motivating action headline (max 8 words, e.g. "Bora matar esse deck antes que esfrie")
-- "reason": 1 punchy sentence explaining why this is the smart play right now
+- "headline": short kind action headline (max 8 words, e.g. "Que tal uma historinha curtinha?")
+- "reason": 1 reassuring sentence explaining why this is a lovely next step right now
 - "suggestedTopic": a fresh, specific English topic idea if they pick reading or free conversation.`;
 
     return await chatJson({
-      system: "You are Professor Cuiudo, an English coach for Brazilian learners.",
+      system: "You are Doupi, a warm and friendly English companion for Brazilian learners.",
       user: prompt,
       schemaName: "training_recommendation",
       schema: {

@@ -2,45 +2,48 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  /* Headings are calm Montserrat; Anton is reserved for the wordmark (.font-logo). */
-  --font-display: "Montserrat", system-ui, -apple-system, sans-serif;
-  --font-logo: "Anton", Impact, sans-serif;
-  --font-sans: "Montserrat", system-ui, -apple-system, sans-serif;
+  --font-display: "Archivo", system-ui, -apple-system, sans-serif;
+  --font-logo: "Archivo", system-ui, sans-serif;
+  --font-sans: "Archivo", system-ui, -apple-system, sans-serif;
   --font-serif: "Source Serif 4", Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-charcoal: #0B0B0B;
-  --color-graphite: #1A1A1D;
-  --color-graphite-soft: #222227;
-  --color-cuiudo-orange: #FF8A00;
-  --color-cuiudo-amber: #FFC043;
-  --color-cuiudo-gold: #DAAF37;
+  --color-doupi-cream: #fffbf2;
+  --color-doupi-taupe: #dcd0be;
+  --color-doupi-ink: #16130f;
+  --color-doupi-pink: #ff8fc7;
+  --color-doupi-pink-deep: #e7549c;
+  --color-doupi-olive: #8a9a4b;
+  --color-doupi-forest: #1f4636;
+  --color-doupi-blue: #93a9bc;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
-    background-color: #0f0e0c;
-    color: #f4f1ea;
+    background-color: #1f4636;
+    color: #fffbf2;
     color-scheme: dark;
     -webkit-tap-highlight-color: transparent;
   }
 
   html.light {
     color-scheme: light;
-    background-color: #FAF7F1;
-    color: #1C1917;
+    background-color: #dcd0be;
+    color: #16130f;
   }
 
   .font-display {
     font-family: var(--font-display);
     font-weight: 800;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.025em;
   }
 
   .font-logo {
     font-family: var(--font-logo);
-    letter-spacing: 0.04em;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    text-transform: lowercase;
   }
 
   .tabular-nums {
@@ -128,101 +131,61 @@
 }
 
 /*
- * Calm-theme bridge (unlayered CSS beats Tailwind's layered utilities).
- * Components were authored with dark-palette utility classes
- * (bg-[#0B0B0B], bg-[#1A1A1D], text-white, border-white/10, ...).
- * In dark mode we warm-soften those surfaces; in light mode (.light on <html>)
- * the same classes are remapped to a warm paper palette so every existing
- * screen becomes calm without rewriting each component.
- * Orange (#FF8A00) stays reserved for primary actions/active states.
+ * Doupi theme bridge (unlayered CSS beats Tailwind's layered utilities).
+ * Components were authored with the previous dark palette classes
+ * (bg-[#0B0B0B], bg-[#1A1A1D], bg-[#FF8A00], text-white, ...). They are
+ * remapped here to the Doupi look from the reference: warm taupe page,
+ * cream cards with a thick ink outline, bubblegum-pink primary actions
+ * and olive accents. Dark mode keeps the same identity on deep forest
+ * green instead of taupe.
  */
-.font-display {
-  letter-spacing: -0.015em;
-}
-
-/* Refined dark system: quiet warm charcoal surfaces separated by hairlines,
-   warm grays instead of cool zinc, tighter radii, orange reserved for CTAs. */
 .rounded-3xl {
-  border-radius: 18px;
+  border-radius: 28px;
 }
 .rounded-2xl {
-  border-radius: 14px;
+  border-radius: 20px;
+}
+.rounded-xl {
+  border-radius: 16px;
 }
 
-html:not(.light) .bg-\[\#0B0B0B\] {
-  background-color: #0f0e0c;
+.doupi-card {
+  background-color: #fffbf2;
+  color: #16130f;
+  border: 2px solid #16130f;
+  border-radius: 28px;
 }
-html:not(.light) .bg-\[\#1A1A1D\] {
-  background-color: #171512;
+.doupi-card-pink {
+  background-color: #ff8fc7;
+  color: #16130f;
+  border: 2px solid #16130f;
+  border-radius: 28px;
 }
-html:not(.light) .text-white {
-  color: #f4f1ea;
+.doupi-card-forest {
+  background-color: #1f4636;
+  color: #fffbf2;
+  border: 2px solid #16130f;
+  border-radius: 28px;
 }
-html:not(.light) .text-zinc-100,
-html:not(.light) .text-zinc-200 {
-  color: #ece7de;
-}
-html:not(.light) .text-zinc-300 {
-  color: #d6d0c7;
-}
-html:not(.light) .text-zinc-400 {
-  color: #a39e96;
-}
-html:not(.light) .text-zinc-500 {
-  color: #8b857c;
-}
-html:not(.light) .text-zinc-600 {
-  color: #6f6a62;
-}
-html:not(.light) .text-\[\#FFC043\] {
-  color: #d8b45a;
-}
-html:not(.light) .border-white\/5 {
-  border-color: rgb(255 255 255 / 0.05);
-}
-html:not(.light) .border-white\/10 {
-  border-color: rgb(255 255 255 / 0.07);
-}
-html:not(.light) .border-white\/15 {
-  border-color: rgb(255 255 255 / 0.09);
-}
-html:not(.light) .border-white\/20 {
-  border-color: rgb(255 255 255 / 0.12);
-}
-html:not(.light) .border-white\/25 {
-  border-color: rgb(255 255 255 / 0.16);
-}
-html:not(.light) .hover\:border-white\/25:hover {
-  border-color: rgb(255 255 255 / 0.16);
-}
-html:not(.light) .divide-white\/5 > * {
-  border-color: rgb(255 255 255 / 0.06);
-}
-/* Decorative orange icon tiles go neutral; solid orange stays for primary CTAs. */
-html:not(.light) .bg-\[\#FF8A00\]\/15,
-html:not(.light) .bg-\[\#FFC043\]\/15 {
-  background-color: rgb(255 255 255 / 0.06);
-}
-html:not(.light) .bg-\[\#FF8A00\]\/15.text-\[\#FF8A00\] {
-  color: #e9e2d6;
-}
-/* Voice-call orbs/bars: quiet warm white instead of pulsing orange floods. */
-html:not(.light) .animate-voice-orb {
-  background-color: rgb(255 255 255 / 0.16);
-}
-html:not(.light) .animate-bar-wave {
-  background-color: #ede6da;
+html:not(.light) .doupi-card {
+  background-color: #28513f;
+  color: #fffbf2;
 }
 
+/* ---------- Light (taupe + cream + ink + pink) ---------- */
 html.light .bg-\[\#0B0B0B\] {
-  background-color: #faf7f1;
+  background-color: #dcd0be;
+}
+html.light .bg-\[\#0B0B0B\]\/95 {
+  background-color: rgb(220 208 190 / 0.95);
 }
 html.light .bg-\[\#1A1A1D\],
 html.light .bg-\[\#121214\] {
-  background-color: #ffffff;
+  background-color: #fffbf2;
+  border: 2px solid #16130f;
 }
 html.light .text-white {
-  color: #1c1917;
+  color: #16130f;
 }
 html.light .text-white.bg-red-600,
 html.light .text-white.bg-red-700 {
@@ -230,74 +193,219 @@ html.light .text-white.bg-red-700 {
 }
 html.light .text-zinc-100,
 html.light .text-zinc-200 {
-  color: #292524;
+  color: #2b2620;
 }
 html.light .text-zinc-300 {
-  color: #44403c;
+  color: #4a443b;
 }
 html.light .text-zinc-400 {
-  color: #78716c;
+  color: #6e675d;
 }
 html.light .text-zinc-500 {
-  color: #a8a29e;
+  color: #8a8378;
 }
 html.light .text-zinc-600 {
   color: #57534e;
 }
-html.light .text-\[\#FF8A00\] {
-  color: #c25e00;
-}
-html.light .text-\[\#FFC043\] {
-  color: #9a6206;
-}
-html.light .text-\[\#DAAF37\] {
-  color: #8a6d1f;
-}
 html.light .bg-white\/5 {
-  background-color: rgb(28 25 23 / 0.045);
+  background-color: rgb(22 19 15 / 0.05);
 }
 html.light .bg-white\/10 {
-  background-color: rgb(28 25 23 / 0.08);
+  background-color: rgb(22 19 15 / 0.09);
 }
 html.light .bg-white\/15 {
-  background-color: rgb(28 25 23 / 0.1);
-}
-html.light .bg-white\/20 {
-  background-color: rgb(28 25 23 / 0.13);
+  background-color: rgb(22 19 15 / 0.12);
 }
 html.light .hover\:bg-white\/5:hover {
-  background-color: rgb(28 25 23 / 0.05);
+  background-color: rgb(22 19 15 / 0.05);
 }
 html.light .hover\:text-white:hover {
-  color: #1c1917;
+  color: #16130f;
 }
 html.light .border-white\/5 {
-  border-color: rgb(28 25 23 / 0.07);
+  border-color: rgb(22 19 15 / 0.14);
 }
 html.light .border-white\/10 {
-  border-color: rgb(28 25 23 / 0.12);
+  border-color: #16130f;
 }
 html.light .border-white\/15 {
-  border-color: rgb(28 25 23 / 0.18);
+  border-color: rgb(22 19 15 / 0.55);
 }
 html.light .border-white\/20 {
-  border-color: rgb(28 25 23 / 0.22);
+  border-color: rgb(22 19 15 / 0.7);
 }
 html.light .border-white\/25 {
-  border-color: rgb(28 25 23 / 0.28);
+  border-color: #16130f;
 }
 html.light .hover\:border-white\/25:hover {
-  border-color: rgb(28 25 23 / 0.28);
+  border-color: #16130f;
 }
 html.light .divide-white\/5 > * {
-  border-color: rgb(28 25 23 / 0.08);
+  border-color: rgb(22 19 15 / 0.14);
 }
 html.light .placeholder\:text-zinc-500::placeholder {
-  color: #a8a29e;
+  color: #8a8378;
 }
-html.light .animate-voice-orb {
-  background-color: rgb(28 25 23 / 0.14);
+
+/* Pink primary (was orange) */
+html.light .bg-\[\#FF8A00\] {
+  background-color: #ff8fc7;
 }
-html.light .animate-bar-wave {
-  background-color: #44403c;
+html.light .hover\:bg-\[\#e67c00\]:hover {
+  background-color: #f273ac;
+}
+html.light .text-\[\#FF8A00\] {
+  color: #d6337f;
+}
+html.light .bg-\[\#FF8A00\]\/15 {
+  background-color: rgb(255 143 199 / 0.28);
+}
+html.light .bg-\[\#FF8A00\]\/12 {
+  background-color: rgb(255 143 199 / 0.22);
+}
+html.light .bg-\[\#FF8A00\]\/8 {
+  background-color: rgb(255 143 199 / 0.15);
+}
+html.light .border-\[\#FF8A00\] {
+  border-color: #16130f;
+}
+html.light .border-\[\#FF8A00\]\/40,
+html.light .border-\[\#FF8A00\]\/50,
+html.light .border-\[\#FF8A00\]\/60 {
+  border-color: rgb(214 51 127 / 0.45);
+}
+html.light .accent-\[\#FF8A00\] {
+  accent-color: #e7549c;
+}
+
+/* Olive accents (were amber/gold) */
+html.light .text-\[\#FFC043\] {
+  color: #66762e;
+}
+html.light .text-\[\#DAAF37\] {
+  color: #66762e;
+}
+html.light .bg-\[\#FFC043\]\/15 {
+  background-color: rgb(138 154 75 / 0.25);
+}
+html.light .bg-\[\#DAAF37\]\/15 {
+  background-color: rgb(138 154 75 / 0.22);
+}
+html.light .bg-\[\#DAAF37\]\/20 {
+  background-color: rgb(138 154 75 / 0.3);
+}
+html.light .bg-\[\#DAAF37\] {
+  background-color: #8a9a4b;
+}
+html.light .border-\[\#DAAF37\] {
+  border-color: #16130f;
+}
+html.light .border-\[\#DAAF37\]\/40,
+html.light .border-\[\#DAAF37\]\/50,
+html.light .border-\[\#DAAF37\]\/60 {
+  border-color: rgb(102 118 46 / 0.5);
+}
+
+/* ---------- Dark (deep forest + lighter green cards + pink) ---------- */
+html:not(.light) .bg-\[\#0B0B0B\] {
+  background-color: #173b2e;
+}
+html:not(.light) .bg-\[\#0B0B0B\]\/95 {
+  background-color: rgb(23 59 46 / 0.95);
+}
+html:not(.light) .bg-\[\#1A1A1D\],
+html:not(.light) .bg-\[\#121214\] {
+  background-color: #28513f;
+  border: 2px solid #16130f;
+}
+html:not(.light) .text-white {
+  color: #fffbf2;
+}
+html:not(.light) .text-zinc-100,
+html:not(.light) .text-zinc-200 {
+  color: #f3ecdd;
+}
+html:not(.light) .text-zinc-300 {
+  color: #ddd5c3;
+}
+html:not(.light) .text-zinc-400 {
+  color: #b3ab99;
+}
+html:not(.light) .text-zinc-500 {
+  color: #948d7c;
+}
+html:not(.light) .text-zinc-600 {
+  color: #7a7567;
+}
+html:not(.light) .border-white\/5 {
+  border-color: rgb(255 251 242 / 0.08);
+}
+html:not(.light) .border-white\/10 {
+  border-color: rgb(255 251 242 / 0.16);
+}
+html:not(.light) .border-white\/15 {
+  border-color: rgb(255 251 242 / 0.22);
+}
+html:not(.light) .border-white\/20 {
+  border-color: rgb(255 251 242 / 0.28);
+}
+html:not(.light) .border-white\/25 {
+  border-color: rgb(255 251 242 / 0.34);
+}
+html:not(.light) .hover\:border-white\/25:hover {
+  border-color: rgb(255 251 242 / 0.34);
+}
+html:not(.light) .divide-white\/5 > * {
+  border-color: rgb(255 251 242 / 0.1);
+}
+
+html:not(.light) .bg-\[\#FF8A00\] {
+  background-color: #ff8fc7;
+}
+html:not(.light) .hover\:bg-\[\#e67c00\]:hover {
+  background-color: #f273ac;
+}
+html:not(.light) .text-\[\#FF8A00\] {
+  color: #ff9ecb;
+}
+html:not(.light) .bg-\[\#FF8A00\]\/15 {
+  background-color: rgb(255 143 199 / 0.22);
+}
+html:not(.light) .bg-\[\#FF8A00\]\/12 {
+  background-color: rgb(255 143 199 / 0.18);
+}
+html:not(.light) .bg-\[\#FF8A00\]\/8 {
+  background-color: rgb(255 143 199 / 0.14);
+}
+html:not(.light) .border-\[\#FF8A00\] {
+  border-color: #ff8fc7;
+}
+html:not(.light) .border-\[\#FF8A00\]\/40,
+html:not(.light) .border-\[\#FF8A00\]\/50,
+html:not(.light) .border-\[\#FF8A00\]\/60 {
+  border-color: rgb(255 143 199 / 0.45);
+}
+html:not(.light) .accent-\[\#FF8A00\] {
+  accent-color: #ff8fc7;
+}
+
+html:not(.light) .text-\[\#FFC043\] {
+  color: #ffc98a;
+}
+html:not(.light) .text-\[\#DAAF37\] {
+  color: #f2c94c;
+}
+html:not(.light) .bg-\[\#FFC043\]\/15 {
+  background-color: rgb(255 201 138 / 0.18);
+}
+html:not(.light) .bg-\[\#DAAF37\]\/15 {
+  background-color: rgb(242 201 76 / 0.16);
+}
+html:not(.light) .bg-\[\#DAAF37\]\/20 {
+  background-color: rgb(242 201 76 / 0.2);
+}
+html:not(.light) .border-\[\#DAAF37\]\/40,
+html:not(.light) .border-\[\#DAAF37\]\/50,
+html:not(.light) .border-\[\#DAAF37\]\/60 {
+  border-color: rgb(242 201 76 / 0.45);
 }

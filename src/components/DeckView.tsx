@@ -26,7 +26,8 @@ import {
   scheduleVocabCard,
   type FsrsRatingKey,
 } from '../lib/fsrs';
-import { CUIUDO_MEDIA, PROFESSOR_QUOTES, XP_CONFIG } from '../lib/gamification';
+import { DOUPI_QUOTES, XP_CONFIG } from '../lib/gamification';
+import { DoupiBlob } from './DoupiBlob';
 import type { TutorVoice, VocabCard } from '../types';
 
 interface DeckViewProps {
@@ -225,7 +226,7 @@ export function DeckView({
     }
     if (!editingCard && duplicateCandidate) {
       setFormError(
-        `A expressão "${duplicateCandidate.term}" já existe no seu deck. Edite o cartão existente em vez de duplicar.`
+        `A expressão "${duplicateCandidate.term}" já está nas suas palavras guardadas. Edite a existente em vez de duplicar.`
       );
       return;
     }
@@ -265,10 +266,10 @@ export function DeckView({
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-1">
           <h1 className="font-display text-3xl sm:text-4xl tracking-wide text-white">
-            FLASHCARDS FSRS
+            Suas palavras guardadas
           </h1>
           <p className="text-sm text-zinc-400">
-            Deck único com repetição espaçada · Limite diário de XP de revisão:{' '}
+            O Doupi te lembra de cada palavrinha na hora certa, com repetição espaçada · XP de revisão hoje:{' '}
             <span className="text-[#FFC043] font-bold tabular-nums">
               {cardXpToday}/{XP_CONFIG.CARD_DAILY_XP_CAP} XP hoje
             </span>
@@ -280,18 +281,18 @@ export function DeckView({
           className="min-h-[44px] px-4 py-2 rounded-xl bg-[#FF8A00] hover:bg-[#e67c00] text-black text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
         >
           <Plus className="w-4 h-4" />
-          Adicionar cartão
+          Adicionar palavra
         </button>
       </div>
 
       {/* Stats Strip */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-[#1A1A1D] border border-white/10 rounded-2xl p-4">
-          <div className="text-xs text-zinc-400">Total no deck</div>
+          <div className="text-xs text-zinc-400">Guardadas</div>
           <div className="text-2xl font-bold text-white tabular-nums mt-1">{stats.total}</div>
         </div>
         <div className="bg-[#1A1A1D] border border-white/10 rounded-2xl p-4">
-          <div className="text-xs text-zinc-400">Para revisar</div>
+          <div className="text-xs text-zinc-400">Para revisitar</div>
           <div className="text-2xl font-bold tabular-nums text-[#FF8A00] mt-1">
             {stats.due}
           </div>
@@ -301,7 +302,7 @@ export function DeckView({
           <div className="text-2xl font-bold text-white tabular-nums mt-1">{stats.learning}</div>
         </div>
         <div className="bg-[#1A1A1D] border border-white/10 rounded-2xl p-4">
-          <div className="text-xs text-zinc-400">Dominados</div>
+          <div className="text-xs text-zinc-400">Bem lembradas</div>
           <div className="text-2xl font-bold tabular-nums text-[#DAAF37] mt-1">
             {stats.mastered}
           </div>
@@ -357,24 +358,22 @@ export function DeckView({
           {cards.length === 0 ? (
             <div className="bg-[#1A1A1D] border border-white/10 rounded-3xl p-8 text-center space-y-3">
               <Layers className="w-8 h-8 text-[#FF8A00] mx-auto" />
-              <h2 className="text-base font-bold text-white">Seu deck está vazio</h2>
+              <h2 className="text-base font-bold text-white">Nenhuma palavrinha guardada ainda</h2>
               <p className="text-sm text-zinc-400 max-w-md mx-auto">
-                Adicione palavras manualmente acima ou toque em expressões durante suas leituras para montar seu vocabulário de guerra.
+                Adicione palavras manualmente acima ou toque em expressões durante suas historinhas para começar a sua coleção.
               </p>
             </div>
           ) : mode === 'spaced' && !currentSpacedCard ? (
             <div className="bg-[#1A1A1D] border border-[#DAAF37]/40 rounded-3xl p-8 text-center space-y-4">
-              <img
-                src={CUIUDO_MEDIA.crown}
-                alt="Professor Cuiudo"
-                className="w-20 h-20 rounded-2xl object-cover mx-auto border border-[#DAAF37]/60"
-              />
+              <span className="w-20 h-20 rounded-[24px] bg-[#FF8FC7] border-2 border-[#16130F] inline-flex items-end justify-center overflow-hidden mx-auto">
+                <DoupiBlob variant="pink" mood="happy" className="w-16 h-16 translate-y-1.5" />
+              </span>
               <div className="space-y-1">
                 <h2 className="font-display text-3xl tracking-wide text-white">
-                  DECK EM DIA!
+                  Tudo revisitado!
                 </h2>
                 <p className="text-sm text-zinc-300 max-w-md mx-auto">
-                  "{PROFESSOR_QUOTES.deckDone[0]}"
+                  "{DOUPI_QUOTES.deckDone[0]}"
                 </p>
               </div>
               <button
@@ -513,7 +512,7 @@ export function DeckView({
                         }}
                         className="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-white/10 bg-[#0B0B0B] hover:bg-white/5 text-white text-sm font-semibold transition-colors cursor-pointer"
                       >
-                        Próximo cartão (sem alterar agendamento)
+                        Próxima palavra (sem mexer no agendamento)
                       </button>
                     )}
 
@@ -694,7 +693,7 @@ export function DeckView({
           >
             <div className="flex items-center justify-between">
               <h2 className="font-display text-2xl tracking-wide text-white">
-                {editingCard ? 'EDITAR CARTÃO' : 'NOVO CARTÃO'}
+                {editingCard ? 'Editar palavra' : 'Nova palavra'}
               </h2>
               <button
                 type="button"
@@ -722,7 +721,7 @@ export function DeckView({
                 />
                 {!editingCard && duplicateCandidate && (
                   <p className="text-xs text-[#FFC043]">
-                    Atenção: "{duplicateCandidate.term}" já existe no seu deck ({duplicateCandidate.translation}).
+                    Atenção: "{duplicateCandidate.term}" já está nas suas palavras guardadas ({duplicateCandidate.translation}).
                   </p>
                 )}
               </div>
@@ -801,7 +800,7 @@ export function DeckView({
                 disabled={formSaving}
                 className="min-h-[44px] px-5 py-2 rounded-xl bg-[#FF8A00] hover:bg-[#e67c00] text-black text-sm font-bold disabled:opacity-60 cursor-pointer"
               >
-                {formSaving ? 'Salvando...' : editingCard ? 'Salvar alterações' : 'Adicionar cartão'}
+                {formSaving ? 'Salvando...' : editingCard ? 'Salvar alterações' : 'Guardar palavra'}
               </button>
             </div>
           </form>

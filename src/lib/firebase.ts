@@ -281,7 +281,18 @@ export async function getUserProfile(uid: string): Promise<UserProfile | null> {
     const snap = await getDoc(doc(db, 'users', uid));
     if (!snap.exists()) return null;
     const data = snap.data() as UserProfile;
-    return { ...data, preferredVoice: normalizeTutorVoice(data.preferredVoice) };
+    // Legacy profiles (pre-Doupi) stored stage/overtake counters under old keys.
+    const legacy = data as unknown as Record<string, unknown>;
+    const doupiLevel = data.doupiLevel ?? (legacy['cuiudoLevel'] as number | undefined);
+    const doupiTitle = data.doupiTitle ?? (legacy['cuiudoTitle'] as string | undefined);
+    const overtakeCount = data.overtakeCount ?? (legacy['mogCount'] as number | undefined);
+    return {
+      ...data,
+      doupiLevel,
+      doupiTitle,
+      overtakeCount,
+      preferredVoice: normalizeTutorVoice(data.preferredVoice),
+    };
   } catch (error) {
     handleFirestoreError(error, OperationType.GET, path);
   }
@@ -292,12 +303,12 @@ export async function createUserProfile(profile: Omit<UserProfile, 'createdAt' |
   try {
     const tz = profile.timezone || getUserTimezone();
     const weekKey = profile.weekKey || getIsoWeekKey(new Date(), tz);
-    const defaultNickname = (profile.nickname || profile.displayName || 'Cuiudinho').trim().slice(0, 60);
+    const defaultNickname = (profile.nickname || profile.displayName || 'Você').trim().slice(0, 60);
     const payload = stripUndefined({
       uid: profile.uid,
-      displayName: profile.displayName.slice(0, 120) || 'Cuiudinho',
+      displayName: profile.displayName.slice(0, 120) || 'Você',
       nickname: defaultNickname,
-      avatarId: (profile.avatarId || 'cuiudo_bust').slice(0, 40),
+      avatarId: (profile.avatarId || 'doupi_pink').slice(0, 40),
       email: profile.email.slice(0, 200),
       photoURL: profile.photoURL ? profile.photoURL.slice(0, 500) : undefined,
       level: profile.level,
@@ -320,12 +331,12 @@ export async function createUserProfile(profile: Omit<UserProfile, 'createdAt' |
       totalXp: Math.max(0, Math.floor(profile.totalXp ?? 0)),
       weeklyXp: Math.max(0, Math.floor(profile.weeklyXp ?? 0)),
       weekKey,
-      cuiudoLevel: Math.min(7, Math.max(1, Math.floor(profile.cuiudoLevel ?? 1))),
-      cuiudoTitle: (profile.cuiudoTitle || 'Recruta').slice(0, 60),
+      doupiLevel: Math.min(7, Math.max(1, Math.floor(profile.doupiLevel ?? 1))),
+      doupiTitle: (profile.doupiTitle || 'Semente').slice(0, 60),
       currentStreak: Math.max(0, Math.floor(profile.currentStreak ?? 0)),
       longestStreak: Math.max(0, Math.floor(profile.longestStreak ?? 0)),
       timezone: tz.slice(0, 80),
-      mogCount: Math.max(0, Math.floor(profile.mogCount ?? 0)),
+      overtakeCount: Math.max(0, Math.floor(profile.overtakeCount ?? 0)),
       podiumCount: Math.max(0, Math.floor(profile.podiumCount ?? 0)),
       unlockedAchievements: (profile.unlockedAchievements ?? []).slice(0, 50),
       soundEnabled: profile.soundEnabled ?? true,
@@ -372,10 +383,10 @@ export async function updateUserPreferences(
   try {
     const sanitized: Record<string, unknown> = { updatedAt: serverTimestamp() };
     if (updates.displayName !== undefined) {
-      sanitized.displayName = updates.displayName.trim().slice(0, 120) || 'Cuiudinho';
+      sanitized.displayName = updates.displayName.trim().slice(0, 120) || 'Você';
     }
     if (updates.nickname !== undefined) {
-      sanitized.nickname = updates.nickname.trim().slice(0, 60) || 'Cuiudinho';
+      sanitized.nickname = updates.nickname.trim().slice(0, 60) || 'Você';
     }
     if (updates.avatarId !== undefined) {
       sanitized.avatarId = updates.avatarId.slice(0, 40);
@@ -437,13 +448,13 @@ export async function updateUserProgress(
       | 'totalXp'
       | 'weeklyXp'
       | 'weekKey'
-      | 'cuiudoLevel'
-      | 'cuiudoTitle'
+      | 'doupiLevel'
+      | 'doupiTitle'
       | 'currentStreak'
       | 'longestStreak'
       | 'lastQualifyingDate'
       | 'timezone'
-      | 'mogCount'
+      | 'overtakeCount'
       | 'podiumCount'
       | 'unlockedAchievements'
       | 'activeGroupIds'
@@ -477,11 +488,11 @@ export async function updateUserProgress(
     if (updates.weekKey !== undefined) {
       sanitized.weekKey = updates.weekKey.slice(0, 16);
     }
-    if (updates.cuiudoLevel !== undefined) {
-      sanitized.cuiudoLevel = Math.min(7, Math.max(1, Math.floor(updates.cuiudoLevel)));
+    if (updates.doupiLevel !== undefined) {
+      sanitized.doupiLevel = Math.min(7, Math.max(1, Math.floor(updates.doupiLevel)));
     }
-    if (updates.cuiudoTitle !== undefined) {
-      sanitized.cuiudoTitle = updates.cuiudoTitle.slice(0, 60);
+    if (updates.doupiTitle !== undefined) {
+      sanitized.doupiTitle = updates.doupiTitle.slice(0, 60);
     }
     if (updates.currentStreak !== undefined) {
       sanitized.currentStreak = Math.max(0, Math.floor(updates.currentStreak));
@@ -495,8 +506,8 @@ export async function updateUserProgress(
     if (updates.timezone !== undefined) {
       sanitized.timezone = updates.timezone.slice(0, 80);
     }
-    if (updates.mogCount !== undefined) {
-      sanitized.mogCount = Math.max(0, Math.floor(updates.mogCount));
+    if (updates.overtakeCount !== undefined) {
+      sanitized.overtakeCount = Math.max(0, Math.floor(updates.overtakeCount));
     }
     if (updates.podiumCount !== undefined) {
       sanitized.podiumCount = Math.max(0, Math.floor(updates.podiumCount));

@@ -1,5 +1,6 @@
-import { Award, Bell, CheckCheck, Crown, Flame, Swords, Trophy, X, Zap } from 'lucide-react';
-import { CUIUDO_MEDIA, STREAK_MILESTONES } from '../lib/gamification';
+import { Award, Bell, CheckCheck, Flame, TrendingUp, Trophy, X, Zap } from 'lucide-react';
+import { STREAK_MILESTONES } from '../lib/gamification';
+import { DoupiBlob } from './DoupiBlob';
 import type { AppNotification, XpRewardToast } from '../types';
 
 interface XpToastBannerProps {
@@ -56,7 +57,7 @@ export function CelebrationModal({
   if (!toast) return null;
 
   const hasLevelUp = Boolean(toast.leveledUpTo);
-  const hasMog = Boolean(toast.moggedNames && toast.moggedNames.length > 0);
+  const hasPassed = Boolean(toast.passedNames && toast.passedNames.length > 0);
   const hasMilestoneStreak =
     toast.streakUpdatedTo !== undefined &&
     (STREAK_MILESTONES as readonly number[]).includes(toast.streakUpdatedTo);
@@ -64,11 +65,11 @@ export function CelebrationModal({
     toast.unlockedAchievements && toast.unlockedAchievements.length > 0
   );
 
-  if (!hasLevelUp && !hasMog && !hasMilestoneStreak && !hasAchievement) {
+  if (!hasLevelUp && !hasPassed && !hasMilestoneStreak && !hasAchievement) {
     return null;
   }
 
-  // Priority: Level Up > Mog > Streak Milestone > Achievement
+  // Priority: new stage > passed ahead > streak milestone > achievement
   return (
     <div
       className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
@@ -80,20 +81,15 @@ export function CelebrationModal({
       >
         {hasLevelUp && toast.leveledUpTo ? (
           <>
-            <h2 className="font-display text-4xl sm:text-5xl text-white tracking-wider">
-              SUBIU DE NÍVEL!
+            <h2 className="font-display text-4xl sm:text-5xl text-white tracking-tight">
+              Olha você crescendo!
             </h2>
-            <div className="relative mx-auto w-36 h-36 rounded-3xl overflow-hidden border-2 border-[#DAAF37] shadow-lg">
-              <img
-                src={CUIUDO_MEDIA.crown}
-                alt="Professor Cuiudo"
-                className="w-full h-full object-cover"
-              />
+            <div className="relative mx-auto w-36 h-36 rounded-[28px] overflow-hidden border-2 border-[#16130F] bg-[#FF8FC7] shadow-lg flex items-end justify-center">
+              <DoupiBlob variant="pink" mood="happy" className="w-32 translate-y-2" />
             </div>
             <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#DAAF37]/15 border border-[#DAAF37]/40 text-[#DAAF37] text-xs font-semibold uppercase tracking-wider">
-                <Crown className="w-3.5 h-3.5" />
-                Nível {toast.leveledUpTo.level}
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#DAAF37]/15 border border-[#DAAF37]/40 text-[#DAAF37] text-xs font-semibold uppercase tracking-wider">
+                Etapa {toast.leveledUpTo.level}
               </div>
               <div className="font-display text-3xl text-[#FFC043] tracking-wide">
                 {toast.leveledUpTo.title}
@@ -103,37 +99,33 @@ export function CelebrationModal({
               </p>
             </div>
           </>
-        ) : hasMog && toast.moggedNames ? (
+        ) : hasPassed && toast.passedNames ? (
           <>
-            <h2 className="font-display text-4xl sm:text-5xl text-[#FF8A00] tracking-wider">
-              MOGOU!
+            <h2 className="font-display text-4xl sm:text-5xl text-[#FF8A00] tracking-tight">
+              Você passou à frente!
             </h2>
-            <div className="relative mx-auto w-32 h-32 rounded-3xl overflow-hidden border-2 border-[#FF8A00]">
-              <img
-                src={CUIUDO_MEDIA.pointing}
-                alt="Professor Cuiudo"
-                className="w-full h-full object-cover"
-              />
+            <div className="relative mx-auto w-32 h-32 rounded-[28px] overflow-hidden border-2 border-[#16130F] bg-[#8A9A4B] flex items-end justify-center">
+              <DoupiBlob variant="olive" mood="happy" className="w-28 translate-y-2" />
             </div>
             <div className="space-y-1.5">
               <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#FFC043]">
-                <Swords className="w-4 h-4" />
+                <TrendingUp className="w-4 h-4" />
                 Ultrapassagem no ranking
               </div>
               <p className="text-base font-semibold text-white">
                 Você acabou de passar{' '}
-                <span className="text-[#FF8A00]">{toast.moggedNames.join(', ')}</span> no
-                ranking dos Cuiudos!
+                <span className="text-[#FF8A00]">{toast.passedNames.join(', ')}</span> no
+                ranking da comunidade!
               </p>
-              <p className="text-xs text-zinc-400">
-                "Boa, cabra! Hoje você honrou o treinamento." — Professor Cuiudo
+              <p className="text-xs text-zinc-400 italic">
+                Um passinho de cada vez — o Doupi está orgulhoso de você.
               </p>
             </div>
           </>
         ) : hasMilestoneStreak && toast.streakUpdatedTo ? (
           <>
-            <h2 className="font-display text-4xl text-[#FF8A00] tracking-wider">
-              SEQUÊNCIA BRABA!
+            <h2 className="font-display text-4xl text-[#FF8A00] tracking-tight">
+              Sequência linda!
             </h2>
             <div className="mx-auto w-24 h-24 rounded-3xl bg-[#FF8A00]/15 border border-[#FF8A00]/50 flex items-center justify-center text-[#FF8A00]">
               <Flame className="w-12 h-12 fill-current" />
@@ -143,14 +135,14 @@ export function CelebrationModal({
                 {toast.streakUpdatedTo} DIAS SEGUIDOS
               </div>
               <p className="text-sm text-zinc-300">
-                Disciplina de aço! Mais um marco da jornada do Cuiudo dominado.
+                Mais um marco no seu ritmo, do seu jeitinho. O Doupi comemora com você!
               </p>
             </div>
           </>
         ) : (
           <>
-            <h2 className="font-display text-3xl text-[#DAAF37] tracking-wider">
-              MEDALHA DESBLOQUEADA!
+            <h2 className="font-display text-3xl text-[#DAAF37] tracking-tight">
+              Medalha nova!
             </h2>
             <div className="mx-auto w-24 h-24 rounded-3xl bg-[#DAAF37]/15 border border-[#DAAF37]/50 flex items-center justify-center text-[#DAAF37]">
               <Award className="w-12 h-12" />
@@ -172,7 +164,7 @@ export function CelebrationModal({
         )}
 
         <div className="pt-2 flex flex-col sm:flex-row gap-2">
-          {hasMog && onOpenRanking && (
+          {hasPassed && onOpenRanking && (
             <button
               type="button"
               onClick={() => {
@@ -182,10 +174,10 @@ export function CelebrationModal({
               className="flex-1 min-h-[46px] px-4 py-2.5 rounded-xl border border-white/15 hover:bg-white/5 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer"
             >
               <Trophy className="w-4 h-4 text-[#DAAF37]" />
-              Ver Ranking
+              Ver comunidade
             </button>
           )}
-          {hasAchievement && !hasLevelUp && !hasMog && onOpenAchievements && (
+          {hasAchievement && !hasLevelUp && !hasPassed && onOpenAchievements && (
             <button
               type="button"
               onClick={() => {
@@ -271,14 +263,12 @@ export function NotificationsDrawer({
         <div className="flex-1 overflow-y-auto p-4 space-y-2.5">
           {notifications.length === 0 ? (
             <div className="py-16 text-center space-y-3">
-              <img
-                src={CUIUDO_MEDIA.avatarBust}
-                alt="Professor Cuiudo"
-                className="w-16 h-16 rounded-2xl object-cover mx-auto opacity-80"
-              />
-              <p className="text-sm font-semibold text-white">Arena silenciosa por enquanto</p>
+              <span className="w-16 h-16 rounded-[20px] bg-[#FF8FC7] border-2 border-[#16130F] inline-flex items-end justify-center overflow-hidden mx-auto">
+                <DoupiBlob variant="pink" mood="calm" className="w-14 h-14 translate-y-1" />
+              </span>
+              <p className="text-sm font-semibold text-white">Tudo calmo por aqui</p>
               <p className="text-xs text-zinc-400 max-w-xs mx-auto">
-                Quando você subir de nível, ganhar medalhas ou mogar alguém no ranking, os alertas aparecem aqui.
+                Quando você crescer de etapa, ganhar medalhas ou passar alguém no ranking, os avisos aparecem aqui.
               </p>
             </div>
           ) : (

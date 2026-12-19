@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, Gauge, Loader2, Plus, Volume2 } from 'lucide-react';
 import { playTutorSample } from '../lib/api';
-import { CUIUDO_MEDIA } from '../lib/gamification';
+import { DoupiBlob, DoupiWordmark } from './DoupiBlob';
 import {
   clampTutorSpeed,
   LEVEL_TUTOR_PRESETS,
@@ -35,7 +35,7 @@ const LEVEL_ORDER: UserLevelChoice[] = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'unk
 
 export function OnboardingScreen({ userName, onComplete }: OnboardingScreenProps) {
   const [step, setStep] = useState<1 | 2 | 3>(1);
-  const [nickname, setNickname] = useState(userName.split(' ')[0] || 'Cuiudinho');
+  const [nickname, setNickname] = useState(userName.split(' ')[0] || 'Você');
   const [level, setLevel] = useState<UserLevelChoice>('unknown');
   const [interests, setInterests] = useState<string[]>([
     'Tecnologia e inteligência artificial',
@@ -95,7 +95,7 @@ export function OnboardingScreen({ userName, onComplete }: OnboardingScreenProps
     setError(null);
     try {
       await onComplete({
-        nickname: nickname.trim().slice(0, 60) || userName.split(' ')[0] || 'Cuiudinho',
+        nickname: nickname.trim().slice(0, 60) || userName.split(' ')[0] || 'Você',
         level,
         interests: interests.length > 0 ? interests : ['Cultura e história'],
         objectives: objectives.length > 0 ? objectives : ['Conversação no dia a dia'],
@@ -113,9 +113,7 @@ export function OnboardingScreen({ userName, onComplete }: OnboardingScreenProps
     <div className="min-h-screen bg-[#0B0B0B] text-white py-8 px-4 sm:px-6 flex flex-col items-center justify-center">
       <div className="w-full max-w-2xl bg-[#1A1A1D] border border-white/10 rounded-3xl p-6 sm:p-8 space-y-6">
         <div className="flex items-center justify-between text-xs text-zinc-400">
-          <span className="font-logo text-xl text-white">
-            ENGLISH<span className="text-[#FF8A00]">4</span>CUIUDO
-          </span>
+          <DoupiWordmark className="text-2xl text-white" />
           <span className="tabular-nums font-semibold">Etapa {step} de 3</span>
         </div>
 
@@ -129,31 +127,30 @@ export function OnboardingScreen({ userName, onComplete }: OnboardingScreenProps
         {step === 1 && (
           <div className="space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-              <img
-                src={CUIUDO_MEDIA.pointing}
-                alt="Professor Cuiudo"
-                className="w-20 h-20 rounded-2xl object-cover border border-white/15 shrink-0"
-              />
+              <span className="w-20 h-20 rounded-[22px] bg-[#FF8FC7] border-2 border-[#16130F] inline-flex items-end justify-center overflow-hidden shrink-0">
+                <DoupiBlob variant="pink" className="w-16 h-16 translate-y-1.5" />
+              </span>
               <div className="space-y-1">
                 <h1 className="font-display text-3xl text-white">
-                  Fala, cuiudinho!
+                  Oi! Eu sou o Doupi.
                 </h1>
                 <p className="text-sm text-zinc-300">
-                  Eu sou o Professor Cuiudo. Aqui a gente treina inglês no seu ritmo, para você evoluir do nível Recruta ao Lendário.
+                  Vou te acompanhar com historinhas, palavras e conversas — sempre no seu ritmo, do
+                  primeiro passinho até falar com naturalidade.
                 </p>
               </div>
             </div>
 
             <div className="space-y-1.5">
               <label className="block text-xs font-semibold text-zinc-400">
-                Seu apelido no Ranking dos Cuiudos
+                Como o Doupi pode te chamar?
               </label>
               <input
                 type="text"
                 maxLength={60}
                 value={nickname}
                 onChange={(e) => setNickname(e.target.value)}
-                placeholder="Como quer ser chamado na arena?"
+                placeholder="Seu apelido para a comunidade"
                 className="w-full min-h-[46px] px-4 py-2 rounded-xl bg-[#0B0B0B] border border-white/10 text-sm text-white focus:outline-none focus:border-[#FF8A00]"
               />
             </div>
@@ -201,10 +198,10 @@ export function OnboardingScreen({ userName, onComplete }: OnboardingScreenProps
           <div className="space-y-5">
             <div className="space-y-1.5">
               <h1 className="font-display text-3xl text-white">
-                O que você curte ler e conversar?
+                O que você gosta de ler e conversar?
               </h1>
               <p className="text-sm text-zinc-400">
-                Papo reto: aprender com temas que você gosta rende o dobro de XP na prática.
+                Aprender com temas que você gosta deixa tudo mais leve — e rende ótimas conversas.
               </p>
             </div>
 
@@ -241,7 +238,7 @@ export function OnboardingScreen({ userName, onComplete }: OnboardingScreenProps
                     addCustomInterest();
                   }
                 }}
-                placeholder="Adicionar outro assunto (ex.: Musculação, Fotografia)"
+                placeholder="Adicionar outro assunto (ex.: Viagens de trem, Fotografia)"
                 maxLength={60}
                 className="flex-1 min-h-[44px] px-3.5 py-2 rounded-xl border border-white/10 bg-[#0B0B0B] text-sm text-white focus:outline-none focus:border-[#FF8A00]"
               />
@@ -264,7 +261,7 @@ export function OnboardingScreen({ userName, onComplete }: OnboardingScreenProps
                 Objetivos e ritmo da voz
               </h1>
               <p className="text-sm text-zinc-400">
-                Defina sua meta e escolha a velocidade do Professor Cuiudo nas chamadas e narrações.
+                Defina sua meta e escolha a velocidade da voz do Doupi nas conversas e narrações.
                 Você pode mudar quando quiser, inclusive durante a conversa.
               </p>
             </div>
@@ -310,7 +307,7 @@ export function OnboardingScreen({ userName, onComplete }: OnboardingScreenProps
                   className="text-xs font-semibold text-zinc-400 inline-flex items-center gap-1.5"
                 >
                   <Gauge className="w-4 h-4 text-[#FF8A00]" />
-                  Velocidade do tutor — {tutorSpeed.toFixed(2)}x · {tutorSpeedLabel(tutorSpeed)}
+                  Velocidade da voz do Doupi — {tutorSpeed.toFixed(2)}x · {tutorSpeedLabel(tutorSpeed)}
                 </label>
                 <button
                   type="button"
@@ -360,7 +357,7 @@ export function OnboardingScreen({ userName, onComplete }: OnboardingScreenProps
               </div>
               <p className="text-[11px] text-zinc-500">
                 A voz é {TUTOR_VOICES[0].label}. O padrão segue seu nível e pode ser ajustado
-                durante as chamadas.
+                durante as conversas.
               </p>
             </div>
           </div>
@@ -403,7 +400,7 @@ export function OnboardingScreen({ userName, onComplete }: OnboardingScreenProps
               className="min-h-[46px] px-6 py-2 rounded-xl bg-[#FF8A00] hover:bg-[#e67c00] text-black text-sm font-bold inline-flex items-center gap-2 transition-colors disabled:opacity-60 cursor-pointer"
             >
               <Check className="w-4 h-4" />
-              {saving ? 'Salvando...' : 'Bora treinar!'}
+              {saving ? 'Salvando...' : 'Começar com o Doupi'}
             </button>
           )}
         </div>

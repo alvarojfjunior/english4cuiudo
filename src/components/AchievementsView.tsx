@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Award, Check, Lock, X } from 'lucide-react';
-import { ACHIEVEMENTS, CUIUDO_MEDIA, getAchievementProgressValue } from '../lib/gamification';
+import { ACHIEVEMENTS, getAchievementProgressValue } from '../lib/gamification';
+import { DoupiBlob } from './DoupiBlob';
 import type { AchievementRecord, UserProfile } from '../types';
 
 interface AchievementsViewProps {
@@ -32,7 +33,7 @@ export function AchievementsView({
     totalReadings: profile.totalReadingsCompleted || 0,
     totalCards: profile.totalCardsReviewed || 0,
     totalConversations: profile.totalConversations || 0,
-    mogCount: profile.mogCount || 0,
+    overtakeCount: profile.overtakeCount || 0,
     podiumCount: profile.podiumCount || 0,
   };
 
@@ -56,13 +57,11 @@ export function AchievementsView({
       >
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <img
-              src={CUIUDO_MEDIA.crown}
-              alt="Professor Cuiudo"
-              className="w-11 h-11 rounded-xl object-cover border border-[#DAAF37]/60"
-            />
+            <span className="w-11 h-11 rounded-xl bg-[#FF8FC7] border-2 border-[#16130F] inline-flex items-end justify-center overflow-hidden shrink-0">
+              <DoupiBlob variant="pink" mood="happy" className="w-9 h-9 translate-y-0.5" />
+            </span>
             <div>
-              <h2 className="font-display text-2xl tracking-wide text-white">CONQUISTAS</h2>
+              <h2 className="font-display text-2xl tracking-wide text-white">Suas medalhas</h2>
               <p className="text-xs text-zinc-400 tabular-nums">
                 {unlockedCount} de {ACHIEVEMENTS.length} medalhas desbloqueadas
               </p>
@@ -106,7 +105,7 @@ export function AchievementsView({
         <div className="flex-1 overflow-y-auto space-y-2.5 pr-1">
           {items.length === 0 ? (
             <div className="py-12 text-center text-sm text-zinc-400">
-              Nenhuma medalha nesta categoria ainda. Bora treinar!
+              Nenhuma medalha nesta categoria ainda. Uma conversinha já começa a coleção!
             </div>
           ) : (
             items.map((def) => {

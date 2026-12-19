@@ -3,34 +3,15 @@ import type {
   NotificationPrefs,
   UserProfile,
 } from '../types';
+import type { DoupiVariant } from '../components/DoupiBlob';
 
-import heroImg from '../assets/images/cuiudo_trainer_hero_1797451950906.jpg';
-import pointImg from '../assets/images/cuiudo_welcome_point_1797451951738.jpg';
-import headsetImg from '../assets/images/cuiudo_voice_headset_1797451950717.jpg';
-import crownImg from '../assets/images/cuiudo_champion_crown_1797451952373.jpg';
-import bustImg from '../assets/images/cuiudo_avatar_bust_1797451952939.jpg';
-
-export const CUIUDO_MEDIA = {
-  hero: heroImg,
-  pointing: pointImg,
-  headset: headsetImg,
-  crown: crownImg,
-  avatarBust: bustImg,
-} as const;
-
-export const AVATAR_OPTIONS = [
-  { id: 'cuiudo_bust', label: 'Escudo Cuiudo', image: bustImg },
-  { id: 'cuiudo_hero', label: 'Treinador Brabo', image: heroImg },
-  { id: 'cuiudo_point', label: 'Foco Total', image: pointImg },
-  { id: 'cuiudo_crown', label: 'Rei do Pódio', image: crownImg },
-  { id: 'cuiudo_headset', label: 'Voz Lendária', image: headsetImg },
-] as const;
-
-export function getAvatarUrl(avatarId?: string, photoURL?: string): string {
-  if (avatarId === 'google' && photoURL) return photoURL;
-  const found = AVATAR_OPTIONS.find((a) => a.id === avatarId);
-  return found ? found.image : bustImg;
-}
+export const AVATAR_OPTIONS: { id: string; label: string; variant: DoupiVariant }[] = [
+  { id: 'doupi_pink', label: 'Doupi rosa', variant: 'pink' },
+  { id: 'doupi_olive', label: 'Doupi verde', variant: 'olive' },
+  { id: 'doupi_blue', label: 'Doupi azul', variant: 'blue' },
+  { id: 'doupi_forest', label: 'Doupi floresta', variant: 'forest' },
+  { id: 'doupi_cream', label: 'Doupi creme', variant: 'cream' },
+];
 
 // Centralized XP & Anti-Farming Rules
 export const XP_CONFIG = {
@@ -45,7 +26,7 @@ export const XP_CONFIG = {
   WEEKLY_CHALLENGE_DEFAULT: 50,
 } as const;
 
-export interface CuiudoLevelDef {
+export interface DoupiLevelDef {
   level: number;
   title: string;
   minXp: number;
@@ -55,87 +36,87 @@ export interface CuiudoLevelDef {
   evolutionMessage: string;
 }
 
-export const CUIUDO_LEVELS: CuiudoLevelDef[] = [
+export const DOUPI_LEVELS: DoupiLevelDef[] = [
   {
     level: 1,
-    title: 'Recruta',
+    title: 'Semente',
     minXp: 0,
     maxXp: 149,
-    badgeCode: 'NV 01',
-    accentColor: '#9CA3AF',
-    evolutionMessage: 'Bem-vindo à arena, Recruta. Menos desculpa, mais inglês!',
+    badgeCode: '01',
+    accentColor: '#6E8AA0',
+    evolutionMessage: 'Bem-vindo! Você plantou a primeira palavrinha. O Doupi vai cuidar dela com você.',
   },
   {
     level: 2,
-    title: 'Cuiudinho',
+    title: 'Broto',
     minXp: 150,
     maxXp: 399,
-    badgeCode: 'NV 02',
-    accentColor: '#FF8A00',
-    evolutionMessage: 'Agora você é oficialmente um Cuiudinho. O chifre começou a apontar!',
+    badgeCode: '02',
+    accentColor: '#8A9A4B',
+    evolutionMessage: 'Olha só: já está brotando ritmo. Um passinho de cada vez, sem pressa.',
   },
   {
     level: 3,
-    title: 'Aprendiz de Cuiudo',
+    title: 'Bolinha',
     minXp: 400,
     maxXp: 899,
-    badgeCode: 'NV 03',
-    accentColor: '#FF8A00',
-    evolutionMessage: 'Aprendiz de Cuiudo! Tá pegando ritmo na leitura e na conversa.',
+    badgeCode: '03',
+    accentColor: '#E7549C',
+    evolutionMessage: 'Pequena ainda, mas já tem forma de conversa. Você está indo muito bem.',
   },
   {
     level: 4,
-    title: 'Cuiudo Intermediário',
+    title: 'Doupi',
     minXp: 900,
     maxXp: 1799,
-    badgeCode: 'NV 04',
-    accentColor: '#FFC043',
-    evolutionMessage: 'Cuiudo Intermediário! Já tá dando trabalho no grupo, cabra.',
+    badgeCode: '04',
+    accentColor: '#F273AC',
+    evolutionMessage: 'Você já conversa de verdade! O Doupi tem orgulho dessa fase.',
   },
   {
     level: 5,
-    title: 'Cuiudo Avançado',
+    title: 'Confiante',
     minXp: 1800,
     maxXp: 3199,
-    badgeCode: 'NV 05',
-    accentColor: '#FFC043',
-    evolutionMessage: 'Cuiudo Avançado! Agora você tá em outro patamar, cabra!',
+    badgeCode: '05',
+    accentColor: '#A8B97A',
+    evolutionMessage: 'Sua voz já sai sem pedir desculpa. Continua assim, no seu ritmo.',
   },
   {
     level: 6,
-    title: 'Cuiudo Supremo',
+    title: 'Fluente',
     minXp: 3200,
     maxXp: 5499,
-    badgeCode: 'NV 06',
-    accentColor: '#DAAF37',
-    evolutionMessage: 'Cuiudo Supremo! Poucos chegam nesse peso pesado do inglês.',
+    badgeCode: '06',
+    accentColor: '#93A9BC',
+    evolutionMessage: 'As palavras vêm no seu tempo, do seu jeito. Que bonito de ver.',
   },
   {
     level: 7,
-    title: 'Cuiudo Lendário',
+    title: 'Natural',
     minXp: 5500,
     maxXp: null,
-    badgeCode: 'LENDA',
-    accentColor: '#DAAF37',
-    evolutionMessage: 'CUIUDO LENDÁRIO! Você zerou a disciplina e honrou o Professor Cuiudo!',
+    badgeCode: '07',
+    accentColor: '#E8B54D',
+    evolutionMessage: 'Inglês com gosto de você! Parabéns por cada passinho até aqui.',
   },
 ];
 
 export function getLevelInfoForXp(totalXp: number): {
-  current: CuiudoLevelDef;
-  next: CuiudoLevelDef | null;
+  current: DoupiLevelDef;
+  next: DoupiLevelDef | null;
   xpIntoLevel: number;
   xpNeededForNext: number;
   progressPercent: number;
 } {
   const safeXp = Math.max(0, Math.floor(totalXp));
-  let current = CUIUDO_LEVELS[0];
-  for (const lvl of CUIUDO_LEVELS) {
+  let current = DOUPI_LEVELS[0];
+  for (const lvl of DOUPI_LEVELS) {
     if (safeXp >= lvl.minXp) {
       current = lvl;
     }
   }
-  const next = CUIUDO_LEVELS.find((l) => l.level === current.level + 1) || null;
+  const next = DOUPI_LEVELS.find((l) => l.level === current.level + 1) || null;
   if (!next) {
     return {
       current,
@@ -168,22 +149,22 @@ export interface DailyMissionDef {
 export const DAILY_MISSIONS: DailyMissionDef[] = [
   {
     id: 'reading',
-    title: 'Leitor Brabo',
-    description: 'Conclua 1 leitura em inglês',
+    title: 'Uma historinha',
+    description: 'Leia um texto curtinho em inglês',
     target: 1,
     xp: XP_CONFIG.DAILY_MISSION,
   },
   {
     id: 'deck',
-    title: 'Deck em Dia',
-    description: 'Revise 5 flashcards',
+    title: 'Palavrinhas do dia',
+    description: 'Revise 5 palavras guardadas',
     target: 5,
     xp: XP_CONFIG.DAILY_MISSION,
   },
   {
     id: 'voice',
-    title: 'Papo Reto',
-    description: 'Converse por 3+ min (5+ falas)',
+    title: 'Uma conversinha',
+    description: 'Converse com o Doupi por 3+ min (5+ falas)',
     target: 1,
     xp: XP_CONFIG.DAILY_MISSION,
   },
@@ -201,32 +182,32 @@ export interface WeeklyChallengeDef {
 export const WEEKLY_CHALLENGES: WeeklyChallengeDef[] = [
   {
     id: 'wc_readings_5',
-    title: 'Maratona de Leitura',
-    description: 'Conclua 5 leituras nesta semana',
+    title: 'Semana de histórias',
+    description: 'Conclua 5 historinhas nesta semana',
     metric: 'readings',
     target: 5,
     xpReward: 60,
   },
   {
     id: 'wc_cards_50',
-    title: 'Memória de Ferro',
-    description: 'Revise 50 flashcards nesta semana',
+    title: 'Memória afiada',
+    description: 'Revise 50 palavras guardadas nesta semana',
     metric: 'cards',
     target: 50,
     xpReward: 50,
   },
   {
     id: 'wc_voice_3',
-    title: 'Trocação Franca',
-    description: 'Faça 3 conversas válidas com o Professor Cuiudo',
+    title: 'Conversas que ficam',
+    description: 'Faça 3 conversas com o Doupi nesta semana',
     metric: 'conversations',
     target: 3,
     xpReward: 70,
   },
   {
     id: 'wc_days_5',
-    title: 'Semana Sem Arregar',
-    description: 'Treine inglês em 5 dias diferentes da semana',
+    title: 'De dia em dia',
+    description: 'Pratique inglês em 5 dias diferentes da semana',
     metric: 'activeDays',
     target: 5,
     xpReward: 80,
@@ -246,15 +227,15 @@ export interface AchievementDef {
     | 'totalReadings'
     | 'totalCards'
     | 'totalConversations'
-    | 'mogCount'
+    | 'overtakeCount'
     | 'podiumCount';
 }
 
 export const ACHIEVEMENTS: AchievementDef[] = [
   {
     id: 'streak_3',
-    name: 'Aquecimento Feito',
-    description: 'Mantenha 3 dias consecutivos de treinamento.',
+    name: 'Primeiros dias',
+    description: 'Mantenha 3 dias consecutivos de prática.',
     category: 'streak',
     rarity: 'comum',
     xpReward: 15,
@@ -263,8 +244,8 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
   {
     id: 'streak_7',
-    name: 'Sequência de Guerra',
-    description: 'Complete 7 dias consecutivos de treinamento.',
+    name: 'Uma semana juntos',
+    description: 'Complete 7 dias consecutivos de prática.',
     category: 'streak',
     rarity: 'rara',
     xpReward: 35,
@@ -273,8 +254,8 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
   {
     id: 'streak_14',
-    name: 'Chifre Afiado',
-    description: 'Complete 14 dias seguidos sem falhar.',
+    name: 'Ritmo constante',
+    description: 'Complete 14 dias seguidos, no seu ritmo.',
     category: 'streak',
     rarity: 'rara',
     xpReward: 60,
@@ -283,7 +264,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
   {
     id: 'streak_30',
-    name: 'Cuiudo Consistente',
+    name: 'Dia após dia',
     description: 'Complete 30 dias seguidos de prática real.',
     category: 'streak',
     rarity: 'lendaria',
@@ -293,8 +274,8 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
   {
     id: 'streak_60',
-    name: 'Disciplina de Ferro',
-    description: 'Complete 60 dias consecutivos de treinamento.',
+    name: 'Hábitos que ficam',
+    description: 'Complete 60 dias consecutivos de prática.',
     category: 'streak',
     rarity: 'lendaria',
     xpReward: 200,
@@ -303,8 +284,8 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
   {
     id: 'streak_100',
-    name: 'Lenda Imbatível',
-    description: 'Complete 100 dias seguidos sem perder a sequência.',
+    name: 'Cem dias de você',
+    description: 'Complete 100 dias seguidos de prática gentil.',
     category: 'streak',
     rarity: 'lendaria',
     xpReward: 350,
@@ -313,8 +294,8 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
   {
     id: 'readings_10',
-    name: 'Leitor Brabo',
-    description: 'Conclua 10 leituras em inglês.',
+    name: 'Grande leitor',
+    description: 'Conclua 10 historinhas em inglês.',
     category: 'reading',
     rarity: 'rara',
     xpReward: 50,
@@ -323,8 +304,8 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
   {
     id: 'cards_100',
-    name: 'Dono do Deck',
-    description: 'Revise 100 flashcards no sistema FSRS.',
+    name: 'Colecionador de palavras',
+    description: 'Revise 100 palavras guardadas.',
     category: 'deck',
     rarity: 'rara',
     xpReward: 50,
@@ -333,8 +314,8 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
   {
     id: 'voice_5',
-    name: 'Voz de Cuiudo',
-    description: 'Complete 5 conversações com o Professor Cuiudo.',
+    name: 'Voz solta',
+    description: 'Complete 5 conversas com o Doupi.',
     category: 'voice',
     rarity: 'rara',
     xpReward: 60,
@@ -342,18 +323,18 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     metric: 'totalConversations',
   },
   {
-    id: 'mog_3',
-    name: 'Mogador',
-    description: 'Ultrapasse 3 concorrentes no ranking.',
+    id: 'ahead_3',
+    name: 'Passando à frente',
+    description: 'Ultrapasse 3 pessoas no ranking semanal.',
     category: 'ranking',
     rarity: 'rara',
     xpReward: 45,
     target: 3,
-    metric: 'mogCount',
+    metric: 'overtakeCount',
   },
   {
     id: 'podium_top3',
-    name: 'Rei do Pódio',
+    name: 'No pódio',
     description: 'Chegue ao top 3 do ranking com pontos válidos.',
     category: 'ranking',
     rarity: 'lendaria',
@@ -373,33 +354,34 @@ export const DEFAULT_NOTIFICATION_PREFS: NotificationPrefs = {
   levelUp: true,
 };
 
-export const PROFESSOR_QUOTES = {
+export const DOUPI_QUOTES = {
   homeGreetings: [
-    'Fala, cuiudinho. Bora treinar?',
-    'Papo reto: menos desculpa, mais inglês.',
-    'A barra não se levanta sozinha. Qual é o treino de hoje?',
-    'Chegou na arena! Hora de deixar seu inglês pesado.',
+    'Oi! Que bom te ver por aqui.',
+    'Pronto para uma conversinha em inglês?',
+    'Um passinho de cada vez — e você já está indo bem.',
+    'O Doupi guardou umas palavrinhas para você.',
   ],
   streakAlive: [
-    'Seu streak tá vivo, cabra. Não deixa esfriar!',
-    'Constância é o que separa o recruta do Cuiudo Lendário.',
-    'Mais um dia pago na conta do cuiudismo.',
+    'Sua sequência está viva. Um dia de cada vez.',
+    'Constância gentil é o que faz a língua criar raiz.',
+    'Mais um dia cuidando do seu inglês.',
   ],
   overtakePrompt: (name: string, diff: number) =>
-    `Faltam apenas ${diff} XP para você mogar ${name}. Vai deixar?`,
+    `Faltam só ${diff} XP para você passar ${name}. Uma historinha ou uma conversa rapidinha já chega lá!`,
   readingDone: [
-    'Boa, cabra! Leitura devorada. Mais vocabulário na veia.',
-    'Aí sim! Leu até o fim sem pular série.',
+    'Leitura terminada! Olha você entendendo tudo.',
+    'Muito bem! Mais umas palavrinhas guardadas.',
   ],
   voiceLobby: [
-    'Papo reto: seu inglês ainda precisa de academia. Liga aí e bora conversar!',
-    'Sem medo de errar, cuiudinho. Errou aqui, acertou na vida real.',
+    'Oi! Eu sou o Doupi. Vamos conversar sem pressa nenhuma?',
+    'Pode errar à vontade aqui comigo. É assim que a gente aprende.',
   ],
   deckDone: [
-    'Deck zerado! Memória blindada no FSRS.',
-    'Essa pronúncia e esse vocabulário já estão subindo de carga.',
+    'Tudo revisado por hoje. Sua memória agradece.',
+    'Palavrinhas guardadas — e lembradas na hora certa.',
   ],
-  emptyRanking: 'Chama a galera pro grupo, cabra! Treinar sozinho é fácil — quero ver segurar o pódio com os amigos.',
+  emptyRanking:
+    'Chame quem você gosta para um grupinho. Aprender junto deixa tudo mais leve — e os dias, mais divertidos.',
 };
 
 // Timezone-aware date & ISO week helpers
@@ -504,7 +486,7 @@ export function getAchievementProgressValue(
     totalReadings: number;
     totalCards: number;
     totalConversations: number;
-    mogCount: number;
+    overtakeCount: number;
     podiumCount: number;
   }
 ): number {
@@ -517,13 +499,13 @@ export function getAchievementProgressValue(
       return stats.totalCards;
     case 'totalConversations':
       return stats.totalConversations;
-    case 'mogCount':
-      return stats.mogCount;
+    case 'overtakeCount':
+      return stats.overtakeCount;
     case 'podiumCount':
       return stats.podiumCount;
   }
 }
 
 export function getPlayerNickname(profile: UserProfile): string {
-  return (profile.nickname || profile.displayName || 'Cuiudinho').trim();
+  return (profile.nickname || profile.displayName || 'Você').trim();
 }

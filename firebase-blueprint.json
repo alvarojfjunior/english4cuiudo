@@ -2,7 +2,7 @@
   "entities": {
     "UserProfile": {
       "title": "UserProfile",
-      "description": "Perfil privado do aluno, preferências de aprendizado, XP, streak e evolução Cuiudo.",
+      "description": "Perfil privado do aluno, preferências de aprendizado, XP, ritmo e evolução no Doupi.",
       "type": "object",
       "properties": {
         "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
@@ -26,13 +26,13 @@
         "totalXp": { "type": "integer" },
         "weeklyXp": { "type": "integer" },
         "weekKey": { "type": "string", "maxLength": 16 },
-        "cuiudoLevel": { "type": "integer" },
-        "cuiudoTitle": { "type": "string", "maxLength": 60 },
+        "doupiLevel": { "type": "integer" },
+        "doupiTitle": { "type": "string", "maxLength": 60 },
         "currentStreak": { "type": "integer" },
         "longestStreak": { "type": "integer" },
         "lastQualifyingDate": { "type": "string", "maxLength": 16 },
         "timezone": { "type": "string", "maxLength": 80 },
-        "mogCount": { "type": "integer" },
+        "overtakeCount": { "type": "integer" },
         "podiumCount": { "type": "integer" },
         "unlockedAchievements": { "type": "array" },
         "soundEnabled": { "type": "boolean" },
@@ -224,7 +224,7 @@
       "properties": {
         "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "type": { "type": "string", "enum": ["mog_overtook", "mog_overtaken", "challenge", "achievement", "streak", "level_up"], "maxLength": 24 },
+        "type": { "type": "string", "enum": ["passed_ahead", "passed_behind", "challenge", "achievement", "streak", "level_up"], "maxLength": 24 },
         "title": { "type": "string", "maxLength": 120 },
         "message": { "type": "string", "maxLength": 300 },
         "read": { "type": "boolean" },
@@ -241,8 +241,8 @@
         "nickname": { "type": "string", "minLength": 1, "maxLength": 60 },
         "avatarId": { "type": "string", "maxLength": 40 },
         "photoURL": { "type": "string", "maxLength": 500 },
-        "cuiudoLevel": { "type": "integer" },
-        "cuiudoTitle": { "type": "string", "maxLength": 60 },
+        "doupiLevel": { "type": "integer" },
+        "doupiTitle": { "type": "string", "maxLength": 60 },
         "totalXp": { "type": "integer" },
         "weeklyXp": { "type": "integer" },
         "weekKey": { "type": "string", "maxLength": 16 },
@@ -251,15 +251,15 @@
         "totalReadingsCompleted": { "type": "integer" },
         "totalCardsReviewed": { "type": "integer" },
         "totalConversations": { "type": "integer" },
-        "mogCount": { "type": "integer" },
+        "overtakeCount": { "type": "integer" },
         "isPublic": { "type": "boolean" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": [
-        "uid", "nickname", "avatarId", "cuiudoLevel", "cuiudoTitle",
+        "uid", "nickname", "avatarId", "doupiLevel", "doupiTitle",
         "totalXp", "weeklyXp", "weekKey", "currentStreak", "longestStreak",
         "totalReadingsCompleted", "totalCardsReviewed", "totalConversations",
-        "mogCount", "isPublic", "updatedAt"
+        "overtakeCount", "isPublic", "updatedAt"
       ]
     },
     "CompetitionGroup": {
@@ -301,8 +301,8 @@
         "nickname": { "type": "string", "minLength": 1, "maxLength": 60 },
         "avatarId": { "type": "string", "maxLength": 40 },
         "photoURL": { "type": "string", "maxLength": 500 },
-        "cuiudoLevel": { "type": "integer" },
-        "cuiudoTitle": { "type": "string", "maxLength": 60 },
+        "doupiLevel": { "type": "integer" },
+        "doupiTitle": { "type": "string", "maxLength": 60 },
         "totalXp": { "type": "integer" },
         "weeklyXp": { "type": "integer" },
         "weekKey": { "type": "string", "maxLength": 16 },
@@ -315,7 +315,7 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": [
-        "uid", "groupId", "nickname", "avatarId", "cuiudoLevel", "cuiudoTitle",
+        "uid", "groupId", "nickname", "avatarId", "doupiLevel", "doupiTitle",
         "totalXp", "weeklyXp", "weekKey", "currentStreak", "totalReadingsCompleted",
         "totalCardsReviewed", "totalConversations", "role", "joinedAt", "updatedAt"
       ]
@@ -350,12 +350,12 @@
     },
     "GroupFeedEvent": {
       "title": "GroupFeedEvent",
-      "description": "Eventos competitivos do grupo (ultrapassagens / mogs e duelos).",
+      "description": "Eventos do grupo (ultrapassagens, medalhas e desafios concluídos).",
       "type": "object",
       "properties": {
         "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "groupId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "type": { "type": "string", "enum": ["mog", "level_up", "duel_won", "joined"], "maxLength": 16 },
+        "type": { "type": "string", "enum": ["passed", "level_up", "duel_won", "joined"], "maxLength": 16 },
         "actorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "actorName": { "type": "string", "maxLength": 60 },
         "targetUid": { "type": "string", "maxLength": 128 },
@@ -426,7 +426,7 @@
     },
     "/groups/{groupId}/events/{eventId}": {
       "schema": { "$ref": "#/entities/GroupFeedEvent" },
-      "description": "Feed de ultrapassagens (mogs) e conquistas no grupo."
+      "description": "Feed de ultrapassagens e conquistas no grupo."
     }
   }
 }

@@ -388,10 +388,10 @@ export function ReadingView({
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div className="space-y-1">
             <h1 className="font-display text-3xl sm:text-4xl tracking-wide text-white">
-              Leituras e lições
+              Historinhas para você
             </h1>
             <p className="text-sm text-zinc-400 max-w-2xl">
-              Gere textos inéditos para o seu nível, toque em qualquer palavra para traduzir no contexto e ganhe +{XP_CONFIG.READING_COMPLETED} XP por leitura concluída.
+              Textos curtinhos e inéditos para o seu nível. Toque em qualquer palavra para ver a tradução no contexto — e ganhe +{XP_CONFIG.READING_COMPLETED} XP ao terminar.
             </p>
           </div>
         </div>
@@ -400,10 +400,10 @@ export function ReadingView({
         <section className="bg-[#1A1A1D] border border-white/10 rounded-3xl p-5 sm:p-6 space-y-4">
           <div className="space-y-1">
             <h2 className="text-base font-bold text-white">
-              Gerar nova leitura personalizada
+              Criar uma historinha nova
             </h2>
             <p className="text-xs sm:text-sm text-zinc-400">
-              Deixe em branco para o Professor Cuiudo escolher com base nos seus interesses, ou digite um tema.
+              Deixe em branco para o Doupi escolher um tema com a sua cara, ou digite um assunto.
             </p>
           </div>
 
@@ -418,7 +418,7 @@ export function ReadingView({
                   void handleGenerateReading();
                 }
               }}
-              placeholder="Ex.: Treino de força, IA no trabalho, viagens de trem..."
+              placeholder="Ex.: Uma viagem de trem, café em Lisboa, IA no trabalho..."
               maxLength={140}
               className="flex-1 min-h-[46px] px-4 py-2.5 rounded-xl border border-white/10 bg-[#0B0B0B] text-sm text-white focus:outline-none focus:border-[#FF8A00]"
             />
@@ -431,12 +431,12 @@ export function ReadingView({
               {generating ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  Gerando texto...
+                  Criando sua historinha…
                 </>
               ) : (
                 <>
                   <Sparkles className="w-4 h-4" />
-                  Gerar leitura
+                  Criar historinha
                 </>
               )}
             </button>
@@ -467,18 +467,18 @@ export function ReadingView({
         {/* Saved Lessons History */}
         <section className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold text-white">Suas leituras</h2>
+            <h2 className="text-base font-bold text-white">Suas historinhas</h2>
             <span className="text-xs text-zinc-400 tabular-nums">
-              {lessons.length} {lessons.length === 1 ? 'lição' : 'lições'}
+              {lessons.length} {lessons.length === 1 ? 'historinha' : 'historinhas'}
             </span>
           </div>
 
           {lessons.length === 0 ? (
             <div className="bg-[#1A1A1D] border border-white/10 rounded-3xl p-8 text-center space-y-2">
               <BookOpen className="w-7 h-7 text-[#FF8A00] mx-auto" />
-              <p className="text-sm font-bold text-white">Nenhuma leitura criada ainda</p>
+              <p className="text-sm font-bold text-white">Nenhuma historinha por aqui ainda</p>
               <p className="text-sm text-zinc-400">
-                Clique em "Gerar leitura" acima para receber seu primeiro texto inédito em inglês.
+                Toque em "Criar historinha" acima para receber seu primeiro texto em inglês.
               </p>
             </div>
           ) : (
@@ -560,7 +560,7 @@ export function ReadingView({
           className="min-h-[44px] px-3 -ml-2 rounded-xl text-sm font-semibold text-zinc-300 hover:text-white inline-flex items-center gap-1.5 cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
-          Todas as leituras
+          Todas as historinhas
         </button>
 
         <div className="flex items-center gap-2">
@@ -608,7 +608,7 @@ export function ReadingView({
             }`}
           >
             <CheckCircle2 className="w-4 h-4 shrink-0" />
-            <span className="truncate">1. Leitura</span>
+            <span className="truncate">1. Ler</span>
           </button>
 
           <button
@@ -620,7 +620,7 @@ export function ReadingView({
                 : 'border-white/10 bg-[#0B0B0B] text-zinc-300 hover:text-white'
             }`}
           >
-            <span className="truncate">2. Vocabulário</span>
+            <span className="truncate">2. Palavras</span>
           </button>
 
           <button
@@ -711,7 +711,7 @@ export function ReadingView({
             {activeLesson.title}
           </h1>
           <p className="text-xs text-zinc-400">
-            Toque em qualquer palavra (ou selecione um trecho) para ver a tradução contextual e salvar no seu deck.
+            Toque em qualquer palavra (ou selecione um trecho) para ver a tradução no contexto e guardar nas suas palavras.
           </p>
         </header>
 
@@ -820,7 +820,7 @@ export function ReadingView({
             className="min-h-[48px] px-5 py-2.5 rounded-xl border border-white/15 bg-[#0B0B0B] hover:border-[#FF8A00] text-white text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
           >
             <Mic className="w-4 h-4 text-[#FF8A00]" />
-            Conversar sobre esta leitura
+            Conversar sobre esta história
           </button>
         </footer>
       </article>
@@ -919,7 +919,7 @@ export function ReadingView({
                   {existingMatchingCard ? (
                     <div className="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-[#DAAF37]/15 border border-[#DAAF37]/50 text-[#DAAF37] text-sm font-bold flex items-center justify-center gap-2">
                       <Check className="w-4 h-4" />
-                      Já está no seu deck pessoal
+                      Já está nas suas palavras guardadas
                     </div>
                   ) : (
                     <button
@@ -929,7 +929,7 @@ export function ReadingView({
                       className="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-[#FF8A00] hover:bg-[#e67c00] text-black text-sm font-bold flex items-center justify-center gap-2 transition-colors disabled:opacity-60 cursor-pointer"
                     >
                       <Plus className="w-4 h-4" />
-                      {addingCard ? 'Adicionando...' : 'Adicionar ao deck'}
+                      {addingCard ? 'Guardando...' : 'Guardar esta palavra'}
                     </button>
                   )}
                 </div>

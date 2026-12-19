@@ -4,7 +4,7 @@ export type SoundEventType =
   | 'streak'
   | 'levelUp'
   | 'achievement'
-  | 'mog'
+  | 'passed'
   | 'firstPlace'
   | 'challenge';
 
@@ -113,7 +113,7 @@ class SoundEngine {
         this.playTone(ctx, 830.61, 0.08, 0.14, 'triangle', 0.2);
         this.playTone(ctx, 987.77, 0.16, 0.24, 'triangle', 0.22);
         break;
-      case 'mog':
+      case 'passed':
         this.playTone(ctx, 196, 0, 0.1, 'sawtooth', 0.14);
         this.playTone(ctx, 392, 0.05, 0.12, 'triangle', 0.22);
         this.playTone(ctx, 587.33, 0.12, 0.18, 'triangle', 0.24);

@@ -63,6 +63,18 @@ export interface GamificationWorkspaceData {
   groups: GroupBundle[];
 }
 
+// Documents written before the Doupi rebrand use the old stage/overtake keys.
+function normalizeLegacyStageFields(data: Record<string, unknown>): Record<string, unknown> {
+  return {
+    ...data,
+    doupiLevel: (data['doupiLevel'] as number | undefined) ?? (data['cuiudoLevel'] as number | undefined) ?? 1,
+    doupiTitle:
+      (data['doupiTitle'] as string | undefined) ?? (data['cuiudoTitle'] as string | undefined) ?? 'Semente',
+    overtakeCount:
+      (data['overtakeCount'] as number | undefined) ?? (data['mogCount'] as number | undefined) ?? 0,
+  };
+}
+
 function emptyDailyActivity(uid: string, dateKey: string): DailyActivity {
   return {
     dateKey,
@@ -83,10 +95,10 @@ function emptyDailyActivity(uid: string, dateKey: string): DailyActivity {
 function buildLeaderboardPayload(profile: UserProfile, weekKey: string) {
   const payload: Record<string, unknown> = {
     uid: profile.uid,
-    nickname: getPlayerNickname(profile).slice(0, 60) || 'Cuiudinho',
-    avatarId: (profile.avatarId || 'cuiudo_bust').slice(0, 40),
-    cuiudoLevel: Math.min(7, Math.max(1, profile.cuiudoLevel || 1)),
-    cuiudoTitle: (profile.cuiudoTitle || 'Recruta').slice(0, 60),
+    nickname: getPlayerNickname(profile).slice(0, 60) || 'Você',
+    avatarId: (profile.avatarId || 'doupi_pink').slice(0, 40),
+    doupiLevel: Math.min(7, Math.max(1, profile.doupiLevel || 1)),
+    doupiTitle: (profile.doupiTitle || 'Semente').slice(0, 60),
     totalXp: Math.max(0, Math.floor(profile.totalXp || 0)),
     weeklyXp: computeEffectiveWeeklyXp(profile, weekKey),
     weekKey: weekKey.slice(0, 16),
@@ -95,7 +107,7 @@ function buildLeaderboardPayload(profile: UserProfile, weekKey: string) {
     totalReadingsCompleted: Math.max(0, Math.floor(profile.totalReadingsCompleted || 0)),
     totalCardsReviewed: Math.max(0, Math.floor(profile.totalCardsReviewed || 0)),
     totalConversations: Math.max(0, Math.floor(profile.totalConversations || 0)),
-    mogCount: Math.max(0, Math.floor(profile.mogCount || 0)),
+    overtakeCount: Math.max(0, Math.floor(profile.overtakeCount || 0)),
     isPublic: profile.publicLeaderboardOptIn ?? true,
     updatedAt: serverTimestamp(),
   };
@@ -134,10 +146,10 @@ export async function syncPublicLeaderboardAndGroups(profile: UserProfile): Prom
         const snap = await getDoc(memberRef);
         if (!snap.exists()) return;
         const memberUpdate: Record<string, unknown> = {
-          nickname: getPlayerNickname(profile).slice(0, 60) || 'Cuiudinho',
-          avatarId: (profile.avatarId || 'cuiudo_bust').slice(0, 40),
-          cuiudoLevel: Math.min(7, Math.max(1, profile.cuiudoLevel || 1)),
-          cuiudoTitle: (profile.cuiudoTitle || 'Recruta').slice(0, 60),
+          nickname: getPlayerNickname(profile).slice(0, 60) || 'Você',
+          avatarId: (profile.avatarId || 'doupi_pink').slice(0, 40),
+          doupiLevel: Math.min(7, Math.max(1, profile.doupiLevel || 1)),
+          doupiTitle: (profile.doupiTitle || 'Semente').slice(0, 60),
           totalXp: Math.max(0, Math.floor(profile.totalXp || 0)),
           weeklyXp: computeEffectiveWeeklyXp(profile, currentWeekKey),
           weekKey: currentWeekKey.slice(0, 16),
@@ -173,9 +185,9 @@ export async function syncUserGamificationProfile(rawProfile: UserProfile): Prom
 
   const prefUpdates: Parameters<typeof updateUserPreferences>[1] = {};
   if (!rawProfile.nickname) {
-    prefUpdates.nickname = (rawProfile.displayName || 'Cuiudinho').split(' ')[0].slice(0, 60);
+    prefUpdates.nickname = (rawProfile.displayName || 'Você').split(' ')[0].slice(0, 60);
   }
-  if (!rawProfile.avatarId) prefUpdates.avatarId = 'cuiudo_bust';
+  if (!rawProfile.avatarId) prefUpdates.avatarId = 'doupi_pink';
   if (rawProfile.soundEnabled === undefined) prefUpdates.soundEnabled = true;
   if (rawProfile.soundVolume === undefined) prefUpdates.soundVolume = 0.6;
   if (!rawProfile.notificationPrefs) prefUpdates.notificationPrefs = DEFAULT_NOTIFICATION_PREFS;
@@ -188,9 +200,9 @@ export async function syncUserGamificationProfile(rawProfile: UserProfile): Prom
     progressUpdates.weeklyXp = effectiveWeeklyXp;
     progressUpdates.weekKey = currentWeekKey;
   }
-  if (rawProfile.cuiudoLevel !== levelInfo.current.level) {
-    progressUpdates.cuiudoLevel = levelInfo.current.level;
-    progressUpdates.cuiudoTitle = levelInfo.current.title;
+  if (rawProfile.doupiLevel !== levelInfo.current.level) {
+    progressUpdates.doupiLevel = levelInfo.current.level;
+    progressUpdates.doupiTitle = levelInfo.current.title;
   }
   if (rawProfile.currentStreak === undefined || rawProfile.currentStreak !== effectiveStreak) {
     progressUpdates.currentStreak = effectiveStreak;
@@ -198,7 +210,7 @@ export async function syncUserGamificationProfile(rawProfile: UserProfile): Prom
   if (rawProfile.longestStreak === undefined) {
     progressUpdates.longestStreak = Math.max(0, effectiveStreak);
   }
-  if (rawProfile.mogCount === undefined) progressUpdates.mogCount = 0;
+  if (rawProfile.overtakeCount === undefined) progressUpdates.overtakeCount = 0;
   if (rawProfile.podiumCount === undefined) progressUpdates.podiumCount = 0;
   if (!rawProfile.unlockedAchievements) progressUpdates.unlockedAchievements = [];
   if (!rawProfile.activeGroupIds) progressUpdates.activeGroupIds = [];
@@ -217,11 +229,11 @@ export async function syncUserGamificationProfile(rawProfile: UserProfile): Prom
     totalXp: progressUpdates.totalXp ?? rawProfile.totalXp ?? 0,
     weeklyXp: progressUpdates.weeklyXp ?? effectiveWeeklyXp,
     weekKey: progressUpdates.weekKey ?? currentWeekKey,
-    cuiudoLevel: progressUpdates.cuiudoLevel ?? levelInfo.current.level,
-    cuiudoTitle: progressUpdates.cuiudoTitle ?? levelInfo.current.title,
+    doupiLevel: progressUpdates.doupiLevel ?? levelInfo.current.level,
+    doupiTitle: progressUpdates.doupiTitle ?? levelInfo.current.title,
     currentStreak: progressUpdates.currentStreak ?? effectiveStreak,
     longestStreak: progressUpdates.longestStreak ?? rawProfile.longestStreak ?? 0,
-    mogCount: progressUpdates.mogCount ?? rawProfile.mogCount ?? 0,
+    overtakeCount: progressUpdates.overtakeCount ?? rawProfile.overtakeCount ?? 0,
     podiumCount: progressUpdates.podiumCount ?? rawProfile.podiumCount ?? 0,
     unlockedAchievements: progressUpdates.unlockedAchievements ?? rawProfile.unlockedAchievements ?? [],
     activeGroupIds: progressUpdates.activeGroupIds ?? rawProfile.activeGroupIds ?? [],
@@ -241,7 +253,7 @@ export async function listPublicLeaderboard(): Promise<LeaderboardEntry[]> {
   try {
     const q = query(collection(db, path), where('isPublic', '==', true), limit(150));
     const snap = await getDocs(q);
-    return snap.docs.map((d) => d.data() as LeaderboardEntry);
+    return snap.docs.map((d) => normalizeLegacyStageFields(d.data()) as unknown as LeaderboardEntry);
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, path);
   }
@@ -260,7 +272,9 @@ export async function fetchGroupBundle(groupId: string): Promise<GroupBundle | n
 
     return {
       group: groupSnap.data() as CompetitionGroup,
-      members: membersSnap.docs.map((d) => d.data() as GroupMember),
+      members: membersSnap.docs.map(
+        (d) => normalizeLegacyStageFields(d.data()) as unknown as GroupMember
+      ),
       duels: duelsSnap.docs.map((d) => d.data() as GroupDuel),
       events: eventsSnap.docs.map((d) => d.data() as GroupFeedEvent),
     };
@@ -310,7 +324,7 @@ async function createNotification(
   message: string
 ): Promise<AppNotification | null> {
   const prefs = profile.notificationPrefs || DEFAULT_NOTIFICATION_PREFS;
-  if (type === 'mog_overtaken' && !prefs.overtaken) return null;
+  if (type === 'passed_behind' && !prefs.overtaken) return null;
   if (type === 'challenge' && !prefs.challenges) return null;
   if (type === 'achievement' && !prefs.achievements) return null;
   if (type === 'streak' && !prefs.streak) return null;
@@ -481,19 +495,19 @@ export async function processLearningActivity(params: {
         `cv_${action.conversationId}`.slice(0, 120),
         'conversation',
         XP_CONFIG.CONVERSATION_ELIGIBLE,
-        'Conversa válida com Professor Cuiudo',
+        'Conversa com o Doupi',
         todayKey,
         currentWeekKey
       );
       if (ev) {
         newXpEvents.push(ev);
         xpDelta += ev.amount;
-        reasonParts.push('Papo reto por voz');
+        reasonParts.push('Conversa com o Doupi');
       }
     }
   }
 
-  // 2) Daily Missions ("TREINO DE HOJE")
+  // 2) Daily Moments
   const missionChecks: Record<'reading' | 'deck' | 'voice', boolean> = {
     reading: nextActivity.readingsCompleted >= 1,
     deck: nextActivity.cardsReviewed >= 5,
@@ -508,14 +522,14 @@ export async function processLearningActivity(params: {
         `ms_${todayKey}_${m.id}`,
         'mission',
         m.xp,
-        `Missão diária: ${m.title}`,
+        `Momentinho do dia: ${m.title}`,
         todayKey,
         currentWeekKey
       );
       if (ev) {
         newXpEvents.push(ev);
         xpDelta += ev.amount;
-        reasonParts.push(`Missão ${m.title}`);
+        reasonParts.push(`Momentinho ${m.title}`);
       }
     }
   }
@@ -530,14 +544,14 @@ export async function processLearningActivity(params: {
       `mb_${todayKey}`,
       'mission_bonus',
       XP_CONFIG.ALL_DAILY_MISSIONS_BONUS,
-      'Bônus: Treino de Hoje 100% completo',
+      'Bônus: momentinhos do dia completos',
       todayKey,
       currentWeekKey
     );
     if (ev) {
       newXpEvents.push(ev);
       xpDelta += ev.amount;
-      reasonParts.push('Bônus Treino Completo');
+      reasonParts.push('Bônus do dia completo');
     }
   }
 
@@ -565,7 +579,7 @@ export async function processLearningActivity(params: {
           profile,
           'streak',
           `Marco de ${nextStreak} dias!`,
-          `Fogo no parquinho! Você completou ${nextStreak} dias consecutivos de treino com o Professor Cuiudo.`
+          `Você completou ${nextStreak} dias seguidos no seu ritmo. O Doupi está orgulhoso de você!`
         );
         if (n) newNotifications.push(n);
       }
@@ -618,9 +632,9 @@ export async function processLearningActivity(params: {
     }
   }
 
-  // 5) MOG Detection (compare rank before vs after xpDelta)
-  const moggedNames: string[] = [];
-  let addedMogCount = 0;
+  // 5) Overtake detection (compare rank before vs after xpDelta)
+  const passedNames: string[] = [];
+  let addedOvertakeCount = 0;
   let reachedPodium = false;
 
   if (xpDelta > 0) {
@@ -644,12 +658,12 @@ export async function processLearningActivity(params: {
         const rivalScore = rival.weekKey === currentWeekKey ? rival.weeklyXp : 0;
         if (rivalScore >= prevWeeklyXp && projectedWeekly > rivalScore && rivalScore > 0) {
           seenOvertook.add(rival.uid);
-          moggedNames.push(rival.nickname);
+          passedNames.push(rival.nickname);
         }
       }
     }
 
-    // Check private groups & emit group MOG feed events
+    // Check private groups & emit group overtake feed events
     for (const bundle of groups) {
       const myRankAfterGrp = getSortedRankIndex(bundle.members, uid, currentWeekKey, projectedWeekly);
       if (myRankAfterGrp >= 0 && myRankAfterGrp < 3 && bundle.members.length >= 2 && projectedWeekly > 0) {
@@ -662,18 +676,18 @@ export async function processLearningActivity(params: {
         if (rivalScore >= prevWeeklyXp && projectedWeekly > rivalScore && rivalScore > 0) {
           if (!seenOvertook.has(rival.uid)) {
             seenOvertook.add(rival.uid);
-            moggedNames.push(rival.nickname);
+            passedNames.push(rival.nickname);
           }
           const feedId = createDocId('evt');
           const feedPayload = {
             id: feedId,
             groupId: bundle.group.id,
-            type: 'mog' as const,
+            type: 'passed' as const,
             actorUid: uid,
             actorName: getPlayerNickname(profile).slice(0, 60),
             targetUid: rival.uid,
             targetName: rival.nickname.slice(0, 60),
-            message: `${getPlayerNickname(profile)} MOGOU ${rival.nickname} no ranking semanal!`,
+            message: `${getPlayerNickname(profile)} passou ${rival.nickname} no ranking semanal!`,
             weekKey: currentWeekKey,
             createdAt: serverTimestamp(),
           };
@@ -682,20 +696,20 @@ export async function processLearningActivity(params: {
       }
     }
 
-    addedMogCount = seenOvertook.size;
-    if (moggedNames.length > 0) {
+    addedOvertakeCount = seenOvertook.size;
+    if (passedNames.length > 0) {
       const n = await createNotification(
         profile,
-        'mog_overtook',
-        'MOGOU!',
-        `Você acabou de ultrapassar ${moggedNames.join(', ')} no ranking semanal!`
+        'passed_ahead',
+        'Você passou à frente!',
+        `Você acabou de ultrapassar ${passedNames.join(', ')} no ranking semanal. Um passinho de cada vez!`
       );
       if (n) newNotifications.push(n);
     }
   }
 
   // 6) Achievements Evaluation
-  const nextMogCount = (profile.mogCount || 0) + addedMogCount;
+  const nextOvertakeCount = (profile.overtakeCount || 0) + addedOvertakeCount;
   const nextPodiumCount = (profile.podiumCount || 0) + (reachedPodium ? 1 : 0);
   const currentUnlocked = new Set(profile.unlockedAchievements || []);
   const unlockedAchievementToasts: { id: string; name: string; xp: number }[] = [];
@@ -708,7 +722,7 @@ export async function processLearningActivity(params: {
       profile.totalCardsReviewed + (action.type === 'card_review' ? 1 : 0),
     totalConversations:
       profile.totalConversations + (action.type === 'conversation' ? 1 : 0),
-    mogCount: nextMogCount,
+    overtakeCount: nextOvertakeCount,
     podiumCount: nextPodiumCount,
   };
 
@@ -719,7 +733,7 @@ export async function processLearningActivity(params: {
     else if (def.metric === 'totalReadings') metricVal = evalStats.totalReadings;
     else if (def.metric === 'totalCards') metricVal = evalStats.totalCards;
     else if (def.metric === 'totalConversations') metricVal = evalStats.totalConversations;
-    else if (def.metric === 'mogCount') metricVal = evalStats.mogCount;
+    else if (def.metric === 'overtakeCount') metricVal = evalStats.overtakeCount;
     else if (def.metric === 'podiumCount') metricVal = evalStats.podiumCount;
 
     if (metricVal >= def.target) {
@@ -822,11 +836,11 @@ export async function processLearningActivity(params: {
     totalXp: nextTotalXp,
     weeklyXp: nextWeeklyXp,
     weekKey: currentWeekKey,
-    cuiudoLevel: nextLevelInfo.current.level,
-    cuiudoTitle: nextLevelInfo.current.title,
+    doupiLevel: nextLevelInfo.current.level,
+    doupiTitle: nextLevelInfo.current.title,
     currentStreak: nextStreak,
     longestStreak: nextLongestStreak,
-    mogCount: nextMogCount,
+    overtakeCount: nextOvertakeCount,
     podiumCount: nextPodiumCount,
     unlockedAchievements: Array.from(currentUnlocked).slice(0, 50),
   };
@@ -847,14 +861,14 @@ export async function processLearningActivity(params: {
   await syncPublicLeaderboardAndGroups(updatedProfile);
 
   const toast: XpRewardToast | null =
-    xpDelta > 0 || leveledUpTo || unlockedAchievementToasts.length > 0 || moggedNames.length > 0 || streakUpdatedTo
+    xpDelta > 0 || leveledUpTo || unlockedAchievementToasts.length > 0 || passedNames.length > 0 || streakUpdatedTo
       ? {
           id: createDocId('tst'),
           amount: xpDelta,
-          reason: reasonParts.slice(0, 2).join(' + ') || 'Treino registrado',
+          reason: reasonParts.slice(0, 2).join(' + ') || 'Momentinho registrado',
           leveledUpTo,
           unlockedAchievements: unlockedAchievementToasts.length > 0 ? unlockedAchievementToasts : undefined,
-          moggedNames: moggedNames.length > 0 ? moggedNames : undefined,
+          passedNames: passedNames.length > 0 ? passedNames : undefined,
           streakUpdatedTo,
         }
       : null;
@@ -916,10 +930,10 @@ export async function createCompetitionGroup(
   const memberPayload: Record<string, unknown> = {
     uid: profile.uid,
     groupId,
-    nickname: getPlayerNickname(profile).slice(0, 60) || 'Cuiudinho',
-    avatarId: (profile.avatarId || 'cuiudo_bust').slice(0, 40),
-    cuiudoLevel: Math.min(7, Math.max(1, profile.cuiudoLevel || 1)),
-    cuiudoTitle: (profile.cuiudoTitle || 'Recruta').slice(0, 60),
+    nickname: getPlayerNickname(profile).slice(0, 60) || 'Você',
+    avatarId: (profile.avatarId || 'doupi_pink').slice(0, 40),
+    doupiLevel: Math.min(7, Math.max(1, profile.doupiLevel || 1)),
+    doupiTitle: (profile.doupiTitle || 'Semente').slice(0, 60),
     totalXp: Math.max(0, Math.floor(profile.totalXp || 0)),
     weeklyXp: computeEffectiveWeeklyXp(profile, currentWeekKey),
     weekKey: currentWeekKey,
@@ -995,10 +1009,10 @@ export async function joinGroupByInviteCode(
   const memberPayload: Record<string, unknown> = {
     uid: profile.uid,
     groupId,
-    nickname: getPlayerNickname(profile).slice(0, 60) || 'Cuiudinho',
-    avatarId: (profile.avatarId || 'cuiudo_bust').slice(0, 40),
-    cuiudoLevel: Math.min(7, Math.max(1, profile.cuiudoLevel || 1)),
-    cuiudoTitle: (profile.cuiudoTitle || 'Recruta').slice(0, 60),
+    nickname: getPlayerNickname(profile).slice(0, 60) || 'Você',
+    avatarId: (profile.avatarId || 'doupi_pink').slice(0, 40),
+    doupiLevel: Math.min(7, Math.max(1, profile.doupiLevel || 1)),
+    doupiTitle: (profile.doupiTitle || 'Semente').slice(0, 60),
     totalXp: Math.max(0, Math.floor(profile.totalXp || 0)),
     weeklyXp: computeEffectiveWeeklyXp(profile, currentWeekKey),
     weekKey: currentWeekKey,
@@ -1034,7 +1048,7 @@ export async function joinGroupByInviteCode(
     type: 'joined',
     actorUid: profile.uid,
     actorName: getPlayerNickname(profile).slice(0, 60),
-    message: `${getPlayerNickname(profile)} entrou na arena do grupo!`,
+    message: `${getPlayerNickname(profile)} entrou no grupo!`,
     weekKey: currentWeekKey,
     createdAt: serverTimestamp(),
   });
@@ -1165,7 +1179,7 @@ export async function syncActiveGroupDuels(
             `dl_${duel.id}`,
             'challenge',
             duel.rewardXp,
-            `Vitória no duelo em ${bundle.group.name}`,
+            `Desafio concluído em ${bundle.group.name}`,
             todayKey,
             currentWeekKey
           );
@@ -1180,7 +1194,7 @@ export async function syncActiveGroupDuels(
               actorName: getPlayerNickname(profile).slice(0, 60),
               targetUid: isCreator ? duel.opponentId : duel.creatorId,
               targetName: (isCreator ? duel.opponentName : duel.creatorName)?.slice(0, 60),
-              message: `${getPlayerNickname(profile)} venceu o duelo e faturou +${ev.amount} XP!`,
+              message: `${getPlayerNickname(profile)} concluiu o desafio e ganhou +${ev.amount} XP!`,
               weekKey: currentWeekKey,
               createdAt: serverTimestamp(),
             }).catch(() => {});
@@ -1200,16 +1214,16 @@ export async function syncActiveGroupDuels(
       totalXp: nextTotalXp,
       weeklyXp: nextWeeklyXp,
       weekKey: currentWeekKey,
-      cuiudoLevel: lvlInfo.current.level,
-      cuiudoTitle: lvlInfo.current.title,
+      doupiLevel: lvlInfo.current.level,
+      doupiTitle: lvlInfo.current.title,
     });
     const updatedProfile: UserProfile = {
       ...profile,
       totalXp: nextTotalXp,
       weeklyXp: nextWeeklyXp,
       weekKey: currentWeekKey,
-      cuiudoLevel: lvlInfo.current.level,
-      cuiudoTitle: lvlInfo.current.title,
+      doupiLevel: lvlInfo.current.level,
+      doupiTitle: lvlInfo.current.title,
     };
     await syncPublicLeaderboardAndGroups(updatedProfile);
   }

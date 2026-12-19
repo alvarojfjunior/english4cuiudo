@@ -77,9 +77,9 @@ service cloud.firestore {
         'level', 'estimatedLevel', 'interests', 'objectives', 'customObjective',
         'onboardingCompleted', 'preferredVoice', 'theme', 'lastLessonId',
         'totalReadingsCompleted', 'totalConversations', 'totalCardsReviewed',
-        'totalXp', 'weeklyXp', 'weekKey', 'cuiudoLevel', 'cuiudoTitle',
+        'totalXp', 'weeklyXp', 'weekKey', 'doupiLevel', 'doupiTitle', 'cuiudoLevel', 'cuiudoTitle',
         'currentStreak', 'longestStreak', 'lastQualifyingDate', 'timezone',
-        'mogCount', 'podiumCount', 'unlockedAchievements',
+        'overtakeCount', 'mogCount', 'podiumCount', 'unlockedAchievements',
         'soundEnabled', 'soundVolume', 'notificationPrefs',
         'publicLeaderboardOptIn', 'activeGroupIds',
         'createdAt', 'updatedAt'
@@ -109,12 +109,15 @@ service cloud.firestore {
       && (!('totalXp' in data) || (data.totalXp is int && data.totalXp >= 0 && data.totalXp <= 10000000))
       && (!('weeklyXp' in data) || (data.weeklyXp is int && data.weeklyXp >= 0 && data.weeklyXp <= 1000000))
       && (!('weekKey' in data) || (data.weekKey is string && data.weekKey.size() <= 16))
+      && (!('doupiLevel' in data) || (data.doupiLevel is int && data.doupiLevel >= 1 && data.doupiLevel <= 7))
+      && (!('doupiTitle' in data) || (data.doupiTitle is string && data.doupiTitle.size() <= 60))
       && (!('cuiudoLevel' in data) || (data.cuiudoLevel is int && data.cuiudoLevel >= 1 && data.cuiudoLevel <= 7))
       && (!('cuiudoTitle' in data) || (data.cuiudoTitle is string && data.cuiudoTitle.size() <= 60))
       && (!('currentStreak' in data) || (data.currentStreak is int && data.currentStreak >= 0 && data.currentStreak <= 5000))
       && (!('longestStreak' in data) || (data.longestStreak is int && data.longestStreak >= 0 && data.longestStreak <= 5000))
       && (!('lastQualifyingDate' in data) || (data.lastQualifyingDate is string && data.lastQualifyingDate.size() <= 16))
       && (!('timezone' in data) || (data.timezone is string && data.timezone.size() <= 80))
+      && (!('overtakeCount' in data) || (data.overtakeCount is int && data.overtakeCount >= 0))
       && (!('mogCount' in data) || (data.mogCount is int && data.mogCount >= 0))
       && (!('podiumCount' in data) || (data.podiumCount is int && data.podiumCount >= 0))
       && (!('unlockedAchievements' in data) || (data.unlockedAchievements is list && data.unlockedAchievements.size() <= 50))
@@ -308,7 +311,7 @@ service cloud.firestore {
       && isValidId(data.id) && data.id == notificationId
       && isValidId(data.userId) && data.userId == userId && data.userId == request.auth.uid
       && data.type is string && data.type.size() <= 24
-      && data.type in ['mog_overtook', 'mog_overtaken', 'challenge', 'achievement', 'streak', 'level_up']
+      && data.type in ['mog_overtook', 'mog_overtaken', 'passed_ahead', 'passed_behind', 'challenge', 'achievement', 'streak', 'level_up']
       && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
       && data.message is string && data.message.size() >= 1 && data.message.size() <= 300
       && data.read is bool
@@ -317,23 +320,23 @@ service cloud.firestore {
 
     function isValidLeaderboardEntry(data, userId) {
       return data.keys().hasAll([
-        'uid', 'nickname', 'avatarId', 'cuiudoLevel', 'cuiudoTitle',
+        'uid', 'nickname', 'avatarId', 'doupiLevel', 'doupiTitle',
         'totalXp', 'weeklyXp', 'weekKey', 'currentStreak', 'longestStreak',
         'totalReadingsCompleted', 'totalCardsReviewed', 'totalConversations',
-        'mogCount', 'isPublic', 'updatedAt'
+        'overtakeCount', 'isPublic', 'updatedAt'
       ])
       && data.keys().hasOnly([
-        'uid', 'nickname', 'avatarId', 'photoURL', 'cuiudoLevel', 'cuiudoTitle',
+        'uid', 'nickname', 'avatarId', 'photoURL', 'doupiLevel', 'doupiTitle', 'cuiudoLevel', 'cuiudoTitle',
         'totalXp', 'weeklyXp', 'weekKey', 'currentStreak', 'longestStreak',
         'totalReadingsCompleted', 'totalCardsReviewed', 'totalConversations',
-        'mogCount', 'isPublic', 'updatedAt'
+        'overtakeCount', 'mogCount', 'isPublic', 'updatedAt'
       ])
       && isValidId(data.uid) && data.uid == userId && data.uid == request.auth.uid
       && data.nickname is string && data.nickname.size() >= 1 && data.nickname.size() <= 60
       && data.avatarId is string && data.avatarId.size() >= 1 && data.avatarId.size() <= 40
       && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500))
-      && data.cuiudoLevel is int && data.cuiudoLevel >= 1 && data.cuiudoLevel <= 7
-      && data.cuiudoTitle is string && data.cuiudoTitle.size() >= 1 && data.cuiudoTitle.size() <= 60
+      && data.doupiLevel is int && data.doupiLevel >= 1 && data.doupiLevel <= 7
+      && data.doupiTitle is string && data.doupiTitle.size() >= 1 && data.doupiTitle.size() <= 60
       && data.totalXp is int && data.totalXp >= 0 && data.totalXp <= 10000000
       && data.weeklyXp is int && data.weeklyXp >= 0 && data.weeklyXp <= 1000000
       && data.weekKey is string && data.weekKey.size() >= 6 && data.weekKey.size() <= 16
@@ -342,7 +345,7 @@ service cloud.firestore {
       && data.totalReadingsCompleted is int && data.totalReadingsCompleted >= 0
       && data.totalCardsReviewed is int && data.totalCardsReviewed >= 0
       && data.totalConversations is int && data.totalConversations >= 0
-      && data.mogCount is int && data.mogCount >= 0
+      && data.overtakeCount is int && data.overtakeCount >= 0
       && data.isPublic is bool
       && data.updatedAt is timestamp;
     }
@@ -376,12 +379,12 @@ service cloud.firestore {
 
     function isValidGroupMember(data, groupId, memberId) {
       return data.keys().hasAll([
-        'uid', 'groupId', 'nickname', 'avatarId', 'cuiudoLevel', 'cuiudoTitle',
+        'uid', 'groupId', 'nickname', 'avatarId', 'doupiLevel', 'doupiTitle',
         'totalXp', 'weeklyXp', 'weekKey', 'currentStreak', 'totalReadingsCompleted',
         'totalCardsReviewed', 'totalConversations', 'role', 'joinedAt', 'updatedAt'
       ])
       && data.keys().hasOnly([
-        'uid', 'groupId', 'nickname', 'avatarId', 'photoURL', 'cuiudoLevel', 'cuiudoTitle',
+        'uid', 'groupId', 'nickname', 'avatarId', 'photoURL', 'doupiLevel', 'doupiTitle', 'cuiudoLevel', 'cuiudoTitle',
         'totalXp', 'weeklyXp', 'weekKey', 'currentStreak', 'totalReadingsCompleted',
         'totalCardsReviewed', 'totalConversations', 'role', 'joinedAt', 'updatedAt'
       ])
@@ -390,8 +393,8 @@ service cloud.firestore {
       && data.nickname is string && data.nickname.size() >= 1 && data.nickname.size() <= 60
       && data.avatarId is string && data.avatarId.size() >= 1 && data.avatarId.size() <= 40
       && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500))
-      && data.cuiudoLevel is int && data.cuiudoLevel >= 1 && data.cuiudoLevel <= 7
-      && data.cuiudoTitle is string && data.cuiudoTitle.size() >= 1 && data.cuiudoTitle.size() <= 60
+      && data.doupiLevel is int && data.doupiLevel >= 1 && data.doupiLevel <= 7
+      && data.doupiTitle is string && data.doupiTitle.size() >= 1 && data.doupiTitle.size() <= 60
       && data.totalXp is int && data.totalXp >= 0 && data.totalXp <= 10000000
       && data.weeklyXp is int && data.weeklyXp >= 0 && data.weeklyXp <= 1000000
       && data.weekKey is string && data.weekKey.size() >= 6 && data.weekKey.size() <= 16
@@ -443,7 +446,7 @@ service cloud.firestore {
       ])
       && isValidId(data.id) && data.id == eventId
       && isValidId(data.groupId) && data.groupId == groupId
-      && data.type is string && data.type.size() <= 16 && data.type in ['mog', 'level_up', 'duel_won', 'joined']
+      && data.type is string && data.type.size() <= 16 && data.type in ['mog', 'passed', 'level_up', 'duel_won', 'joined']
       && isValidId(data.actorUid) && data.actorUid == request.auth.uid
       && data.actorName is string && data.actorName.size() >= 1 && data.actorName.size() <= 60
       && (!('targetUid' in data) || isValidId(data.targetUid))
@@ -481,9 +484,9 @@ service cloud.firestore {
           incoming().diff(existing()).affectedKeys().hasOnly([
             'lastLessonId', 'estimatedLevel', 'totalReadingsCompleted',
             'totalConversations', 'totalCardsReviewed',
-            'totalXp', 'weeklyXp', 'weekKey', 'cuiudoLevel', 'cuiudoTitle',
+            'totalXp', 'weeklyXp', 'weekKey', 'doupiLevel', 'doupiTitle', 'cuiudoLevel', 'cuiudoTitle',
             'currentStreak', 'longestStreak', 'lastQualifyingDate', 'timezone',
-            'mogCount', 'podiumCount', 'unlockedAchievements', 'activeGroupIds', 'updatedAt'
+            'overtakeCount', 'mogCount', 'podiumCount', 'unlockedAchievements', 'activeGroupIds', 'updatedAt'
           ])
         );
 
@@ -671,10 +674,10 @@ service cloud.firestore {
         && incoming().uid == existing().uid
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly([
-          'nickname', 'avatarId', 'photoURL', 'cuiudoLevel', 'cuiudoTitle',
+          'nickname', 'avatarId', 'photoURL', 'doupiLevel', 'doupiTitle', 'cuiudoLevel', 'cuiudoTitle',
           'totalXp', 'weeklyXp', 'weekKey', 'currentStreak', 'longestStreak',
           'totalReadingsCompleted', 'totalCardsReviewed', 'totalConversations',
-          'mogCount', 'isPublic', 'updatedAt'
+          'overtakeCount', 'mogCount', 'isPublic', 'updatedAt'
         ]);
 
       allow delete: if isValidId(userId) && isOwner(userId);
@@ -756,7 +759,7 @@ service cloud.firestore {
           && incoming().joinedAt == existing().joinedAt
           && incoming().updatedAt == request.time
           && incoming().diff(existing()).affectedKeys().hasOnly([
-            'nickname', 'avatarId', 'photoURL', 'cuiudoLevel', 'cuiudoTitle',
+            'nickname', 'avatarId', 'photoURL', 'doupiLevel', 'doupiTitle', 'cuiudoLevel', 'cuiudoTitle',
             'totalXp', 'weeklyXp', 'weekKey', 'currentStreak', 'totalReadingsCompleted',
             'totalCardsReviewed', 'totalConversations', 'updatedAt'
           ]);

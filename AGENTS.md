@@ -1,4 +1,10 @@
-# AGENTS.md — english4cuiudo
+# AGENTS.md — Doupi (infra ainda em english4cuiudo)
+
+App de inglês **Doupi** (rebrand completo: sem marca/tema do nome antigo; mascote blob,
+paleta creme/taupe/rosa/oliva em `src/index.css` + `src/components/DoupiBlob.tsx`).
+Mecânica de prática inalterada (historinhas, palavras FSRS, voz ao vivo,
+XP/ritmo, comunidade/grupos). Os identificadores de infra abaixo (domínio, projeto Firebase,
+paths na VPS) continuam os mesmos até uma migração de domínio/projeto ser feita.
 
 App de inglês: React 19 + Vite + Tailwind, Firebase Auth (Google) +
 Firestore, IA via Alibaba Cloud Token Plan (`api/_lib/token-plan/`):

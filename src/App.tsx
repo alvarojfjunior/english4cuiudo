@@ -53,14 +53,13 @@ import {
 import { isCardDue, type scheduleVocabCard } from './lib/fsrs';
 import { resolveTutorSpeed } from './lib/tutorVoice';
 import {
-  CUIUDO_MEDIA,
   DEFAULT_NOTIFICATION_PREFS,
-  getAvatarUrl,
   getDateKeyInTz,
   getIsoWeekKey,
   getPlayerNickname,
   getUserTimezone,
 } from './lib/gamification';
+import { DoupiBlob, DoupiWordmark, UserAvatar } from './components/DoupiBlob';
 import {
   acceptGroupDuel,
   createCompetitionGroup,
@@ -103,8 +102,8 @@ function playRewardSound(toast: XpRewardToast | null) {
   if (!toast) return;
   if (toast.leveledUpTo) {
     soundEngine.play('levelUp');
-  } else if (toast.moggedNames && toast.moggedNames.length > 0) {
-    soundEngine.play('mog');
+  } else if (toast.passedNames && toast.passedNames.length > 0) {
+    soundEngine.play('passed');
   } else if (toast.streakUpdatedTo) {
     soundEngine.play('streak');
   } else if (toast.unlockedAchievements && toast.unlockedAchievements.length > 0) {
@@ -158,8 +157,8 @@ function AppContent() {
   useEffect(() => {
     const root = document.documentElement;
     if (!profile) {
-      root.classList.remove('light');
-      root.classList.add('dark');
+      root.classList.remove('dark');
+      root.classList.add('light');
       return;
     }
     const prefersLight =
@@ -196,9 +195,9 @@ function AppContent() {
         const tz = getUserTimezone();
         const fresh: Omit<UserProfile, 'createdAt' | 'updatedAt'> = {
           uid: user.uid,
-          displayName: user.displayName || 'Cuiudinho',
-          nickname: (user.displayName || 'Cuiudinho').split(' ')[0].slice(0, 60),
-          avatarId: 'cuiudo_bust',
+          displayName: user.displayName || 'Você',
+          nickname: (user.displayName || 'Você').split(' ')[0].slice(0, 60),
+          avatarId: 'doupi_pink',
           email: user.email || '',
           photoURL: user.photoURL || undefined,
           level: 'B1',
@@ -207,19 +206,19 @@ function AppContent() {
           onboardingCompleted: false,
           preferredVoice: 'longanlufeng',
           tutorSpeed: 0.95,
-          theme: 'dark',
+          theme: 'light',
           totalReadingsCompleted: 0,
           totalConversations: 0,
           totalCardsReviewed: 0,
           totalXp: 0,
           weeklyXp: 0,
           weekKey: getIsoWeekKey(new Date(), tz),
-          cuiudoLevel: 1,
-          cuiudoTitle: 'Recruta',
+          doupiLevel: 1,
+          doupiTitle: 'Semente',
           currentStreak: 0,
           longestStreak: 0,
           timezone: tz,
-          mogCount: 0,
+          overtakeCount: 0,
           podiumCount: 0,
           unlockedAchievements: [],
           soundEnabled: true,
@@ -319,7 +318,7 @@ function AppContent() {
       }
       if (
         result.toast.leveledUpTo ||
-        (result.toast.moggedNames && result.toast.moggedNames.length > 0) ||
+        (result.toast.passedNames && result.toast.passedNames.length > 0) ||
         (result.toast.unlockedAchievements && result.toast.unlockedAchievements.length > 0) ||
         result.toast.streakUpdatedTo !== undefined
       ) {
@@ -343,7 +342,7 @@ function AppContent() {
           setActiveToast({
             id: `dl_${Date.now()}`,
             amount: bonusXpEarned,
-            reason: 'Vitória no duelo 1v1!',
+            reason: 'Desafio em dupla concluído!',
           });
         }
       });
@@ -643,7 +642,7 @@ function AppContent() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `english4cuiudo-dados-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `doupi-dados-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -658,14 +657,12 @@ function AppContent() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#0B0B0B] text-zinc-300">
         <div className="flex flex-col items-center gap-3">
-          <img
-            src={CUIUDO_MEDIA.avatarBust}
-            alt="Professor Cuiudo"
-            className="w-16 h-16 rounded-2xl object-cover border border-white/15"
-          />
+          <span className="w-20 h-20 rounded-[24px] bg-[#FF8FC7] border-2 border-[#16130F] inline-flex items-end justify-center overflow-hidden">
+            <DoupiBlob variant="pink" className="w-16 h-16 translate-y-1.5" />
+          </span>
           <div className="flex items-center gap-2 text-sm font-medium">
             <Loader2 className="w-4 h-4 animate-spin text-[#FF8A00]" />
-            <span>Preparando a arena de treinamento...</span>
+            <span>Preparando o seu cantinho com o Doupi…</span>
           </div>
         </div>
       </div>
@@ -687,17 +684,17 @@ function AppContent() {
 
   const desktopNavItems: { id: AppTab; label: string }[] = [
     { id: 'home', label: 'Início' },
-    { id: 'readings', label: 'Leituras' },
-    { id: 'deck', label: dueCount > 0 ? `Deck (${dueCount})` : 'Deck' },
-    { id: 'ranking', label: 'Ranking' },
-    { id: 'voice', label: 'Conversa' },
+    { id: 'readings', label: 'Histórias' },
+    { id: 'deck', label: dueCount > 0 ? `Palavras (${dueCount})` : 'Palavras' },
+    { id: 'ranking', label: 'Comunidade' },
+    { id: 'voice', label: 'Falar' },
   ];
 
   const mobileNavItems: { id: AppTab; label: string; icon: typeof Home }[] = [
     { id: 'home', label: 'Início', icon: Home },
-    { id: 'readings', label: 'Leituras', icon: BookOpen },
-    { id: 'deck', label: 'Deck', icon: Layers },
-    { id: 'voice', label: 'Conversa', icon: Mic },
+    { id: 'readings', label: 'Histórias', icon: BookOpen },
+    { id: 'deck', label: 'Palavras', icon: Layers },
+    { id: 'voice', label: 'Falar', icon: Mic },
     { id: 'profile', label: 'Perfil', icon: UserIcon },
   ];
 
@@ -714,14 +711,10 @@ function AppContent() {
             }}
             className="flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <img
-              src={CUIUDO_MEDIA.avatarBust}
-              alt="Professor Cuiudo"
-              className="w-7 h-7 rounded-lg object-cover border border-white/15"
-            />
-            <span className="font-logo text-xl text-white">
-              ENGLISH<span className="text-[#FF8A00]">4</span>CUIUDO
+            <span className="w-8 h-8 rounded-xl bg-[#FF8FC7] border-2 border-[#16130F] inline-flex items-end justify-center overflow-hidden shrink-0">
+              <DoupiBlob variant="pink" className="w-6 h-6 translate-y-0.5" />
             </span>
+            <DoupiWordmark className="text-2xl text-white" />
           </button>
 
           {/* Desktop nav links */}
@@ -774,7 +767,7 @@ function AppContent() {
               type="button"
               onClick={() => setStreakModalOpen(true)}
               className="min-h-[36px] px-2.5 py-1 rounded-xl bg-[#1A1A1D] border border-white/10 hover:border-[#FF8A00]/50 text-xs font-bold text-white inline-flex items-center gap-1 tabular-nums cursor-pointer"
-              title="Ver seu streak"
+              title="Ver seu ritmo"
             >
               <Flame className="w-3.5 h-3.5 text-[#FF8A00] fill-current" />
               {profile.currentStreak || 0}
@@ -795,18 +788,17 @@ function AppContent() {
             <button
               type="button"
               onClick={() => setTab('profile')}
-              aria-label="Abrir ficha do jogador"
+              aria-label="Abrir seu perfil"
               className={`hidden md:inline-flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-xl border transition-colors cursor-pointer ${
                 tab === 'profile'
                   ? 'border-[#FF8A00] bg-[#FF8A00]/15'
                   : 'border-white/10 bg-[#1A1A1D] hover:border-white/25'
               }`}
             >
-              <img
-                src={getAvatarUrl(profile.avatarId, profile.photoURL)}
-                alt={getPlayerNickname(profile)}
-                referrerPolicy="no-referrer"
-                className="w-6 h-6 rounded-lg object-cover"
+              <UserAvatar
+                avatarId={profile.avatarId}
+                photoURL={profile.photoURL}
+                className="w-6 h-6 rounded-lg"
               />
               <span className="text-xs font-semibold text-white max-w-[90px] truncate">
                 {getPlayerNickname(profile)}
@@ -820,11 +812,11 @@ function AppContent() {
                 setVoiceAutoStartMode('free');
                 setTab('voice');
               }}
-              className="min-h-[38px] px-3 sm:px-4 py-1.5 rounded-xl bg-[#FF8A00] hover:bg-[#e67c00] text-black text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+              className="min-h-[38px] px-3 sm:px-4 py-1.5 rounded-full bg-[#FF8A00] hover:bg-[#e67c00] border-2 border-[#16130F] text-black text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
             >
               <Mic className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Ligar para Cuiudo</span>
-              <span className="sm:hidden">Voz</span>
+              <span className="hidden sm:inline">Falar com o Doupi</span>
+              <span className="sm:hidden">Falar</span>
             </button>
           </div>
         </div>

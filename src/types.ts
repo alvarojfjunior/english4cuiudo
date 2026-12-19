@@ -30,7 +30,7 @@ export const TUTOR_VOICES: { id: TutorVoice; label: string; description: string 
   {
     id: 'longanlufeng',
     label: 'Long An Lu Feng',
-    description: 'Voz masculina em inglês — clara, animada e no estilo Cuiudo (Token Plan)',
+    description: 'A voz do Doupi em inglês — clara, calma e acolhedora (Token Plan)',
   },
 ];
 
@@ -44,7 +44,7 @@ export const LEVEL_LABELS: Record<UserLevelChoice, { code: string; title: string
   unknown: {
     code: '?',
     title: 'Não sei identificar meu nível',
-    subtitle: 'O Professor Cuiudo calibra a dificuldade conforme você pratica',
+    subtitle: 'O Doupi ajusta as historinhas e as conversas conforme você pratica',
   },
 };
 
@@ -81,13 +81,13 @@ export interface UserProfile {
   totalXp?: number;
   weeklyXp?: number;
   weekKey?: string;
-  cuiudoLevel?: number;
-  cuiudoTitle?: string;
+  doupiLevel?: number;
+  doupiTitle?: string;
   currentStreak?: number;
   longestStreak?: number;
   lastQualifyingDate?: string;
   timezone?: string;
-  mogCount?: number;
+  overtakeCount?: number;
   podiumCount?: number;
   unlockedAchievements?: string[];
   soundEnabled?: boolean;
@@ -231,7 +231,7 @@ export interface AchievementRecord {
 export interface AppNotification {
   id: string;
   userId: string;
-  type: 'mog_overtook' | 'mog_overtaken' | 'challenge' | 'achievement' | 'streak' | 'level_up';
+  type: 'passed_ahead' | 'passed_behind' | 'challenge' | 'achievement' | 'streak' | 'level_up';
   title: string;
   message: string;
   read: boolean;
@@ -243,8 +243,8 @@ export interface LeaderboardEntry {
   nickname: string;
   avatarId: string;
   photoURL?: string;
-  cuiudoLevel: number;
-  cuiudoTitle: string;
+  doupiLevel: number;
+  doupiTitle: string;
   totalXp: number;
   weeklyXp: number;
   weekKey: string;
@@ -253,7 +253,7 @@ export interface LeaderboardEntry {
   totalReadingsCompleted: number;
   totalCardsReviewed: number;
   totalConversations: number;
-  mogCount: number;
+  overtakeCount: number;
   isPublic: boolean;
   updatedAt?: unknown;
 }
@@ -275,8 +275,8 @@ export interface GroupMember {
   nickname: string;
   avatarId: string;
   photoURL?: string;
-  cuiudoLevel: number;
-  cuiudoTitle: string;
+  doupiLevel: number;
+  doupiTitle: string;
   totalXp: number;
   weeklyXp: number;
   weekKey: string;
@@ -311,7 +311,7 @@ export interface GroupDuel {
 export interface GroupFeedEvent {
   id: string;
   groupId: string;
-  type: 'mog' | 'level_up' | 'duel_won' | 'joined';
+  type: 'passed' | 'level_up' | 'duel_won' | 'joined';
   actorUid: string;
   actorName: string;
   targetUid?: string;
@@ -327,7 +327,7 @@ export interface XpRewardToast {
   reason: string;
   leveledUpTo?: { level: number; title: string; message: string };
   unlockedAchievements?: { id: string; name: string; xp: number }[];
-  moggedNames?: string[];
+  passedNames?: string[];
   streakUpdatedTo?: number;
 }
 

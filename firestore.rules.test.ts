@@ -90,7 +90,7 @@ export const dirtyDozenPayloads = [
     auth: { uid: 'userB', email_verified: true },
     operation: 'create',
     path: 'groups/g1/events/e1',
-    payload: { id: 'e1', groupId: 'g1', type: 'mog', actorUid: 'userA' },
+    payload: { id: 'e1', groupId: 'g1', type: 'passed', actorUid: 'userA' },
     expected: 'PERMISSION_DENIED',
   },
 ];
