@@ -46,9 +46,9 @@ export function LoginScreen({ initialError }: LoginScreenProps) {
           <img
             src={CUIUDO_MEDIA.avatarBust}
             alt="Professor Cuiudo"
-            className="w-8 h-8 rounded-lg object-cover border border-[#FF8A00]/60"
+            className="w-8 h-8 rounded-lg object-cover border border-white/15"
           />
-          <span className="font-display text-2xl tracking-wider text-white">
+          <span className="font-logo text-2xl text-white">
             ENGLISH<span className="text-[#FF8A00]">4</span>CUIUDO
           </span>
         </div>

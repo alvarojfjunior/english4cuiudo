@@ -1,6 +1,14 @@
-import { useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, Plus } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowLeft, ArrowRight, Check, Gauge, Loader2, Plus, Volume2 } from 'lucide-react';
+import { playTutorSample } from '../lib/api';
 import { CUIUDO_MEDIA } from '../lib/gamification';
+import {
+  clampTutorSpeed,
+  LEVEL_TUTOR_PRESETS,
+  TUTOR_SPEED_MAX,
+  TUTOR_SPEED_MIN,
+  tutorSpeedLabel,
+} from '../lib/tutorVoice';
 import {
   LEVEL_LABELS,
   PRESET_INTERESTS,
@@ -19,6 +27,7 @@ interface OnboardingScreenProps {
     objectives: string[];
     customObjective?: string;
     preferredVoice: TutorVoice;
+    tutorSpeed?: number;
   }) => Promise<void>;
 }
 
@@ -27,7 +36,7 @@ const LEVEL_ORDER: UserLevelChoice[] = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'unk
 export function OnboardingScreen({ userName, onComplete }: OnboardingScreenProps) {
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [nickname, setNickname] = useState(userName.split(' ')[0] || 'Cuiudinho');
-  const [level, setLevel] = useState<UserLevelChoice>('B1');
+  const [level, setLevel] = useState<UserLevelChoice>('unknown');
   const [interests, setInterests] = useState<string[]>([
     'Tecnologia e inteligência artificial',
     'Relacionamentos e vida cotidiana',
@@ -36,8 +45,25 @@ export function OnboardingScreen({ userName, onComplete }: OnboardingScreenProps
   const [objectives, setObjectives] = useState<string[]>(['Conversação no dia a dia']);
   const [customObjective, setCustomObjective] = useState('');
   const [preferredVoice] = useState<TutorVoice>('longanlufeng');
+  const [tutorSpeed, setTutorSpeed] = useState<number>(LEVEL_TUTOR_PRESETS.unknown.speechRate);
+  const [speedTouched, setSpeedTouched] = useState(false);
+  const [sampleLoading, setSampleLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Speed defaults follow the chosen level until the student picks their own.
+  useEffect(() => {
+    if (!speedTouched) setTutorSpeed(LEVEL_TUTOR_PRESETS[level].speechRate);
+  }, [level, speedTouched]);
+
+  async function handlePlaySample() {
+    setSampleLoading(true);
+    try {
+      await playTutorSample('Hi! Ready to practice English with me?', preferredVoice, tutorSpeed);
+    } finally {
+      setSampleLoading(false);
+    }
+  }
 
   function toggleInterest(item: string) {
     setInterests((prev) => {
@@ -75,6 +101,7 @@ export function OnboardingScreen({ userName, onComplete }: OnboardingScreenProps
         objectives: objectives.length > 0 ? objectives : ['Conversação no dia a dia'],
         customObjective: customObjective.trim() || undefined,
         preferredVoice,
+        tutorSpeed,
       });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Não foi possível salvar suas preferências.');
@@ -86,7 +113,7 @@ export function OnboardingScreen({ userName, onComplete }: OnboardingScreenProps
     <div className="min-h-screen bg-[#0B0B0B] text-white py-8 px-4 sm:px-6 flex flex-col items-center justify-center">
       <div className="w-full max-w-2xl bg-[#1A1A1D] border border-white/10 rounded-3xl p-6 sm:p-8 space-y-6">
         <div className="flex items-center justify-between text-xs text-zinc-400">
-          <span className="font-display text-xl tracking-wider text-white">
+          <span className="font-logo text-xl text-white">
             ENGLISH<span className="text-[#FF8A00]">4</span>CUIUDO
           </span>
           <span className="tabular-nums font-semibold">Etapa {step} de 3</span>
@@ -105,14 +132,14 @@ export function OnboardingScreen({ userName, onComplete }: OnboardingScreenProps
               <img
                 src={CUIUDO_MEDIA.pointing}
                 alt="Professor Cuiudo"
-                className="w-20 h-20 rounded-2xl object-cover border border-[#FF8A00]/60 shrink-0"
+                className="w-20 h-20 rounded-2xl object-cover border border-white/15 shrink-0"
               />
               <div className="space-y-1">
-                <h1 className="font-display text-3xl tracking-wide text-white">
-                  FALA, CUIUDINHO!
+                <h1 className="font-display text-3xl text-white">
+                  Fala, cuiudinho!
                 </h1>
                 <p className="text-sm text-zinc-300">
-                  Eu sou o Professor Cuiudo. Aqui a gente treina inglês sem mimimi, para você sair de Recruta e virar Cuiudo Lendário.
+                  Eu sou o Professor Cuiudo. Aqui a gente treina inglês no seu ritmo, para você evoluir do nível Recruta ao Lendário.
                 </p>
               </div>
             </div>
@@ -133,7 +160,10 @@ export function OnboardingScreen({ userName, onComplete }: OnboardingScreenProps
 
             <div className="space-y-2">
               <label className="block text-xs font-semibold text-zinc-400">
-                Qual é o seu nível atual de inglês?
+                Qual é o seu nível atual de inglês?{' '}
+                <span className="font-normal text-zinc-500">
+                  Na dúvida, escolha “Não sei” — calibro a conversa com você.
+                </span>
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {LEVEL_ORDER.map((lvlKey) => {
@@ -170,8 +200,8 @@ export function OnboardingScreen({ userName, onComplete }: OnboardingScreenProps
         {step === 2 && (
           <div className="space-y-5">
             <div className="space-y-1.5">
-              <h1 className="font-display text-3xl tracking-wide text-white">
-                O QUE VOCÊ CURTE LER E CONVERSAR?
+              <h1 className="font-display text-3xl text-white">
+                O que você curte ler e conversar?
               </h1>
               <p className="text-sm text-zinc-400">
                 Papo reto: aprender com temas que você gosta rende o dobro de XP na prática.
@@ -230,11 +260,12 @@ export function OnboardingScreen({ userName, onComplete }: OnboardingScreenProps
         {step === 3 && (
           <div className="space-y-5">
             <div className="space-y-1.5">
-              <h1 className="font-display text-3xl tracking-wide text-white">
-                OBJETIVOS E VOZ DO PROFESSOR
+              <h1 className="font-display text-3xl text-white">
+                Objetivos e ritmo da voz
               </h1>
               <p className="text-sm text-zinc-400">
-                Defina sua meta e escolha a voz do Professor Cuiudo nas chamadas e narrações.
+                Defina sua meta e escolha a velocidade do Professor Cuiudo nas chamadas e narrações.
+                Você pode mudar quando quiser, inclusive durante a conversa.
               </p>
             </div>
 
@@ -273,13 +304,64 @@ export function OnboardingScreen({ userName, onComplete }: OnboardingScreenProps
             </div>
 
             <div className="space-y-2 pt-1">
-              <label className="block text-xs font-semibold text-zinc-400">
-                Voz do Professor Cuiudo
-              </label>
-              <div className="min-h-[48px] text-left px-3.5 py-2.5 rounded-xl border border-[#FF8A00] bg-[#FF8A00]/12">
-                <div className="text-sm font-bold text-white">{TUTOR_VOICES[0].label}</div>
-                <div className="text-xs text-zinc-400">{TUTOR_VOICES[0].description}</div>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label
+                  htmlFor="onboarding-speed"
+                  className="text-xs font-semibold text-zinc-400 inline-flex items-center gap-1.5"
+                >
+                  <Gauge className="w-4 h-4 text-[#FF8A00]" />
+                  Velocidade do tutor — {tutorSpeed.toFixed(2)}x · {tutorSpeedLabel(tutorSpeed)}
+                </label>
+                <button
+                  type="button"
+                  onClick={() => void handlePlaySample()}
+                  disabled={sampleLoading}
+                  className="min-h-[36px] px-3 py-1 rounded-lg border border-white/15 bg-[#0B0B0B] hover:border-[#FF8A00] text-xs font-semibold text-white inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                >
+                  {sampleLoading ? (
+                    <Loader2 className="w-4 h-4 animate-spin text-[#FF8A00]" />
+                  ) : (
+                    <Volume2 className="w-4 h-4 text-[#FF8A00]" />
+                  )}
+                  Ouvir amostra
+                </button>
               </div>
+              <input
+                id="onboarding-speed"
+                type="range"
+                min={TUTOR_SPEED_MIN}
+                max={TUTOR_SPEED_MAX}
+                step={0.05}
+                value={tutorSpeed}
+                onChange={(e) => {
+                  setSpeedTouched(true);
+                  setTutorSpeed(clampTutorSpeed(Number(e.target.value)));
+                }}
+                className="w-full accent-[#FF8A00] cursor-pointer"
+              />
+              <div className="flex flex-wrap gap-1.5">
+                {[0.7, 0.85, 1.0, 1.15].map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => {
+                      setSpeedTouched(true);
+                      setTutorSpeed(preset);
+                    }}
+                    className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                      Math.abs(tutorSpeed - preset) < 0.001
+                        ? 'border-[#FF8A00] bg-[#FF8A00] text-black'
+                        : 'border-white/10 bg-[#0B0B0B] text-zinc-300 hover:border-white/25'
+                    }`}
+                  >
+                    {preset.toFixed(2)}x · {tutorSpeedLabel(preset)}
+                  </button>
+                ))}
+              </div>
+              <p className="text-[11px] text-zinc-500">
+                A voz é {TUTOR_VOICES[0].label}. O padrão segue seu nível e pode ser ajustado
+                durante as chamadas.
+              </p>
             </div>
           </div>
         )}

@@ -8,7 +8,8 @@ import {
   Layers,
   Loader2,
   Mic,
-  Trophy,
+  Moon,
+  Sun,
   User as UserIcon,
 } from 'lucide-react';
 import { AchievementsView } from './components/AchievementsView';
@@ -50,6 +51,7 @@ import {
   updateUserProgress,
 } from './lib/firebase';
 import { isCardDue, type scheduleVocabCard } from './lib/fsrs';
+import { resolveTutorSpeed } from './lib/tutorVoice';
 import {
   CUIUDO_MEDIA,
   DEFAULT_NOTIFICATION_PREFS,
@@ -151,10 +153,22 @@ function AppContent() {
     throw fatalError;
   }
 
-  // Keep dark class enabled for Cuiudo Arena theme
+  // Theme: profile preference wins; 'system' follows the OS. The light palette
+  // is applied via CSS overrides in index.css (html.light).
   useEffect(() => {
-    document.documentElement.classList.add('dark');
-  }, []);
+    const root = document.documentElement;
+    if (!profile) {
+      root.classList.remove('light');
+      root.classList.add('dark');
+      return;
+    }
+    const prefersLight =
+      window.matchMedia?.('(prefers-color-scheme: light)').matches ?? false;
+    const effectiveLight =
+      profile.theme === 'light' || (profile.theme === 'system' && prefersLight);
+    root.classList.toggle('light', effectiveLight);
+    root.classList.toggle('dark', !effectiveLight);
+  }, [profile?.theme]);
 
   // Sync audio preferences
   useEffect(() => {
@@ -192,6 +206,7 @@ function AppContent() {
           objectives: [],
           onboardingCompleted: false,
           preferredVoice: 'longanlufeng',
+          tutorSpeed: 0.95,
           theme: 'dark',
           totalReadingsCompleted: 0,
           totalConversations: 0,
@@ -342,6 +357,7 @@ function AppContent() {
     objectives: string[];
     customObjective?: string;
     preferredVoice: TutorVoice;
+    tutorSpeed?: number;
   }) {
     if (!firebaseUser || !profile) return;
     await updateUserPreferences(firebaseUser.uid, {
@@ -542,6 +558,7 @@ function AppContent() {
     objectives?: string[];
     customObjective?: string;
     preferredVoice?: TutorVoice;
+    tutorSpeed?: number;
     theme?: ThemePreference;
     soundEnabled?: boolean;
     soundVolume?: number;
@@ -644,7 +661,7 @@ function AppContent() {
           <img
             src={CUIUDO_MEDIA.avatarBust}
             alt="Professor Cuiudo"
-            className="w-16 h-16 rounded-2xl object-cover border border-[#FF8A00]/60"
+            className="w-16 h-16 rounded-2xl object-cover border border-white/15"
           />
           <div className="flex items-center gap-2 text-sm font-medium">
             <Loader2 className="w-4 h-4 animate-spin text-[#FF8A00]" />
@@ -680,7 +697,7 @@ function AppContent() {
     { id: 'home', label: 'Início', icon: Home },
     { id: 'readings', label: 'Leituras', icon: BookOpen },
     { id: 'deck', label: 'Deck', icon: Layers },
-    { id: 'ranking', label: 'Ranking', icon: Trophy },
+    { id: 'voice', label: 'Conversa', icon: Mic },
     { id: 'profile', label: 'Perfil', icon: UserIcon },
   ];
 
@@ -700,9 +717,9 @@ function AppContent() {
             <img
               src={CUIUDO_MEDIA.avatarBust}
               alt="Professor Cuiudo"
-              className="w-7 h-7 rounded-lg object-cover border border-[#FF8A00]/60"
+              className="w-7 h-7 rounded-lg object-cover border border-white/15"
             />
-            <span className="font-display text-xl tracking-wider text-white">
+            <span className="font-logo text-xl text-white">
               ENGLISH<span className="text-[#FF8A00]">4</span>CUIUDO
             </span>
           </button>
@@ -734,6 +751,25 @@ function AppContent() {
 
           {/* Right Action Cluster */}
           <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                const nextTheme: ThemePreference =
+                  profile.theme === 'light' ? 'dark' : 'light';
+                setProfile({ ...profile, theme: nextTheme });
+                if (firebaseUser) void updateUserPreferences(firebaseUser.uid, { theme: nextTheme });
+              }}
+              aria-label={profile.theme === 'light' ? 'Usar tema escuro' : 'Usar tema claro'}
+              title={profile.theme === 'light' ? 'Tema escuro' : 'Tema claro'}
+              className="min-h-[38px] min-w-[38px] inline-flex items-center justify-center rounded-xl text-zinc-300 hover:text-white hover:bg-white/5 cursor-pointer"
+            >
+              {profile.theme === 'light' ? (
+                <Moon className="w-[18px] h-[18px]" />
+              ) : (
+                <Sun className="w-[18px] h-[18px]" />
+              )}
+            </button>
+
             <button
               type="button"
               onClick={() => setStreakModalOpen(true)}
@@ -865,6 +901,7 @@ function AppContent() {
           <DeckView
             cards={cards}
             preferredVoice={profile.preferredVoice}
+            tutorSpeed={resolveTutorSpeed(profile)}
             cardXpToday={todayCardXp}
             initialSubMode={deckSubMode}
             onAddCard={handleAddCard}
@@ -902,6 +939,12 @@ function AppContent() {
               setVoiceAutoStartMode(null);
             }}
             onSaveConversation={handleSaveConversation}
+            onTutorSpeedChange={(speed) => {
+              setProfile((prev) => (prev ? { ...prev, tutorSpeed: speed } : prev));
+              if (firebaseUser) {
+                void updateUserPreferences(firebaseUser.uid, { tutorSpeed: speed });
+              }
+            }}
           />
         )}
 

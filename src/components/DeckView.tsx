@@ -32,6 +32,7 @@ import type { TutorVoice, VocabCard } from '../types';
 interface DeckViewProps {
   cards: VocabCard[];
   preferredVoice: TutorVoice;
+  tutorSpeed?: number;
   cardXpToday: number;
   initialSubMode?: 'spaced' | 'general' | 'manage';
   onAddCard: (
@@ -67,6 +68,7 @@ type ManageFilter = 'all' | 'due' | 'new' | 'learning' | 'hard' | 'mastered';
 export function DeckView({
   cards,
   preferredVoice,
+  tutorSpeed = 1,
   cardXpToday,
   initialSubMode = 'spaced',
   onAddCard,
@@ -157,7 +159,7 @@ export function DeckView({
   async function speakText(text: string) {
     setAudioLoading(true);
     try {
-      const res = await synthesizeSpeech({ text, voice: preferredVoice });
+      const res = await synthesizeSpeech({ text, voice: preferredVoice, rate: tutorSpeed });
       const audio = new Audio(`data:${res.mimeType};base64,${res.audioBase64}`);
       await audio.play();
     } catch {

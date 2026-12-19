@@ -63,7 +63,7 @@ export async function chatJson(options: {
     });
 
     const payload = (await res.json().catch(() => ({}))) as {
-      error?: { message?: string };
+      error?: { message?: string; code?: string };
       choices?: { message?: { content?: string } }[];
     };
 

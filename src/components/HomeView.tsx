@@ -219,6 +219,28 @@ export function HomeView({
     (m) => missionProgress[m.id] >= m.target
   ).length;
 
+  const nextStep =
+    dueCount > 0
+      ? {
+          headline: 'Revise seus cards pendentes',
+          reason: `${dueCount} ${dueCount === 1 ? 'card vencido' : 'cards vencidos'} no seu deck FSRS — poucos minutos mantêm a memória em dia.`,
+          ctaLabel: 'Revisar agora',
+          action: onOpenDeck,
+        }
+      : lastLesson && !lastLesson.readingCompleted
+        ? {
+            headline: 'Continue sua leitura',
+            reason: `"${lastLesson.title}" · nível ${lastLesson.level} — termine para salvar vocabulário e conversar sobre ela.`,
+            ctaLabel: 'Continuar leitura',
+            action: () => onOpenLesson(lastLesson.id),
+          }
+        : {
+            headline: 'Converse por alguns minutos',
+            reason: 'Falar em voz alta fixa o que você lê e revisa. O tutor se ajusta ao seu nível.',
+            ctaLabel: 'Ligar para o professor',
+            action: () => onStartVoice('free'),
+          };
+
   function handleRecommendationAction() {
     if (!recommendation) return;
     if (recommendation.actionType === 'vocab') {
@@ -239,7 +261,7 @@ export function HomeView({
             src={getAvatarUrl(profile.avatarId, profile.photoURL)}
             alt={getPlayerNickname(profile)}
             referrerPolicy="no-referrer"
-            className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl object-cover border-2 border-[#FF8A00] shrink-0"
+            className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl object-cover border border-white/15 shrink-0"
           />
           <div className="min-w-0">
             <div className="text-xs font-semibold text-[#FFC043] truncate">
@@ -255,7 +277,7 @@ export function HomeView({
           type="button"
           onClick={onOpenNotifications}
           aria-label="Notificações"
-          className="relative min-h-[44px] min-w-[44px] rounded-2xl bg-[#1A1A1D] border border-white/10 hover:border-[#FF8A00]/60 text-white inline-flex items-center justify-center shrink-0 cursor-pointer"
+          className="relative min-h-[44px] min-w-[44px] rounded-2xl bg-[#1A1A1D] border border-white/10 hover:border-white/25 text-white inline-flex items-center justify-center shrink-0 cursor-pointer"
         >
           <Bell className="w-5 h-5" />
           {unreadNotifications > 0 && (
@@ -272,7 +294,7 @@ export function HomeView({
           <button
             type="button"
             onClick={onOpenStreak}
-            className="p-4 rounded-2xl bg-[#0B0B0B] border border-white/10 hover:border-[#FF8A00]/60 text-left flex items-center gap-3 transition-colors cursor-pointer"
+            className="p-3 rounded-2xl hover:bg-white/5 text-left flex items-center gap-3 transition-colors cursor-pointer"
           >
             <div className="w-11 h-11 rounded-xl bg-[#FF8A00]/15 text-[#FF8A00] flex items-center justify-center shrink-0">
               <Flame className="w-6 h-6 fill-current" />
@@ -289,7 +311,7 @@ export function HomeView({
           <button
             type="button"
             onClick={onOpenRanking}
-            className="p-4 rounded-2xl bg-[#0B0B0B] border border-white/10 hover:border-[#DAAF37]/60 text-left flex items-center gap-3 transition-colors cursor-pointer"
+            className="p-3 rounded-2xl hover:bg-white/5 text-left flex items-center gap-3 transition-colors cursor-pointer"
           >
             <div className="w-11 h-11 rounded-xl bg-[#FFC043]/15 text-[#FFC043] flex items-center justify-center shrink-0">
               <Zap className="w-6 h-6 fill-current" />
@@ -320,7 +342,7 @@ export function HomeView({
             </span>
           </div>
 
-          <div className="h-3 rounded-full bg-[#0B0B0B] border border-white/10 overflow-hidden">
+          <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
             <div
               className="h-full bg-[#FF8A00] transition-all duration-500"
               style={{ width: `${levelInfo.progressPercent}%` }}
@@ -339,12 +361,12 @@ export function HomeView({
         </div>
       </section>
 
-      {/* TREINO DE HOJE — Daily Missions */}
+      {/* Treino de hoje — Daily Missions */}
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-3">
           <div>
             <h2 className="font-display text-2xl tracking-wide text-white">
-              TREINO DE HOJE
+              Treino de hoje
             </h2>
             <p className="text-xs text-zinc-400">
               Complete as 3 séries diárias para ganhar +{XP_CONFIG.ALL_DAILY_MISSIONS_BONUS} XP de bônus.
@@ -416,122 +438,35 @@ export function HomeView({
         </div>
       </section>
 
-      {/* Main Practice Actions + Smart Suggestion */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        {/* Direct Practice Trio */}
-        <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <button
-            type="button"
-            onClick={() =>
-              lastLesson ? onOpenLesson(lastLesson.id) : onGenerateTopicReading(profile.interests[0] || '')
-            }
-            className="p-5 rounded-3xl bg-[#1A1A1D] border border-white/10 hover:border-[#FF8A00] text-left flex flex-col justify-between gap-4 transition-colors cursor-pointer"
-          >
-            <div className="flex items-center justify-between">
-              <div className="w-10 h-10 rounded-xl bg-[#FF8A00]/15 text-[#FF8A00] flex items-center justify-center">
-                <BookOpen className="w-5 h-5" />
-              </div>
-              <span className="text-xs font-bold text-[#FFC043] tabular-nums">+25 XP</span>
-            </div>
-            <div>
-              <div className="text-base font-bold text-white">Leitura</div>
-              <div className="text-xs text-zinc-400 mt-0.5 line-clamp-2">
-                {lastLesson ? `Continuar: ${lastLesson.title}` : 'Gerar texto inédito'}
-              </div>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={onOpenDeck}
-            className="p-5 rounded-3xl bg-[#1A1A1D] border border-white/10 hover:border-[#FF8A00] text-left flex flex-col justify-between gap-4 transition-colors cursor-pointer"
-          >
-            <div className="flex items-center justify-between">
-              <div className="w-10 h-10 rounded-xl bg-[#FF8A00]/15 text-[#FF8A00] flex items-center justify-center">
-                <Layers className="w-5 h-5" />
-              </div>
-              <span className="text-xs font-bold text-[#FFC043] tabular-nums">+1 XP/card</span>
-            </div>
-            <div>
-              <div className="text-base font-bold text-white">Flashcards</div>
-              <div className="text-xs text-zinc-400 mt-0.5 tabular-nums">
-                {dueCount > 0 ? `${dueCount} pendentes no FSRS` : `${cards.length} no deck`}
-              </div>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onStartVoice('free')}
-            className="p-5 rounded-3xl bg-[#FF8A00] hover:bg-[#e67c00] text-black text-left flex flex-col justify-between gap-4 transition-colors cursor-pointer"
-          >
-            <div className="flex items-center justify-between">
-              <div className="w-10 h-10 rounded-xl bg-black/15 text-black flex items-center justify-center">
-                <Mic className="w-5 h-5" />
-              </div>
-              <span className="text-xs font-extrabold tabular-nums">+20 XP</span>
-            </div>
-            <div>
-              <div className="text-base font-extrabold">Conversar</div>
-              <div className="text-xs text-black/80 font-semibold mt-0.5">
-                Ligar para o Professor Cuiudo
-              </div>
-            </div>
-          </button>
-        </div>
-
-        {/* Professor Cuiudo Recommendation */}
-        <div className="lg:col-span-5 bg-[#1A1A1D] border border-white/10 rounded-3xl p-5 flex flex-col justify-between gap-4">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#FFC043]">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Dica do Professor Cuiudo</span>
-            </div>
-            {loadingRec && !recommendation ? (
-              <div className="space-y-2 py-2">
-                <div className="h-5 w-3/4 bg-white/10 rounded animate-pulse" />
-                <div className="h-4 w-full bg-white/10 rounded animate-pulse" />
-              </div>
-            ) : recommendation ? (
-              <>
-                <h3 className="text-base font-bold text-white leading-snug">
-                  {recommendation.headline}
-                </h3>
-                <p className="text-xs text-zinc-400 leading-relaxed">
-                  {recommendation.reason}
-                </p>
-              </>
-            ) : (
-              <>
-                <h3 className="text-base font-bold text-white">
-                  Bora gerar uma leitura sobre seus temas
-                </h3>
-                <p className="text-xs text-zinc-400">
-                  Toque em palavras desconhecidas para adicionar ao seu deck FSRS.
-                </p>
-              </>
-            )}
+      {/* Next step — one clear primary action (recommendation when loaded, deterministic fallback otherwise) */}
+      <section className="bg-[#1A1A1D] border border-white/10 rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-1.5 min-w-0">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#FFC043]">
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Próximo passo</span>
           </div>
-
-          <button
-            type="button"
-            onClick={
-              recommendation
-                ? handleRecommendationAction
-                : () => onGenerateTopicReading(profile.interests[0] || '')
-            }
-            className="min-h-[44px] px-4 py-2 rounded-xl border border-white/15 bg-[#0B0B0B] hover:border-[#FF8A00] text-white text-xs font-bold inline-flex items-center justify-between transition-colors cursor-pointer"
-          >
-            <span>
-              {recommendation?.actionType === 'vocab'
-                ? 'Revisar deck agora'
-                : recommendation?.actionType === 'conversation'
-                ? 'Iniciar chamada de voz'
-                : 'Abrir leitura sugerida'}
-            </span>
-            <ArrowRight className="w-4 h-4 text-[#FF8A00]" />
-          </button>
+          <h2 className="font-display text-2xl text-white leading-tight">
+            {recommendation ? recommendation.headline : nextStep.headline}
+          </h2>
+          <p className="text-sm text-zinc-400 leading-relaxed">
+            {recommendation ? recommendation.reason : nextStep.reason}
+          </p>
         </div>
+        <button
+          type="button"
+          onClick={recommendation ? handleRecommendationAction : nextStep.action}
+          className="min-h-[48px] px-5 py-2.5 rounded-xl bg-[#FF8A00] hover:bg-[#e67c00] text-black text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer shrink-0"
+        >
+          <Mic className="w-4 h-4" />
+          {recommendation
+            ? recommendation.actionType === 'vocab'
+              ? 'Revisar deck agora'
+              : recommendation.actionType === 'conversation'
+                ? 'Iniciar conversa'
+                : 'Abrir leitura sugerida'
+            : nextStep.ctaLabel}
+          <ArrowRight className="w-4 h-4" />
+        </button>
       </section>
 
       {/* Ranking & Achievements Preview */}
@@ -541,7 +476,7 @@ export function HomeView({
             <div className="flex items-center gap-2.5">
               <Trophy className="w-5 h-5 text-[#DAAF37]" />
               <h2 className="font-display text-2xl tracking-wide text-white">
-                {rankingSnapshot.scopeName.toUpperCase()}
+                {rankingSnapshot.scopeName}
               </h2>
             </div>
             <button
@@ -604,7 +539,7 @@ export function HomeView({
             <Award className="w-6 h-6 text-[#DAAF37]" />
           </div>
           <div>
-            <div className="font-display text-2xl tracking-wide text-white">CONQUISTAS</div>
+            <div className="font-display text-2xl tracking-wide text-white">Conquistas</div>
             <p className="text-xs text-zinc-400 mt-0.5 tabular-nums">
               {profile.unlockedAchievements?.length || 0} medalhas desbloqueadas na arena
             </p>

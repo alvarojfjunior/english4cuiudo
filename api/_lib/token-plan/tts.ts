@@ -14,13 +14,19 @@ type Body = Record<string, unknown>;
 export async function synthesizeSpeech(body: Body) {
   ensureApiKey();
   try {
-    const { text, voice } = body ?? {};
+    const { text, voice, rate, speechRate } = body ?? {};
     if (!text || typeof text !== "string" || !text.trim()) {
       throw new ApiError(400, "Texto para narração inválido.");
     }
 
     const safeVoice = resolveTutorVoice(voice) || DEFAULT_TUTOR_VOICE;
     const cleanText = text.trim().slice(0, 3000);
+    // Native Qwen TTS speaking rate (0.5-2.0), pitch-preserving — unlike client playbackRate.
+    const rawRate = typeof rate === "number" ? rate : speechRate;
+    const safeRate =
+      typeof rawRate === "number" && Number.isFinite(rawRate)
+        ? Math.min(2, Math.max(0.5, Math.round(rawRate * 100) / 100))
+        : undefined;
 
     const formats: { format: string; mimeType: string }[] = [
       { format: "wav", mimeType: "audio/wav" },
@@ -43,6 +49,7 @@ export async function synthesizeSpeech(body: Body) {
             voice: safeVoice,
             format,
             sample_rate: 22050,
+            ...(safeRate !== undefined ? { rate: safeRate } : {}),
           },
         }),
       });

@@ -51,8 +51,24 @@ export function explainWordInContext(payload: {
   return postJson<WordExplanation>('/api/reading/explain', payload);
 }
 
-export function synthesizeSpeech(payload: { text: string; voice: TutorVoice }) {
+export function synthesizeSpeech(payload: { text: string; voice: TutorVoice; rate?: number }) {
   return postJson<{ audioBase64: string; mimeType: string }>('/api/tts', payload);
+}
+
+/** Plays a short tutor sample at the given native speaking rate. Falls back to SpeechSynthesis. */
+export async function playTutorSample(text: string, voice: TutorVoice, rate: number): Promise<void> {
+  try {
+    const res = await synthesizeSpeech({ text, voice, rate });
+    const audio = new Audio(`data:${res.mimeType};base64,${res.audioBase64}`);
+    await audio.play();
+  } catch {
+    if ('speechSynthesis' in window) {
+      const utt = new SpeechSynthesisUtterance(text);
+      utt.lang = 'en-US';
+      utt.rate = rate;
+      window.speechSynthesis.speak(utt);
+    }
+  }
 }
 
 export interface ConversationSummaryResponse {

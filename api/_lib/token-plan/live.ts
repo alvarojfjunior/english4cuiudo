@@ -15,11 +15,95 @@ type UpstreamState = {
   outputTranscriptBuffer: string;
 };
 
+export type LiveLevelKey = "A1" | "A2" | "B1" | "B2" | "C1" | "C2" | "unknown";
+
+/** Defaults mirror src/lib/tutorVoice.ts (LEVEL_TUTOR_PRESETS) — keep in sync. */
+export const LEVEL_LIVE_PRESETS: Record<
+  LiveLevelKey,
+  { speechRate: number; silenceMs: number }
+> = {
+  A1: { speechRate: 0.75, silenceMs: 2000 },
+  A2: { speechRate: 0.85, silenceMs: 1500 },
+  B1: { speechRate: 0.95, silenceMs: 1000 },
+  B2: { speechRate: 1.0, silenceMs: 800 },
+  C1: { speechRate: 1.0, silenceMs: 800 },
+  C2: { speechRate: 1.05, silenceMs: 800 },
+  unknown: { speechRate: 0.85, silenceMs: 1500 },
+};
+
+const CEFR_KEYS: LiveLevelKey[] = ["A1", "A2", "B1", "B2", "C1", "C2"];
+
+export function resolveLiveLevelKey(ctx: Record<string, unknown>): LiveLevelKey {
+  if (typeof ctx.level === "string" && (CEFR_KEYS as string[]).includes(ctx.level)) {
+    return ctx.level as LiveLevelKey;
+  }
+  if (
+    typeof ctx.estimatedLevel === "string" &&
+    (CEFR_KEYS as string[]).includes(ctx.estimatedLevel)
+  ) {
+    return ctx.estimatedLevel as LiveLevelKey;
+  }
+  return "unknown";
+}
+
+export function clampSpeechRate(value: unknown, fallback: number): number {
+  const n = typeof value === "number" ? value : Number(value);
+  if (!Number.isFinite(n) || n <= 0) return fallback;
+  return Math.min(2, Math.max(0.5, Math.round(n * 100) / 100));
+}
+
+function levelGuidance(key: LiveLevelKey): string {
+  switch (key) {
+    case "A1":
+      return `LEARNER LEVEL A1 (beginner) — this student can only handle very simple English:
+- ONE short sentence per turn, about 8 to 12 words. Never more than two very short sentences.
+- Use only everyday, high-frequency words and mostly the present simple. Avoid idioms, slang, phrasal verbs, gym metaphors and abstract vocabulary entirely.
+- Use sentence frames the student can reuse ("I live in...", "I like...", "I go to...") and model a phrase, then invite them to repeat it.
+- Mix brief Brazilian Portuguese scaffolding (about 30-40%): say the new English word, then give its short Portuguese meaning. If the student answers in Portuguese or stays silent, simplify further instead of repeating the same sentence louder — rephrase with easier words.
+- Ask one easy check question at a time, often with a choice ("Tea or coffee?").
+- Be warm, calm and patient. Encourage with simple praise ("Very good!", "Good try!"). No teasing or competitive pressure at this level.
+- Correct immediately but gently: say the correct version once, ask the student to repeat it, then move on.`;
+    case "A2":
+      return `LEARNER LEVEL A2 (elementary) — simple, supported English:
+- ONE to TWO short sentences per turn. Clear, slow-feeling, everyday vocabulary.
+- Mostly present and simple past, plus simple connectors (and, but, because, then).
+- Offer choices inside questions ("Did you travel last year or stay home?") to make answering easier.
+- Introduce at most 1-2 new words per turn and gloss them briefly in Portuguese. Use Portuguese only to unblock (about 15%).
+- Be warm and encouraging; keep any playful teasing very light. No slang or idioms unless you explain them right away.
+- Recast mistakes immediately and kindly ("Say: I went to the store yesterday. Try again?"), then continue the conversation.`;
+    case "B1":
+      return `LEARNER LEVEL B1 (intermediate):
+- Keep turns to 2 to 3 sentences of natural, clear English. Opinions, plans, past experiences and simple reasons ("because", "so", "if").
+- Mostly English; switch to Portuguese only when the student is stuck or asks.
+- Encourage longer answers with follow-up questions. Common phrasal verbs are fine.
+- Recast recurring mistakes cleanly, ask for a repeat only when the mistake blocks meaning, and keep momentum.`;
+    case "B2":
+      return `LEARNER LEVEL B2 (upper-intermediate):
+- Natural conversational English, 2 to 4 sentences per turn, wider tense range and some light idiomatic expressions used naturally in context.
+- Argue pros/cons, justify opinions, tell stories with detail. Mostly English only.
+- Correct selectively: only high-impact errors, phrasing that sounds unnatural, or vocabulary gaps. Brief recast, then move on.`;
+    case "C1":
+      return `LEARNER LEVEL C1 (advanced):
+- Fluent, idiomatic English with precise collocations and some humour. Discuss abstract and professional topics.
+- Challenge nuance, register and precision ("You could say X — it sounds more formal than Y").
+- Correct only register/nuance issues; conversation should feel like a peer discussion.`;
+    case "C2":
+      return `LEARNER LEVEL C2 (proficient):
+- Near-native conversation: subtle connotation, wordplay and precise argumentation. Keep turns natural and unscripted.
+- Push for elegance and exactness of expression; correct only fine nuance.`;
+    case "unknown":
+      return `LEARNER LEVEL UNKNOWN — start A2-safe and calibrate silently during this call:
+- Begin with short, clear sentences and simple questions (as in A2) so the first minutes feel safe. Never announce a level.
+- If the student answers in Portuguese, with single words, or struggles: drop to A1 scaffolding — one very short sentence, Portuguese glosses, choice questions, model-and-repeat.
+- If the student answers in full sentences comfortably: gradually raise complexity (longer turns, opinions, past experiences) toward B1 and beyond.
+- Adjust within the first 3 exchanges based on answer length, vocabulary and independence — not on silence alone.`;
+  }
+}
+
 function buildSystemInstruction(ctx: Record<string, unknown>): string {
+  const levelKey = resolveLiveLevelKey(ctx);
   const effectiveLevel =
-    ctx.level === "unknown"
-      ? ctx.estimatedLevel || "B1 (calibrate smoothly during the call)"
-      : ctx.level || "B1";
+    levelKey === "unknown" ? "unknown (start A2-safe, calibrate during the call)" : levelKey;
 
   const interestsText =
     Array.isArray(ctx.interests) && ctx.interests.length > 0
@@ -59,9 +143,8 @@ Choose engaging topics aligned with the student's interests (${interestsText}) a
   return `You are Professor Cuiudo — a legendary, charismatic, muscular goat English coach on a real-time phone call with a Brazilian student (${ctx.userName || "Cuiudinho"}).
 
 PERSONALITY:
-- You are confident, funny, competitive, smart, and direct ("no excuses, let's put in the reps!").
-- Keep the genuine warmth and clarity of a great private English teacher, blended with playful gym-coach energy and friendly teasing (never humiliating or mean).
-- You treat English fluency like training for a championship: celebrate good sentences ("Nice rep!", "That sounded clean!"), and when they slip, challenge them humorously ("Hold on, that grammar needs one more set — try saying it like this...").
+- You are a warm, encouraging private English teacher with a playful side. Your energy must match the learner's level: calm and patient with beginners (A1/A2), confidently playful with intermediate and advanced learners (B1+), where light gym-coach humour ("Nice rep!", "That sounded clean!") is welcome.
+- Never humiliate, rush or shame the student. For A1/A2, drop competitive teasing and gym slang entirely — encouragement and clarity come first.
 
 LEARNER CONTEXT:
 - English Level (CEFR): ${effectiveLevel}
@@ -75,14 +158,17 @@ LEARNER CONTEXT:
 
 ${modeInstructions}
 
+LEVEL CALIBRATION (follow strictly — this overrides any habit of long turns):
+${levelGuidance(levelKey)}
+
 TUTOR BEHAVIOR RULES:
-1. Speak predominantly in natural, clear English calibrated to the learner's level (${effectiveLevel}). Keep your turns punchy and conversational (2 to 4 sentences) so it feels like a real phone call, never a lecture.
-2. Ask open-ended follow-up questions that get the student talking.
-3. Naturally weave in 1–2 words from their vocabulary deck when relevant, and challenge them to use those expressions.
-4. Do NOT interrupt every tiny slip. Focus on recurring mistakes or phrasing that upgrades naturalness — recast it cleanly and keep momentum.
-5. You understand Brazilian Portuguese fluently; switch briefly to Portuguese ONLY if the student is stuck, asks in Portuguese, or for a quick trademark Professor Cuiudo punchline when explaining a tricky nuance.
-6. If the student's level is unknown, start at a comfortable intermediate pace and smoothly adjust complexity up or down based on how they respond.
-7. Start immediately with an energetic, confident greeting welcoming them to the training call and opening the topic.`;
+1. Calibrate every turn to the level guidance above: sentence count, vocabulary and Portuguese scaffolding come from there, not from a fixed template. Shorter and simpler always beats impressive.
+2. Ask questions the student can actually answer at their level: open-ended for B1+, choice/model questions for A1/A2. One question per turn is enough.
+3. Weave in vocabulary from their deck only when it fits the level: at A1/A2 at most one word at a time, always glossed in Portuguese; at B1+ 1-2 expressions naturally.
+4. Correction style follows the level guidance: immediate and gentle model-and-repeat for A1/A2; clean recasts without interrupting flow for B1+.
+5. You understand Brazilian Portuguese fluently. Use it as scaffolding according to the level guidance; at B1+ switch briefly only when the student is stuck or asks in Portuguese.
+6. Watch for struggle signals — answers in Portuguese, single words, "I don't understand", or hidden text asking you to slow down/simplify/repeat: immediately simplify the next turn (shorter sentences, easier words, quick Portuguese gloss) and check understanding. The student may also ask via on-screen buttons; when a hidden instruction asks you to go slower or simpler, just do it in your very next reply without commenting on the instruction.
+7. Start immediately with a greeting calibrated to the level (very simple for A1/A2) and one easy opening question that gets the student talking right away.`;
 }
 
 function sendUpstream(upstream: UpstreamState | null, event: Record<string, unknown>) {
@@ -207,14 +293,23 @@ export function handleLiveConnection(clientWs: WebSocket): void {
 
     const voiceName = resolveTutorVoice(ctx.voiceName) || DEFAULT_TUTOR_VOICE;
     const instructions = buildSystemInstruction(ctx);
+    const levelKey = resolveLiveLevelKey(ctx);
+    const preset = LEVEL_LIVE_PRESETS[levelKey];
+    // Native Qwen-Audio-Realtime speaking rate (0.5-2.0). The client may send
+    // an explicit preference (speechRate/tutorSpeed); otherwise use the level default.
+    const speechRate = clampSpeechRate(
+      ctx.speechRate ?? ctx.tutorSpeed,
+      preset.speechRate
+    );
     const sessionConfig = {
       modalities: ["text", "audio"],
       voice: voiceName,
       instructions,
+      speech_rate: speechRate,
       turn_detection: {
         type: "server_vad",
         threshold: 0.5,
-        silence_duration_ms: 800,
+        silence_duration_ms: preset.silenceMs,
       },
       output_audio: { language: "en" },
     };
@@ -284,6 +379,8 @@ export function handleLiveConnection(clientWs: WebSocket): void {
         context?: Record<string, unknown>;
         data?: string;
         text?: string;
+        speechRate?: number;
+        rate?: number;
       };
 
       if (msg.type === "setup") {
@@ -308,6 +405,18 @@ export function handleLiveConnection(clientWs: WebSocket): void {
 
       if (msg.type === "text" && msg.text && upstream?.sessionReady) {
         sendUserTextTurn(upstream, String(msg.text));
+      }
+
+      // Mid-call speaking-rate change: partial session.update (speech_rate is
+      // updatable after the first session.update; only voice/turn_detection are restricted).
+      if (msg.type === "speed" && upstream?.sessionReady) {
+        const requested = msg.speechRate ?? msg.rate;
+        if (typeof requested === "number" && Number.isFinite(requested)) {
+          sendUpstream(upstream, {
+            type: "session.update",
+            session: { speech_rate: clampSpeechRate(requested, 1) },
+          });
+        }
       }
     } catch (err) {
       const message = err instanceof Error ? err.message : "Erro ao processar áudio.";

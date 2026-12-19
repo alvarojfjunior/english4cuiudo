@@ -22,6 +22,7 @@ import {
   synthesizeSpeech,
 } from '../lib/api';
 import { buildNewVocabCardPayload, normalizeTerm } from '../lib/fsrs';
+import { resolveTutorSpeed } from '../lib/tutorVoice';
 import { XP_CONFIG } from '../lib/gamification';
 import type {
   Lesson,
@@ -98,7 +99,10 @@ export function ReadingView({
   const [ttsLoading, setTtsLoading] = useState(false);
   const [ttsError, setTtsError] = useState<string | null>(null);
   const [activeParaIndex, setActiveParaIndex] = useState<number | null>(null);
-  const [playbackSpeed, setPlaybackSpeed] = useState<number>(1);
+  const [playbackSpeed, setPlaybackSpeed] = useState<number>(() => {
+    const target = resolveTutorSpeed(profile);
+    return SPEEDS.reduce((best, s) => (Math.abs(s - target) < Math.abs(best - target) ? s : best), SPEEDS[1]);
+  });
 
   const audioCacheRef = useRef<Map<string, string>>(new Map());
   const audioElRef = useRef<HTMLAudioElement | null>(null);
@@ -332,13 +336,18 @@ export function ReadingView({
   async function handleSpeakWord(text: string) {
     setWordAudioLoading(true);
     try {
-      const res = await synthesizeSpeech({ text, voice: profile.preferredVoice });
+      const res = await synthesizeSpeech({
+        text,
+        voice: profile.preferredVoice,
+        rate: resolveTutorSpeed(profile),
+      });
       const audio = new Audio(`data:${res.mimeType};base64,${res.audioBase64}`);
       await audio.play();
     } catch {
       if ('speechSynthesis' in window) {
         const utt = new SpeechSynthesisUtterance(text);
         utt.lang = 'en-US';
+        utt.rate = resolveTutorSpeed(profile);
         window.speechSynthesis.speak(utt);
       }
     } finally {
@@ -379,7 +388,7 @@ export function ReadingView({
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div className="space-y-1">
             <h1 className="font-display text-3xl sm:text-4xl tracking-wide text-white">
-              LEITURAS E LIÇÕES
+              Leituras e lições
             </h1>
             <p className="text-sm text-zinc-400 max-w-2xl">
               Gere textos inéditos para o seu nível, toque em qualquer palavra para traduzir no contexto e ganhe +{XP_CONFIG.READING_COMPLETED} XP por leitura concluída.

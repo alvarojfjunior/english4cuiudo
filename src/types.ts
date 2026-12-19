@@ -70,6 +70,8 @@ export interface UserProfile {
   customObjective?: string;
   onboardingCompleted: boolean;
   preferredVoice: TutorVoice;
+  /** Speaking-rate preference for tutor voice (live + TTS), e.g. 0.75 slow … 1.3 fast. UI range 0.6–1.3. */
+  tutorSpeed?: number;
   theme: ThemePreference;
   lastLessonId?: string;
   totalReadingsCompleted: number;

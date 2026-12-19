@@ -309,6 +309,10 @@ export async function createUserProfile(profile: Omit<UserProfile, 'createdAt' |
         : undefined,
       onboardingCompleted: profile.onboardingCompleted,
       preferredVoice: normalizeTutorVoice(profile.preferredVoice),
+      tutorSpeed:
+        typeof profile.tutorSpeed === 'number'
+          ? Math.min(2, Math.max(0.5, profile.tutorSpeed))
+          : undefined,
       theme: profile.theme,
       totalReadingsCompleted: Math.max(0, Math.floor(profile.totalReadingsCompleted)),
       totalConversations: Math.max(0, Math.floor(profile.totalConversations)),
@@ -354,6 +358,7 @@ export async function updateUserPreferences(
       | 'customObjective'
       | 'onboardingCompleted'
       | 'preferredVoice'
+      | 'tutorSpeed'
       | 'theme'
       | 'soundEnabled'
       | 'soundVolume'
@@ -394,6 +399,9 @@ export async function updateUserPreferences(
     }
     if (updates.preferredVoice !== undefined) {
       sanitized.preferredVoice = normalizeTutorVoice(updates.preferredVoice);
+    }
+    if (updates.tutorSpeed !== undefined) {
+      sanitized.tutorSpeed = Math.min(2, Math.max(0.5, Number(updates.tutorSpeed)));
     }
     if (updates.theme !== undefined) sanitized.theme = updates.theme;
     if (updates.soundEnabled !== undefined) sanitized.soundEnabled = Boolean(updates.soundEnabled);

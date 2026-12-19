@@ -6,6 +6,8 @@ import {
   Crown,
   Download,
   Flame,
+  Gauge,
+  Loader2,
   LogOut,
   Plus,
   Swords,
@@ -14,6 +16,16 @@ import {
   VolumeX,
   Zap,
 } from 'lucide-react';
+import { playTutorSample } from '../lib/api';
+import {
+  clampTutorSpeed,
+  effectiveLevelKey,
+  LEVEL_TUTOR_PRESETS,
+  resolveTutorSpeed,
+  TUTOR_SPEED_MAX,
+  TUTOR_SPEED_MIN,
+  tutorSpeedLabel,
+} from '../lib/tutorVoice';
 import {
   AVATAR_OPTIONS,
   computeEffectiveWeeklyXp,
@@ -49,6 +61,7 @@ interface ProfileViewProps {
     objectives?: string[];
     customObjective?: string;
     preferredVoice?: TutorVoice;
+    tutorSpeed?: number;
     theme?: ThemePreference;
     soundEnabled?: boolean;
     soundVolume?: number;
@@ -81,6 +94,9 @@ export function ProfileView({
   const [customObjective, setCustomObjective] = useState(profile.customObjective || '');
   const [soundEnabled, setSoundEnabled] = useState(profile.soundEnabled ?? true);
   const [soundVolume, setSoundVolume] = useState(profile.soundVolume ?? 0.6);
+  const [theme, setTheme] = useState<ThemePreference>(profile.theme);
+  const [tutorSpeed, setTutorSpeed] = useState<number>(() => resolveTutorSpeed(profile));
+  const [sampleLoading, setSampleLoading] = useState(false);
   const [notificationPrefs, setNotificationPrefs] = useState<NotificationPrefs>(
     profile.notificationPrefs || DEFAULT_NOTIFICATION_PREFS
   );
@@ -136,6 +152,8 @@ export function ProfileView({
         objectives,
         customObjective: customObjective.trim(),
         preferredVoice: DEFAULT_TUTOR_VOICE,
+        tutorSpeed,
+        theme,
         soundEnabled,
         soundVolume,
         notificationPrefs,
@@ -236,7 +254,7 @@ export function ProfileView({
       {/* Journey Ladder */}
       <section className="space-y-3">
         <h2 className="font-display text-2xl tracking-wide text-white">
-          A JORNADA DO CUIUDO
+          Sua jornada
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
           {CUIUDO_LEVELS.map((lvl) => {
@@ -269,7 +287,7 @@ export function ProfileView({
       {/* Identity, Avatar & Preferences */}
       <section className="bg-[#1A1A1D] border border-white/10 rounded-3xl p-5 sm:p-6 space-y-6">
         <h2 className="font-display text-2xl tracking-wide text-white">
-          IDENTIDADE E PREFERÊNCIAS
+          Identidade e preferências
         </h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -566,6 +584,97 @@ export function ProfileView({
             maxLength={300}
             className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-white/10 bg-[#0B0B0B] text-sm text-white focus:outline-none focus:border-[#FF8A00] mt-2"
           />
+        </div>
+
+        <div className="space-y-2">
+          <label className="block text-xs font-semibold text-zinc-400">Aparência</label>
+          <div className="flex flex-wrap gap-1.5">
+            {(
+              [
+                { id: 'light', label: 'Claro' },
+                { id: 'dark', label: 'Escuro' },
+                { id: 'system', label: 'Seguir o sistema' },
+              ] as { id: ThemePreference; label: string }[]
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setTheme(opt.id)}
+                className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
+                  theme === opt.id
+                    ? 'border-[#FF8A00] bg-[#FF8A00] text-black'
+                    : 'border-white/10 bg-[#0B0B0B] text-zinc-300 hover:border-white/25'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label
+              htmlFor="profile-tutor-speed"
+              className="text-xs font-semibold text-zinc-400 inline-flex items-center gap-1.5"
+            >
+              <Gauge className="w-4 h-4 text-[#FF8A00]" />
+              Velocidade da voz do tutor — {tutorSpeed.toFixed(2)}x · {tutorSpeedLabel(tutorSpeed)}
+            </label>
+            <button
+              type="button"
+              disabled={sampleLoading}
+              onClick={async () => {
+                setSampleLoading(true);
+                try {
+                  await playTutorSample(
+                    'Hi! Ready to practice English with me?',
+                    DEFAULT_TUTOR_VOICE,
+                    tutorSpeed
+                  );
+                } finally {
+                  setSampleLoading(false);
+                }
+              }}
+              className="min-h-[36px] px-3 py-1 rounded-lg border border-white/15 bg-[#0B0B0B] hover:border-[#FF8A00] text-xs font-semibold text-white inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+            >
+              {sampleLoading ? (
+                <Loader2 className="w-4 h-4 animate-spin text-[#FF8A00]" />
+              ) : (
+                <Volume2 className="w-4 h-4 text-[#FF8A00]" />
+              )}
+              Ouvir amostra
+            </button>
+          </div>
+          <input
+            id="profile-tutor-speed"
+            type="range"
+            min={TUTOR_SPEED_MIN}
+            max={TUTOR_SPEED_MAX}
+            step={0.05}
+            value={tutorSpeed}
+            onChange={(e) => setTutorSpeed(clampTutorSpeed(Number(e.target.value)))}
+            className="w-full accent-[#FF8A00] cursor-pointer"
+          />
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() =>
+                setTutorSpeed(
+                  LEVEL_TUTOR_PRESETS[effectiveLevelKey(profile.level, profile.estimatedLevel)]
+                    .speechRate
+                )
+              }
+              className="text-xs font-semibold text-zinc-400 hover:text-white underline underline-offset-2 cursor-pointer"
+            >
+              Usar padrão do meu nível (
+              {LEVEL_TUTOR_PRESETS[effectiveLevelKey(profile.level, profile.estimatedLevel)].speechRate.toFixed(2)}x)
+            </button>
+            <span className="text-[11px] text-zinc-500">
+              Vale para chamadas ao vivo, narração das leituras e pronúncia dos flashcards. É
+              diferente do volume dos efeitos sonoros acima.
+            </span>
+          </div>
         </div>
 
         <div className="space-y-2">
