@@ -148,10 +148,6 @@ function AppContent() {
   const [voicePresetLesson, setVoicePresetLesson] = useState<Lesson | null>(null);
   const [voiceAutoStartMode, setVoiceAutoStartMode] = useState<'lesson' | 'free' | null>(null);
 
-  if (fatalError) {
-    throw fatalError;
-  }
-
   // Theme: o padrão é o claro creme das referências. A preferência salva do
   // perfil vale (light/dark/system); sem perfil (login), sempre claro.
   useEffect(() => {
@@ -651,6 +647,10 @@ function AppContent() {
     if (!firebaseUser) return;
     await deleteAllUserData(firebaseUser.uid);
     await signOutUser();
+  }
+
+  if (fatalError) {
+    throw fatalError;
   }
 
   if (!authReady || (firebaseUser && dataLoading && !profile)) {

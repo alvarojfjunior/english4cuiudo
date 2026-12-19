@@ -75,9 +75,10 @@ service cloud.firestore {
       && data.keys().hasOnly([
         'uid', 'displayName', 'nickname', 'avatarId', 'email', 'photoURL',
         'level', 'estimatedLevel', 'interests', 'objectives', 'customObjective',
-        'onboardingCompleted', 'preferredVoice', 'theme', 'lastLessonId',
+        'onboardingCompleted', 'preferredVoice', 'tutorSpeed', 'theme', 'lastLessonId',
         'totalReadingsCompleted', 'totalConversations', 'totalCardsReviewed',
         'totalXp', 'weeklyXp', 'weekKey', 'fluumiLevel', 'fluumiTitle', 'cuiudoLevel', 'cuiudoTitle',
+        'doupiLevel', 'doupiTitle',
         'currentStreak', 'longestStreak', 'lastQualifyingDate', 'timezone',
         'overtakeCount', 'mogCount', 'podiumCount', 'unlockedAchievements',
         'soundEnabled', 'soundVolume', 'notificationPrefs',
@@ -101,6 +102,7 @@ service cloud.firestore {
       && (!('customObjective' in data) || (data.customObjective is string && data.customObjective.size() <= 300))
       && data.onboardingCompleted is bool
       && data.preferredVoice is string && data.preferredVoice.size() >= 1 && data.preferredVoice.size() <= 40
+      && (!('tutorSpeed' in data) || ((data.tutorSpeed is int || data.tutorSpeed is float) && data.tutorSpeed >= 0.5 && data.tutorSpeed <= 2))
       && isValidTheme(data.theme)
       && (!('lastLessonId' in data) || (data.lastLessonId is string && data.lastLessonId.size() <= 128))
       && data.totalReadingsCompleted is int && data.totalReadingsCompleted >= 0
@@ -477,7 +479,7 @@ service cloud.firestore {
           incoming().diff(existing()).affectedKeys().hasOnly([
             'displayName', 'nickname', 'avatarId', 'photoURL', 'level', 'estimatedLevel',
             'interests', 'objectives', 'customObjective', 'onboardingCompleted',
-            'preferredVoice', 'theme', 'soundEnabled', 'soundVolume',
+            'preferredVoice', 'tutorSpeed', 'theme', 'soundEnabled', 'soundVolume',
             'notificationPrefs', 'publicLeaderboardOptIn', 'timezone', 'updatedAt'
           ])
           ||
